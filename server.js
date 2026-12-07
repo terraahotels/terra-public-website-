@@ -61,7 +61,14 @@ async function prepareDatabase() {
     run('Regenerating the database client for MySQL', [path.join(__dirname, 'scripts', 'run-prisma-generate.cjs')], 180000);
   }
 
-  if (!run('Applying database migrations', [prismaCli, 'migrate', 'deploy', '--schema=prisma/schema.prisma'], 180000)) return;
+  const migrate = () => run('Applying database migrations', [prismaCli, 'migrate', 'deploy', '--schema=prisma/schema.prisma'], 180000);
+  if (!migrate()) {
+    // Builds before 2026-12-07 shipped the first migration with a UTF-8 BOM. MySQL rejected its first statement,
+    // so nothing was created, but Prisma recorded the migration as failed and blocks all further migrations.
+    // Mark that failed attempt as rolled back and try once more. (Harmless if this migration did not fail.)
+    run('Clearing a failed first migration', [prismaCli, 'migrate', 'resolve', '--rolled-back', '20261205000000_init', '--schema=prisma/schema.prisma'], 60000);
+    if (!migrate()) return;
+  }
 
   let hotels = -1;
   try {
