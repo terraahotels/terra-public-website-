@@ -64,7 +64,7 @@ export function DestinationsPage() {
                   <p style={{ margin: '0 0 18px', fontSize: '14px', lineHeight: 1.65, color: '#4A4B44' }}>
                     {d.shortDescription || d.description.slice(0, 150)}
                   </p>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#203B2A', letterSpacing: '.06em' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#14232E', letterSpacing: '.06em' }}>
                     EXPLORE DESTINATION →
                   </span>
                 </div>
@@ -142,7 +142,7 @@ export function DestinationDetailPage() {
       <SiteHeader />
 
       {/* Hero */}
-      <section style={{ position: 'relative', minHeight: '440px', background: '#172A20', color: '#F4F0E8', display: 'flex', alignItems: 'flex-end' }}>
+      <section style={{ position: 'relative', minHeight: '440px', background: '#0E1A22', color: '#F4F0E8', display: 'flex', alignItems: 'flex-end' }}>
         <img
           src={dest.heroImage}
           alt={dest.heroImageAlt || dest.name}
@@ -154,7 +154,7 @@ export function DestinationDetailPage() {
             <Link to="/destinations" style={{ color: 'inherit', textDecoration: 'none' }}>Destinations</Link> /{' '}
             {dest.name}
           </p>
-          <p className="lbl" style={{ color: '#D9B779' }}>{dest.state || 'INDIA'}</p>
+          <p className="lbl" style={{ color: '#E6BE55' }}>{dest.state || 'INDIA'}</p>
           <h1 className="serif" style={{ margin: '0 0 12px', fontSize: '58px', lineHeight: 1.04, color: '#F4F0E8' }}>
             {dest.name}
           </h1>
@@ -270,7 +270,7 @@ export function DestinationDetailPage() {
               <Link key={rd.id} to={`/destinations/${rd.slug}`} className="card-terraa" style={{ padding: '22px', textDecoration: 'none', color: '#24251F' }}>
                 <p className="lbl">{rd.state}</p>
                 <h3 className="serif" style={{ margin: '0 0 6px', fontSize: '26px' }}>{rd.name}</h3>
-                <span style={{ fontSize: '13px', color: '#203B2A', fontWeight: 600 }}>Explore →</span>
+                <span style={{ fontSize: '13px', color: '#14232E', fontWeight: 600 }}>Explore →</span>
               </Link>
             ))}
           </div>
@@ -364,8 +364,8 @@ export function BlogsPage() {
                 padding: '14px 16px',
                 minHeight: '48px',
                 font: '600 14px Manrope, sans-serif',
-                color: on ? '#172A20' : '#6B6B63',
-                borderBottom: on ? '2px solid #203B2A' : '2px solid transparent',
+                color: on ? '#0E1A22' : '#6B6B63',
+                borderBottom: on ? '2px solid #14232E' : '2px solid transparent',
                 cursor: 'pointer',
               }}
             >
@@ -414,7 +414,7 @@ export function BlogsPage() {
               <span
                 style={{
                   alignSelf: 'flex-start',
-                  background: '#203B2A',
+                  background: '#14232E',
                   color: '#F4F0E8',
                   padding: '14px 26px',
                   fontSize: '13px',
@@ -490,8 +490,8 @@ export function BlogsPage() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: p === page ? '#203B2A' : 'transparent',
-                  color: p === page ? '#F4F0E8' : '#203B2A',
+                  background: p === page ? '#14232E' : 'transparent',
+                  color: p === page ? '#F4F0E8' : '#14232E',
                   border: p === page ? '0' : '1px solid #DAD3C4',
                   fontWeight: p === page ? 700 : 600,
                   cursor: 'pointer',
@@ -566,7 +566,7 @@ export function BlogDetailPage() {
     <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
       <SiteHeader />
       {post.isPreview && (
-        <div style={{ background: '#D9B779', color: '#172A20', padding: '10px', textAlign: 'center', fontWeight: 700, fontSize: '13px' }}>
+        <div style={{ background: '#E6BE55', color: '#0E1A22', padding: '10px', textAlign: 'center', fontWeight: 700, fontSize: '13px' }}>
           EDITORIAL PREVIEW MODE — Status: {post.status}
         </div>
       )}
@@ -596,7 +596,7 @@ export function BlogDetailPage() {
           <img className="img" src={post.featuredImage} alt={post.featuredImageAlt || post.title} />
         </div>
 
-        <p className="serif" style={{ margin: '0 0 28px', fontSize: '24px', lineHeight: 1.5, color: '#203B2A' }}>
+        <p className="serif" style={{ margin: '0 0 28px', fontSize: '24px', lineHeight: 1.5, color: '#14232E' }}>
           {post.excerpt}
         </p>
 

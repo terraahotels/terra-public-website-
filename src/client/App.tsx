@@ -19,7 +19,7 @@ import {
   FaqsPage,
   LegalPage,
 } from './pages/StaticAndContactPages';
-import { BookingCheckoutPage, ManageBookingPage } from './pages/BookingPages';
+import { BookingCheckoutPage, BookingThankYouPage, ManageBookingPage } from './pages/BookingPages';
 import { AdminApp } from '../admin/AdminApp';
 import { EnquiryModal, ConsentBanner } from './components/SharedWidgets';
 import { SiteHeader } from './components/SiteHeader';
@@ -71,6 +71,7 @@ export function App({ initialData = {} }: { initialData?: Record<string, any> })
           <Route path="/blogs" element={<BlogsPage />} />
           <Route path="/blogs/:slug" element={<BlogDetailPage />} />
           <Route path="/book" element={<BookingCheckoutPage />} />
+          <Route path="/booking/thank-you" element={<BookingThankYouPage />} />
           <Route path="/manage-booking" element={<ManageBookingPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />

@@ -331,7 +331,7 @@ export function ContactPage() {
                   <p style={{ margin: '4px 0', fontSize: '13px', color: '#4A4B44' }}>
                     {p.address}, {p.city}, {p.state}
                   </p>
-                  <p style={{ margin: 0, fontSize: '13px', color: '#203B2A' }}>
+                  <p style={{ margin: 0, fontSize: '13px', color: '#14232E' }}>
                     {p.phone} · {p.email}
                   </p>
                 </div>
@@ -350,7 +350,7 @@ export function ContactPage() {
 
           {submittedRef ? (
             <div style={{ background: '#F4F0E8', padding: '28px', border: '1px solid #DAD3C4', textAlign: 'center' }}>
-              <p className="lbl" style={{ color: '#203B2A' }}>ENQUIRY RECORDED</p>
+              <p className="lbl" style={{ color: '#14232E' }}>ENQUIRY RECORDED</p>
               <h3 className="serif" style={{ margin: '0 0 10px', fontSize: '30px' }}>Thank You for Reaching Out</h3>
               <p style={{ margin: '0 0 18px', fontSize: '14px', color: '#4A4B44' }}>
                 Reference ID: <strong>{submittedRef}</strong>. Our reservations specialist will contact you shortly.

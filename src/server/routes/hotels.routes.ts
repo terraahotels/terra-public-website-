@@ -78,8 +78,9 @@ router.get(
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 9));
 
+    const includeComingSoon = req.query.includeComingSoon === 'true';
     const where: Prisma.HotelWhereInput = {
-      status: 'PUBLISHED',
+      status: includeComingSoon ? { in: ['PUBLISHED', 'COMING_SOON'] } : 'PUBLISHED',
     };
 
     if (q) {
