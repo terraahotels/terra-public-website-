@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "description": "Terraa Hotels — Full-Stack Hospitality Website, Booking Engine, Admin CRM & CMS Platform",
+  "main": "server.js",
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
     "dev": "tsx watch src/server/index.ts",
     "build": "node scripts/run-prisma-generate.cjs && vite build --outDir dist/client && node scripts/build-server.cjs",
-    "start": "node dist/server/index.cjs",
+    "start": "node server.js",
     "db:generate": "node scripts/run-prisma-generate.cjs",
     "db:migrate": "prisma migrate deploy --schema=prisma/schema.prisma",
     "db:migrate:dev": "prisma migrate dev --schema=prisma/schema.prisma",

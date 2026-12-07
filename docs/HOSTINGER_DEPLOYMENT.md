@@ -49,9 +49,10 @@ Configure the build settings in the Hostinger Node.js configuration screen:
 | **Package Manager** | `npm` |
 | **Install Command** | `npm ci` (or `npm install`) |
 | **Build Command** | `npm run build` |
-| **Start Command** | `npm start` *(executes `node dist/server/index.cjs`)* |
-| **Entry File** | `dist/server/index.cjs` |
+| **Start Command** | `npm start` *(executes `node server.js`)* |
+| **Entry File** | `server.js` *(the default; it starts the built bundle `dist/server/index.cjs`, which also works as the entry file)* |
 
+- `server.js` exits with a clear message if `dist/server/index.cjs` is missing, which means the build step didn't run.
 - The server automatically reads `process.env.PORT` injected by Hostinger and binds to `0.0.0.0`.
 
 ---
