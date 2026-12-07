@@ -1,0 +1,818 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum PropertyStatus {
+  DRAFT
+  PUBLISHED
+  COMING_SOON
+  UNPUBLISHED
+  ARCHIVED
+}
+
+enum HotelImageCategory {
+  EXTERIOR
+  ROOMS
+  DINING
+  VIEWS
+  SURROUNDINGS
+  WELLNESS
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum VideoSourceType {
+  UPLOAD
+  YOUTUBE
+  INSTAGRAM
+}
+
+enum VideoReviewStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+}
+
+enum ReviewSource {
+  GOOGLE
+  TRIPADVISOR
+  DIRECT
+}
+
+enum RoomStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum ContentStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  FOLLOW_UP
+  CONFIRMED
+  CONVERTED
+  CANCELLED
+  LOST
+}
+
+enum LeadSource {
+  HOMEPAGE
+  HOTEL_DETAIL
+  CONTACT_PAGE
+  OFFERS
+  WEDDING_EVENTS
+  BLOG
+  GOOGLE_ADS
+  META_ADS
+  MANUAL
+  BOOKING_WIDGET
+  EXPERIENCES
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCEL_REQUESTED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  PAID
+  FAILED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum PaymentRecordStatus {
+  INITIATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  PACKAGE
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+// ============================================================================
+// 1 & 2. USERS & ROLES
+// ============================================================================
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?  @db.VarChar(255)
+  permissions Json
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id                  String         @id @default(cuid())
+  name                String         @db.VarChar(150)
+  email               String         @unique @db.VarChar(191)
+  phone               String?        @db.VarChar(40)
+  passwordHash        String         @db.VarChar(255)
+  roleId              String
+  role                Role           @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  status              UserStatus     @default(ACTIVE)
+  resetTokenHash      String?        @db.VarChar(255)
+  resetTokenExpiresAt DateTime?
+  lastLogin           DateTime?
+  assignedLeads       Lead[]         @relation("AssignedEmployee")
+  leadActivities      LeadActivity[] @relation("ActivityAuthor")
+  blogPosts           BlogPost[]     @relation("BlogAuthor")
+  uploadedMedia       Media[]        @relation("MediaUploader")
+  auditLogs           AuditLog[]     @relation("AuditActor")
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  @@index([roleId])
+  @@index([status])
+}
+
+// ============================================================================
+// 5. DESTINATIONS
+// ============================================================================
+
+model Destination {
+  id               String         @id @default(cuid())
+  name             String         @db.VarChar(150)
+  slug             String         @unique @db.VarChar(191)
+  state            String?        @db.VarChar(100)
+  shortDescription String?        @db.Text
+  description      String         @db.LongText
+  heroImage        String         @db.VarChar(500)
+  heroImageAlt     String?        @db.VarChar(255)
+  attractions      Json?
+  travelInfo       Json?
+  faqs             Json?
+  featured         Boolean        @default(false)
+  seoTitle         String?        @db.VarChar(255)
+  seoDescription   String?        @db.Text
+  canonicalUrl     String?        @db.VarChar(500)
+  status           PropertyStatus @default(DRAFT)
+  hotels           Hotel[]
+  blogPosts        BlogPost[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([status, featured])
+}
+
+// ============================================================================
+// 3 & 4. HOTELS & HOTEL IMAGES
+// ============================================================================
+
+model Hotel {
+  id               String         @id @default(cuid())
+  name             String         @db.VarChar(191)
+  slug             String         @unique @db.VarChar(191)
+  destinationId    String?
+  destination      Destination?   @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  shortDescription String         @db.Text
+  fullDescription  String         @db.LongText
+  category         String         @db.VarChar(100)
+  address          String         @db.Text
+  city             String         @db.VarChar(120)
+  state            String         @db.VarChar(120)
+  postalCode       String?        @db.VarChar(30)
+  country          String         @default("India") @db.VarChar(100)
+  latitude         Decimal?       @db.Decimal(10, 7)
+  longitude        Decimal?       @db.Decimal(10, 7)
+  phone            String         @db.VarChar(50)
+  receptionPhone   String?        @db.VarChar(50)
+  whatsapp         String?        @db.VarChar(50)
+  whatsappNumber   String?        @db.VarChar(30)
+  email            String         @db.VarChar(191)
+  reservationEmail String?        @db.VarChar(191)
+  ccEmails         String?        @db.Text
+  checkInTime      String         @default("14:00") @db.VarChar(20)
+  checkOutTime     String         @default("11:00") @db.VarChar(20)
+  startingPrice    Decimal?       @db.Decimal(12, 2)
+  amenities        Json
+  dining           Json?
+  policies         Json?
+  faqs             Json?
+  gettingThere     Json?
+  nearby           Json?
+  sortOrder        Int            @default(0)
+  featured         Boolean        @default(false)
+  status           PropertyStatus @default(DRAFT)
+  h1Title          String?        @db.VarChar(255)
+  seoTitle         String?        @db.VarChar(255)
+  seoDescription   String?        @db.Text
+  canonicalUrl     String?        @db.VarChar(500)
+  ogImage          String?        @db.VarChar(500)
+  images           HotelImage[]
+  rooms            Room[]
+  reviews          Review[]
+  videoReviews     VideoReview[]
+  experiences      Experience[]
+  leads            Lead[]
+  bookings         Booking[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([status, sortOrder])
+
+  @@index([status, featured])
+  @@index([city, state])
+  @@index([category])
+  @@index([destinationId])
+}
+
+model HotelImage {
+  id        String   @id @default(cuid())
+  hotelId   String
+  hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  imageUrl  String   @db.VarChar(500)
+  altText   String   @db.VarChar(255)
+  caption   String?  @db.VarChar(255)
+  imageType String             @default("GALLERY") @db.VarChar(50)
+  category  HotelImageCategory @default(EXTERIOR)
+  sortOrder Int                @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([hotelId, sortOrder])
+}
+
+// ============================================================================
+// 6, 7, 8 & 9. ROOMS, ROOM IMAGES, INVENTORY & RATES
+// ============================================================================
+
+model Room {
+  id                 String          @id @default(cuid())
+  hotelId            String
+  hotel              Hotel           @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  name               String          @db.VarChar(191)
+  slug               String          @db.VarChar(191)
+  description        String          @db.Text
+  roomSize           String          @db.VarChar(80)
+  bedType            String          @db.VarChar(100)
+  maxAdults          Int             @default(2)
+  maxChildren        Int             @default(1)
+  maxOccupancy       Int             @default(3)
+  totalPhysicalRooms Int             @default(5)
+  baseRate           Decimal         @db.Decimal(12, 2)
+  defaultTaxPercent  Decimal         @default(12.00) @db.Decimal(5, 2)
+  mealPlans          Json
+  amenities          Json
+  cancellationPolicy String          @db.Text
+  sortOrder          Int             @default(0)
+  status             RoomStatus      @default(ACTIVE)
+  images             RoomImage[]
+  inventory          RoomInventory[]
+  rates              RoomRate[]
+  bookings           Booking[]
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  @@unique([hotelId, slug])
+  @@index([hotelId, status])
+}
+
+model RoomImage {
+  id        String   @id @default(cuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  imageUrl  String   @db.VarChar(500)
+  altText   String   @db.VarChar(255)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([roomId, sortOrder])
+}
+
+model RoomInventory {
+  id             String   @id @default(cuid())
+  roomId         String
+  room           Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  inventoryDate  DateTime
+  totalRooms     Int
+  availableRooms Int
+  reservedRooms  Int      @default(0)
+  stopSell       Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+
+  @@unique([roomId, inventoryDate])
+  @@index([inventoryDate])
+}
+
+model RoomRate {
+  id                 String   @id @default(cuid())
+  roomId             String
+  room               Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  date               DateTime
+  basePrice          Decimal  @db.Decimal(12, 2)
+  taxes              Decimal  @db.Decimal(12, 2)
+  taxPercent         Decimal  @default(12.00) @db.Decimal(5, 2)
+  extraAdultPrice    Decimal  @default(0.00) @db.Decimal(12, 2)
+  mealPlan           String   @default("CP") @db.VarChar(50)
+  ratePlan           String   @default("STANDARD") @db.VarChar(50)
+  seasonName         String?  @db.VarChar(100)
+  cancellationPolicy String   @db.Text
+  updatedAt          DateTime @updatedAt
+
+  @@unique([roomId, date, mealPlan, ratePlan])
+  @@index([date])
+}
+
+// ============================================================================
+// 10 & 11. LEADS & LEAD ACTIVITIES (CRM)
+// ============================================================================
+
+model Lead {
+  id                   String         @id @default(cuid())
+  leadNumber           String         @unique @db.VarChar(50)
+  requestNumber        String?        @unique @db.VarChar(30)
+  guestName            String         @db.VarChar(150)
+  email                String         @db.VarChar(191)
+  phone                String         @db.VarChar(50)
+  hotelId              String?
+  hotel                Hotel?         @relation(fields: [hotelId], references: [id], onDelete: SetNull)
+  destination          String?        @db.VarChar(150)
+  checkIn              DateTime?
+  checkOut             DateTime?
+  nights               Int?
+  adults               Int            @default(2)
+  children             Int            @default(0)
+  rooms                Int            @default(1)
+  enquiryType          String         @default("ROOM_BOOKING") @db.VarChar(80)
+  message              String?        @db.Text
+  specialRequest       String?        @db.Text
+  source               LeadSource     @default(HOMEPAGE)
+  sourcePage           String?        @db.VarChar(80)
+  campaign             String?        @db.VarChar(150)
+  landingPage          String?        @db.VarChar(500)
+  utmSource            String?        @db.VarChar(120)
+  utmMedium            String?        @db.VarChar(120)
+  utmCampaign          String?        @db.VarChar(150)
+  utmTerm              String?        @db.VarChar(150)
+  utmContent           String?        @db.VarChar(150)
+  estimatedValue       Decimal?       @db.Decimal(12, 2)
+  followUpAt           DateTime?
+  status               LeadStatus     @default(NEW)
+  assignedTo           String?
+  assignee             User?          @relation("AssignedEmployee", fields: [assignedTo], references: [id], onDelete: SetNull)
+  guestEmailStatus     EmailStatus    @default(PENDING)
+  teamEmailStatus      EmailStatus    @default(PENDING)
+  emailError           String?        @db.Text
+  whatsappNumberUsed   String?        @db.VarChar(30)
+  whatsappRedirectedAt DateTime?
+  consentAt            DateTime?
+  ipHash               String?        @db.VarChar(64)
+  userAgent            String?        @db.VarChar(255)
+  convertedBookingId   String?        @db.VarChar(191)
+  activities           LeadActivity[]
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  @@index([status, createdAt])
+  @@index([source])
+  @@index([sourcePage])
+  @@index([hotelId])
+  @@index([assignedTo])
+  @@index([followUpAt])
+  @@index([phone, hotelId, createdAt])
+}
+
+model LeadActivity {
+  id           String    @id @default(cuid())
+  leadId       String
+  lead         Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  activityType String    @db.VarChar(60)
+  description  String    @db.Text
+  scheduledAt  DateTime?
+  createdBy    String?
+  author       User?     @relation("ActivityAuthor", fields: [createdBy], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+// ============================================================================
+// 12 & 13. GUESTS, BOOKINGS & PAYMENTS
+// ============================================================================
+
+model Guest {
+  id        String    @id @default(cuid())
+  name      String    @db.VarChar(150)
+  email     String    @db.VarChar(191)
+  phone     String    @db.VarChar(50)
+  city      String?   @db.VarChar(120)
+  country   String?   @default("India") @db.VarChar(100)
+  notes     String?   @db.Text
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([email])
+  @@index([phone])
+}
+
+model Booking {
+  id                 String        @id @default(cuid())
+  bookingReference   String        @unique @db.VarChar(50)
+  guestId            String
+  guest              Guest         @relation(fields: [guestId], references: [id], onDelete: Restrict)
+  hotelId            String
+  hotel              Hotel         @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  roomId             String
+  room               Room          @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  offerId            String?
+  offer              Offer?        @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  promoCode          String?       @db.VarChar(60)
+  guestName          String        @db.VarChar(150)
+  guestEmail         String        @db.VarChar(191)
+  guestPhone         String        @db.VarChar(50)
+  specialRequests    String?       @db.Text
+  mealPlan           String        @default("CP") @db.VarChar(50)
+  ratePlan           String        @default("STANDARD") @db.VarChar(50)
+  checkIn            DateTime
+  checkOut           DateTime
+  nights             Int           @default(1)
+  adults             Int           @default(2)
+  children           Int           @default(0)
+  roomCount          Int           @default(1)
+  subtotal           Decimal       @db.Decimal(12, 2)
+  taxes              Decimal       @db.Decimal(12, 2)
+  discount           Decimal       @default(0.00) @db.Decimal(12, 2)
+  additionalCharges  Decimal       @default(0.00) @db.Decimal(12, 2)
+  totalAmount        Decimal       @db.Decimal(12, 2)
+  currency           String        @default("INR") @db.VarChar(10)
+  paymentStatus      PaymentStatus @default(PENDING)
+  bookingStatus      BookingStatus @default(PENDING_PAYMENT)
+  inventoryMode      String        @default("DEVELOPMENT") @db.VarChar(40)
+  bookingSource      String        @default("WEBSITE") @db.VarChar(60)
+  utmSource          String?       @db.VarChar(120)
+  utmMedium          String?       @db.VarChar(120)
+  utmCampaign        String?       @db.VarChar(150)
+  expiresAt          DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?       @db.Text
+  payments           Payment[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([hotelId, checkIn, checkOut])
+  @@index([bookingStatus, paymentStatus])
+  @@index([guestEmail])
+  @@index([createdAt])
+}
+
+model Payment {
+  id                       String              @id @default(cuid())
+  bookingId                String
+  booking                  Booking             @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  gateway                  String              @db.VarChar(60)
+  gatewayOrderId           String?             @db.VarChar(191)
+  transactionId            String?             @unique @db.VarChar(191)
+  amount                   Decimal             @db.Decimal(12, 2)
+  refundedAmount           Decimal             @default(0.00) @db.Decimal(12, 2)
+  currency                 String              @default("INR") @db.VarChar(10)
+  status                   PaymentRecordStatus @default(INITIATED)
+  gatewayResponseReference String?             @db.VarChar(255)
+  webhookVerified          Boolean             @default(false)
+  rawMetadata              Json?
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+
+  @@index([bookingId])
+  @@index([gatewayOrderId])
+}
+
+// ============================================================================
+// 14. BLOG CATEGORIES & BLOG POSTS
+// ============================================================================
+
+model BlogCategory {
+  id          String     @id @default(cuid())
+  name        String     @unique @db.VarChar(120)
+  slug        String     @unique @db.VarChar(150)
+  description String?    @db.Text
+  sortOrder   Int        @default(0)
+  posts       BlogPost[]
+  createdAt   DateTime   @default(now())
+}
+
+model BlogPost {
+  id                 String        @id @default(cuid())
+  title              String        @db.VarChar(255)
+  slug               String        @unique @db.VarChar(191)
+  excerpt            String        @db.Text
+  content            String        @db.LongText
+  featuredImage      String        @db.VarChar(500)
+  featuredImageAlt   String?       @db.VarChar(255)
+  authorId           String?
+  author             User?         @relation("BlogAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  authorName         String        @default("Terraa Editorial") @db.VarChar(150)
+  categoryId         String?
+  category           BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  destinationId      String?
+  destination        Destination?  @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  tags               Json?
+  readingTimeMinutes Int           @default(5)
+  featured           Boolean       @default(false)
+  status             ContentStatus @default(DRAFT)
+  publishAt          DateTime?
+  seoTitle           String?       @db.VarChar(255)
+  seoDescription     String?       @db.Text
+  canonicalUrl       String?       @db.VarChar(500)
+  focusKeyword       String?       @db.VarChar(150)
+  ogImage            String?       @db.VarChar(500)
+  noIndex            Boolean       @default(false)
+  viewCount          Int           @default(0)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([status, publishAt])
+  @@index([categoryId])
+  @@index([destinationId])
+}
+
+// ============================================================================
+// 15 & 19. OFFERS & SIGNATURE EXPERIENCES
+// ============================================================================
+
+model Offer {
+  id               String        @id @default(cuid())
+  title            String        @db.VarChar(255)
+  slug             String        @unique @db.VarChar(191)
+  subtitle         String?       @db.VarChar(255)
+  description      String        @db.Text
+  image            String        @db.VarChar(500)
+  imageAlt         String?       @db.VarChar(255)
+  promoCode        String?       @unique @db.VarChar(60)
+  discountType     DiscountType  @default(PERCENTAGE)
+  discountValue    Decimal       @db.Decimal(12, 2)
+  minNights        Int           @default(1)
+  minAmount        Decimal?      @db.Decimal(12, 2)
+  startDate        DateTime
+  endDate          DateTime
+  applicableHotels Json
+  terms            String        @db.Text
+  featured         Boolean       @default(false)
+  seoTitle         String?       @db.VarChar(255)
+  seoDescription   String?       @db.Text
+  status           ContentStatus @default(DRAFT)
+  bookings         Booking[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status, startDate, endDate])
+}
+
+model Experience {
+  id               String        @id @default(cuid())
+  title            String        @db.VarChar(255)
+  slug             String        @unique @db.VarChar(191)
+  category         String        @db.VarChar(100)
+  shortDescription String        @db.Text
+  description      String        @db.LongText
+  image            String        @db.VarChar(500)
+  imageAlt         String?       @db.VarChar(255)
+  hotelId          String?
+  hotel            Hotel?        @relation(fields: [hotelId], references: [id], onDelete: SetNull)
+  duration         String?       @db.VarChar(80)
+  priceIndication  String?       @db.VarChar(120)
+  ctaText          String        @default("Enquire Now") @db.VarChar(80)
+  ctaType          String        @default("ENQUIRY") @db.VarChar(40)
+  featured         Boolean       @default(false)
+  sortOrder        Int           @default(0)
+  status           ContentStatus @default(DRAFT)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status, featured])
+  @@index([hotelId])
+}
+
+// ============================================================================
+// 16 & 17. WEBSITE SETTINGS, CMS PAGES & CORPORATE CONTACT SETTINGS
+// ============================================================================
+
+model WebsiteSetting {
+  id           String   @id @default(cuid())
+  settingKey   String   @unique @db.VarChar(150)
+  settingGroup String   @default("GENERAL") @db.VarChar(80)
+  settingValue Json
+  draftValue   Json?
+  updatedBy    String?  @db.VarChar(191)
+  updatedAt    DateTime @updatedAt
+}
+
+model CmsPage {
+  id             String        @id @default(cuid())
+  slug           String        @unique @db.VarChar(150)
+  title          String        @db.VarChar(255)
+  content        Json
+  draftContent   Json?
+  seoTitle       String?       @db.VarChar(255)
+  seoDescription String?       @db.Text
+  canonicalUrl   String?       @db.VarChar(500)
+  status         ContentStatus @default(PUBLISHED)
+  publishedAt    DateTime?
+  updatedAt      DateTime      @updatedAt
+}
+
+model ContactSetting {
+  id                String   @id @default(cuid())
+  companyName       String   @default("Terraa Hotels & Resorts Pvt. Ltd.") @db.VarChar(255)
+  corporatePhone    String   @db.VarChar(60)
+  supportPhone      String?  @db.VarChar(60)
+  whatsapp          String?  @db.VarChar(60)
+  email             String   @db.VarChar(191)
+  reservationsEmail String?  @db.VarChar(191)
+  address           String   @db.Text
+  city              String?  @db.VarChar(120)
+  state             String?  @db.VarChar(120)
+  postalCode        String?  @db.VarChar(30)
+  country           String   @default("India") @db.VarChar(100)
+  officeTimings     String   @default("Monday – Saturday, 9:30 AM – 7:00 PM IST") @db.VarChar(191)
+  googleMapsUrl     String?  @db.VarChar(500)
+  googleMapsEmbed   String?  @db.Text
+  socialLinks       Json
+  updatedAt         DateTime @updatedAt
+}
+
+// ============================================================================
+// 18, 19 & 20. REVIEWS, MEDIA, AUDIT LOGS, REDIRECTS & NOTIFICATIONS
+// ============================================================================
+
+model Review {
+  id             String       @id @default(cuid())
+  hotelId        String?
+  hotel          Hotel?       @relation(fields: [hotelId], references: [id], onDelete: SetNull)
+  guestName      String       @db.VarChar(150)
+  guestLocation  String?      @db.VarChar(150)
+  stayDate       String?      @db.VarChar(80)
+  rating         Int
+  title          String?      @db.VarChar(255)
+  review         String       @db.Text
+  source         ReviewSource @default(DIRECT)
+  sortOrder      Int          @default(0)
+  verified       Boolean      @default(false)
+  featuredOnHome Boolean      @default(false)
+  status         ReviewStatus @default(PENDING)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([hotelId, status, verified])
+  @@index([featuredOnHome, status])
+}
+
+model VideoReview {
+  id               String            @id @default(cuid())
+  hotelId          String?
+  hotel            Hotel?            @relation(fields: [hotelId], references: [id], onDelete: SetNull)
+  guestName        String            @db.VarChar(150)
+  stayPeriod       String?           @db.VarChar(80)
+  quote            String            @db.VarChar(300)
+  sourceType       VideoSourceType   @default(UPLOAD)
+  videoUrl         String            @db.VarChar(500)
+  posterUrl        String?           @db.VarChar(500)
+  durationSec      Int?
+  sortOrder        Int               @default(0)
+  status           VideoReviewStatus @default(DRAFT)
+  consentConfirmed Boolean           @default(false)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([status, sortOrder])
+  @@index([hotelId, status])
+}
+
+model RequestCounter {
+  id        String   @id @db.VarChar(60)
+  seq       Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Media {
+  id              String   @id @default(cuid())
+  filename        String   @db.VarChar(255)
+  originalName    String   @db.VarChar(255)
+  fileUrl         String   @db.VarChar(500)
+  storageKey      String   @db.VarChar(500)
+  storageProvider String   @default("local") @db.VarChar(40)
+  mimeType        String   @db.VarChar(100)
+  size            Int
+  width           Int?
+  height          Int?
+  altText         String   @default("") @db.VarChar(255)
+  folder          String   @default("general") @db.VarChar(80)
+  uploadedBy      String?
+  uploader        User?    @relation("MediaUploader", fields: [uploadedBy], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now())
+
+  @@index([folder, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation("AuditActor", fields: [userId], references: [id], onDelete: SetNull)
+  action    String   @db.VarChar(120)
+  entity    String   @db.VarChar(100)
+  entityId  String?  @db.VarChar(191)
+  ipAddress String?  @db.VarChar(64)
+  userAgent String?  @db.VarChar(255)
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+model SeoRedirect {
+  id         String   @id @default(cuid())
+  fromPath   String   @unique @db.VarChar(191)
+  toPath     String   @db.VarChar(500)
+  statusCode Int      @default(301)
+  isActive   Boolean  @default(true)
+  hits       Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model NotificationTemplate {
+  id        String   @id @default(cuid())
+  eventKey  String   @unique @db.VarChar(100)
+  name      String   @db.VarChar(191)
+  subject   String   @db.VarChar(255)
+  bodyHtml  String   @db.Text
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+model Notification {
+  id              String    @id @default(cuid())
+  eventKey        String    @db.VarChar(100)
+  leadId          String?   @db.VarChar(191)
+  recipientEmail  String?   @db.VarChar(191)
+  recipientUserId String?   @db.VarChar(191)
+  replyTo         String?   @db.VarChar(191)
+  subject         String    @db.VarChar(255)
+  htmlBody        String?   @db.LongText
+  textBody        String?   @db.Text
+  payload         Json
+  channel         String    @default("EMAIL") @db.VarChar(40)
+  status          String    @default("LOGGED") @db.VarChar(40)
+  attempts        Int       @default(0)
+  maxAttempts     Int       @default(3)
+  nextAttemptAt   DateTime?
+  sentAt          DateTime?
+  readAt          DateTime?
+  errorMessage    String?   @db.Text
+  createdAt       DateTime  @default(now())
+
+  @@index([recipientUserId, readAt])
+  @@index([status, nextAttemptAt])
+  @@index([leadId])
+  @@index([createdAt])
+}

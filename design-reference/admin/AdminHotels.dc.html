@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terraa Admin — Hotels & rooms</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F0E8}
+a{color:#A8262C}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.img{display:block;width:100%;height:100%;object-fit:cover}
+.card{background:#FFFFFF;border:1px solid #E6E0D4}
+.th{text-align:left;font:700 10px Manrope,sans-serif;letter-spacing:.14em;color:#6B6B63;padding:12px 16px;border-bottom:1px solid #E6E0D4;white-space:nowrap}
+.td{padding:14px 16px;font-size:13px;border-bottom:1px solid #F0ECE3;white-space:nowrap}
+.k{margin:0;font:700 10px/1 Manrope,sans-serif;letter-spacing:.16em;color:#6B6B63}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid #A8262C;background:#A8262C;color:#F4F0E8;font:700 10px Manrope,sans-serif;letter-spacing:.16em;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn-o{background:#FFFFFF;color:#24251F;border:1px solid #CFC7B6}
+.fld{display:flex;flex-direction:column;gap:6px;font:700 10px Manrope,sans-serif;letter-spacing:.14em;color:#6B6B63}
+.fld input,.fld select,.fld textarea{border:1px solid #DAD3C4;background:#FFFFFF;padding:10px 12px;min-height:42px;box-sizing:border-box;font:500 14px Manrope,sans-serif;color:#24251F;letter-spacing:0}
+@media (max-width: 900px){.adm-side{width:100% !important;min-height:0 !important;display:flex;overflow-x:auto;padding:8px 10px !important}.adm-grp,.adm-brand{display:none !important}.side-host{flex-basis:100% !important}}
+</style>
+</helmet>
+<div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%; display: flex; flex-wrap: wrap; min-height: 100vh">
+<div class="side-host" style="flex: 0 0 248px; background: #0E1A22"><dc-import name="AdminSidebar" active="Hotels & rooms" hint-size="248px,900px"></dc-import></div>
+<div style="flex: 1 1 560px; min-width: 0">
+<header style="background: #FFFFFF; border-bottom: 1px solid #E6E0D4; padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<label style="flex: 1 1 260px; max-width: 440px; display: flex; align-items: center; gap: 10px; border: 1px solid #DAD3C4; padding: 0 12px; min-height: 42px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6B63" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span style="position: absolute; left: -9999px">Search</span><input placeholder="Search requests, guests, hotels…" style="flex: 1; border: 0; outline: none; font: 500 14px Manrope, sans-serif; background: none"></label>
+<a href="Main.dc.html" style="margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .16em; color: #24251F; text-decoration: none">VIEW WEBSITE ↗</a>
+<span style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #A8262C; color: #E6BE55; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">TH</span><span><span style="display: block; font-size: 13px; font-weight: 700">[User name]</span><span style="display: block; font-size: 11px; color: #6B6B63">Super Admin</span></span></span>
+</header>
+<main style="padding: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px">
+<div><p class="k" style="margin-bottom: 8px">PROPERTIES</p><h1 class="serif" style="margin: 0; font-size: 42px">Hotels &amp; rooms</h1></div>
+<button type="button" class="btn">+ ADD HOTEL</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section class="card" style="flex: 1 1 300px; max-width: 360px">
+<div style="padding: 14px 16px; border-bottom: 1px solid #E6E0D4; display: flex; justify-content: space-between; font-size: 12px; color: #6B6B63"><span>8 hotels · 5 destinations</span><span>Drag to reorder</span></div>
+<sc-for list="{{ hotels }}" as="h" hint-placeholder-count="8">
+<button type="button" onClick="{{ h.pick }}" aria-current="{{ h.on }}" style="width: 100%; display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 10px 16px; border: 0; border-left: 2px solid {{ h.bl }}; border-bottom: 1px solid #F0ECE3; background: {{ h.bg }}; cursor: pointer; text-align: left">
+<span style="width: 64px; height: 46px; overflow: hidden; display: block"><img class="img" src="{{ h.img }}" alt=""></span>
+<span><span style="display: block; font-size: 14px; font-weight: 700; color: #24251F">{{ h.name }}</span><span style="display: block; font-size: 12px; color: #6B6B63">{{ h.place }}</span></span>
+<span style="font-size: 10px; font-weight: 700; letter-spacing: .1em; color: #2F7A47">LIVE</span>
+</button>
+</sc-for>
+</section>
+
+<section class="card" style="flex: 999 1 560px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #E6E0D4">
+<div><p class="k" style="margin-bottom: 6px">{{ cur.place }}</p><h2 class="serif" style="margin: 0; font-size: 32px">{{ cur.name }} <span style="font-size: 18px; color: #6B6B63">by Terraa Hotels</span></h2></div>
+<div style="display: flex; gap: 8px"><a class="btn btn-o" href="HotelDetail.dc.html">PREVIEW ↗</a><button type="button" class="btn">SAVE CHANGES</button></div>
+</div>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 0 22px; border-bottom: 1px solid #E6E0D4">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="border: 0; border-bottom: 2px solid {{ t.bd }}; background: none; padding: 14px 0; min-height: 44px; font: 700 11px Manrope, sans-serif; letter-spacing: .12em; color: {{ t.fg }}; cursor: pointer">{{ t.name }}</button></sc-for>
+</div>
+
+<sc-if value="{{ tDetails }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<label class="fld">HOTEL NAME<input placeholder="{{ cur.name }}"></label>
+<label class="fld">URL SLUG<input placeholder="{{ cur.slug }}"></label>
+<label class="fld">DESTINATION<select><option>{{ cur.place }}</option><option>Manali</option><option>Tirthan Valley</option><option>Kasol</option><option>Dharamshala</option><option>Dalhousie</option></select></label>
+<label class="fld">TYPE<select><option>Hotel</option><option>Riverside stay</option><option>Camp</option></select></label>
+<label class="fld" style="grid-column: span 2">SHORT DESCRIPTION (CARDS)<input placeholder="One line shown on hotel cards"></label>
+<label class="fld" style="grid-column: span 2">FULL DESCRIPTION<textarea rows="4" placeholder="Shown on the hotel page"></textarea></label>
+<label class="fld">CHECK-IN TIME<input placeholder="12:00 PM"></label>
+<label class="fld">CHECK-OUT TIME<input placeholder="11:00 AM"></label>
+<label class="fld">STARTING RATE (₹ / NIGHT)<input placeholder="Shown as 'From ₹…'"></label>
+<label class="fld">STATUS<select><option>Published</option><option>Draft</option><option>Coming soon</option><option>Archived</option></select></label>
+<div style="grid-column: span 2"><p class="k" style="margin-bottom: 10px">AMENITIES</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ amen }}" as="a" hint-placeholder-count="8"><button type="button" onClick="{{ a.toggle }}" aria-pressed="{{ a.on }}" style="border: 1px solid {{ a.bd }}; background: {{ a.bg }}; color: {{ a.fg }}; padding: 0 14px; min-height: 36px; font: 600 12px Manrope, sans-serif; cursor: pointer">{{ a.name }}</button></sc-for></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ tPhotos }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px">
+<div style="border: 1px dashed #CFC7B6; padding: 28px; text-align: center; margin-bottom: 18px; font-size: 13px; color: #6B6B63">Drop photos here or <strong style="color: #A8262C">browse</strong> · JPG/PNG/WebP up to 10 MB · converted to WebP/AVIF automatically</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px">
+<div style="position: relative; height: 120px; overflow: hidden; outline: 2px solid #E6BE55"><img class="img" src="{{ cur.img }}" alt=""><span style="position: absolute; left: 6px; top: 6px; background: #E6BE55; color: #14232E; font-size: 9px; font-weight: 700; letter-spacing: .12em; padding: 3px 6px">COVER</span></div>
+<div style="height: 120px; background: #EDE8DE; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6B6B63">+ Add photo</div>
+</div>
+<p style="margin: 14px 0 0; font-size: 12px; color: #6B6B63">Each photo needs alt text. Drag to set order; the first is the cover and hero.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ tRooms }}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 640px"><thead><tr><th class="th">ROOM TYPE</th><th class="th">OCCUPANCY</th><th class="th">BED</th><th class="th">MEAL PLAN</th><th class="th">FROM ₹</th><th class="th">STATUS</th><th class="th"></th></tr></thead>
+<tbody><tr><td class="td" style="font-weight: 700">[Deluxe Room]</td><td class="td">2</td><td class="td">King</td><td class="td">Breakfast</td><td class="td">[Rate]</td><td class="td" style="color: #2F7A47; font-weight: 600">Live</td><td class="td"><a href="#">Edit</a></td></tr>
+<tr><td class="td" style="font-weight: 700">[Premium Valley View]</td><td class="td">3</td><td class="td">King / twin</td><td class="td">Breakfast</td><td class="td">[Rate]</td><td class="td" style="color: #2F7A47; font-weight: 600">Live</td><td class="td"><a href="#">Edit</a></td></tr>
+<tr><td class="td" style="font-weight: 700">[Family Suite]</td><td class="td">4</td><td class="td">King + sofa</td><td class="td">Room only</td><td class="td">[Rate]</td><td class="td" style="color: #8A8A80; font-weight: 600">Draft</td><td class="td"><a href="#">Edit</a></td></tr></tbody></table>
+<div style="padding: 14px 22px"><button type="button" class="btn btn-o">+ ADD ROOM TYPE</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ tRouting }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<p style="grid-column: span 2; margin: 0; font-size: 13px; line-height: 1.6; color: #4A4B44">Booking requests for this hotel use these details. Leave blank to use the defaults from Settings.</p>
+<label class="fld">RESERVATION EMAIL (ALERTS)<input placeholder="treevalley@terraahotels.com"></label>
+<label class="fld">CC EMAILS<input placeholder="manager@…, owner@…"></label>
+<label class="fld">WHATSAPP NUMBER<input placeholder="+91 98XXXXXXXX"></label>
+<label class="fld">RECEPTION PHONE<input placeholder="+91 …"></label>
+<label class="fld" style="grid-column: span 2">ADDRESS<input placeholder="Street, Manali, Himachal Pradesh, PIN"></label>
+<label class="fld">LATITUDE<input></label>
+<label class="fld">LONGITUDE<input></label>
+</div>
+</sc-if>
+
+<sc-if value="{{ tSeo }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px; display: grid; gap: 16px">
+<label class="fld">SEO TITLE<input placeholder="{{ cur.name }} by Terraa Hotels, {{ cur.place }} | Book Direct"></label>
+<label class="fld">META DESCRIPTION<textarea rows="3"></textarea></label>
+<label class="fld">SOCIAL SHARE IMAGE<select><option>Use cover photo</option></select></label>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 13px"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #A8262C; margin: 0">Allow search engines to index this hotel</label>
+</div>
+</sc-if>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { h: 0, t: 'Details', am: { 'Wi-Fi': true, 'Restaurant': true, 'Parking': true, 'Mountain views': true } }; }
+  renderVals() {
+    const B = '../images/';
+    const H = [
+      ['Tree Valley', 'MANALI', 'hotel-tree-valley.jpg'], ['Mountain Nest', 'MANALI', 'hotel-mountain-nest.jpg'], ['Royal Nest', 'MANALI', 'hotel-royal-nest.jpg'],
+      ['The Mangalam', 'TIRTHAN VALLEY', 'hotel-mangalam.jpg'], ['Rudraksh Riverside Camping', 'KASOL', 'hotel-rudraksh.jpg'], ["Raja's Palace", 'DHARAMSHALA', 'hotel-rajas-palace.jpg'],
+      ['Mist Wood', 'DALHOUSIE', 'hotel-mist-wood.jpg'], ['The Jade Mountain', 'DALHOUSIE', 'hotel-jade-mountain.jpg']
+    ].map(([name, place, id]) => ({ name, place, img: B + id, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') }));
+    const s = this.state, T = ['Details', 'Photos', 'Rooms', 'Contact & routing', 'SEO'];
+    const A = ['Wi-Fi', 'Restaurant', 'Parking', 'Mountain views', 'Room service', 'Heating', 'Bonfire', 'River access', 'Campfire', 'Pet friendly'];
+    return {
+      hotels: H.map((h, k) => Object.assign({}, h, { on: k === s.h, bg: k === s.h ? '#F7F4EC' : '#FFFFFF', bl: k === s.h ? '#E6BE55' : 'transparent', pick: () => this.setState({ h: k }) })),
+      cur: H[s.h],
+      tabs: T.map((n) => ({ name: n.toUpperCase(), on: n === s.t, fg: n === s.t ? '#24251F' : '#6B6B63', bd: n === s.t ? '#A8262C' : 'transparent', pick: () => this.setState({ t: n }) })),
+      tDetails: s.t === 'Details', tPhotos: s.t === 'Photos', tRooms: s.t === 'Rooms', tRouting: s.t === 'Contact & routing', tSeo: s.t === 'SEO',
+      amen: A.map((n) => ({ name: n, on: !!s.am[n], bg: s.am[n] ? '#A8262C' : '#FFFFFF', fg: s.am[n] ? '#F4F0E8' : '#24251F', bd: s.am[n] ? '#A8262C' : '#CFC7B6', toggle: () => this.setState({ am: Object.assign({}, s.am, { [n]: !s.am[n] }) }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

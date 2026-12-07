@@ -1,0 +1,150 @@
+# Terraa Hotels — Hostinger Production Deployment Guide
+**Target Environment:** Hostinger Managed Node.js Web App (Business / Cloud Hosting via hPanel) + Hostinger Managed MySQL Database
+
+> [!IMPORTANT]
+> This guide is written specifically for **Hostinger Managed Node.js Web Apps in hPanel** (no root SSH, PM2, or manual NGINX editing required). Do **not** alter existing `MX`, `SPF`, `DKIM`, or `DMARC` DNS records when pointing your domain.
+
+---
+
+## 1. Create the MySQL Database in Hostinger hPanel
+1. Sign in to **Hostinger hPanel** → select your hosting plan → **Databases** → **Management**.
+2. Under **Create a New MySQL Database And Database User**, enter:
+   - **MySQL Database Name:** e.g. `u123456789_terraa_prod`
+   - **MySQL Username:** e.g. `u123456789_terraa_app`
+   - **Password:** Generate a strong 24+ character password and store it securely.
+3. Click **Create**.
+4. Construct your Prisma MySQL connection URL (note the `connection_limit=5` parameter tuned for Hostinger CloudLinux LVE limits):
+   ```text
+   mysql://u123456789_terraa_app:YOUR_DB_PASSWORD@127.0.0.1:3306/u123456789_terraa_prod?connection_limit=5&pool_timeout=15
+   ```
+
+---
+
+## 2. Push the Repository to GitHub
+1. Verify `.gitignore` excludes `node_modules/`, `dist/`, `.env`, `*.db`, and `storage/uploads/*`.
+2. Push your code to a private GitHub repository:
+   ```bash
+   git init
+   git add .
+   git commit -m "chore: initial production release of Terraa Hotels platform"
+   git branch -M main
+   git remote add origin https://github.com/YOUR_ORG/terraa-hotels.git
+   git push -u origin main
+   ```
+
+---
+
+## 3. Create the Node.js Web App in Hostinger hPanel
+1. In **hPanel**, navigate to **Websites** → **Add Website** → **Node.js Web App**.
+2. Connect your **GitHub account** and select the `terraa-hotels` repository and `main` branch.
+
+---
+
+## 4. Select Node.js Version, Build Command & Start Command
+Configure the build settings in the Hostinger Node.js configuration screen:
+
+| Setting | Value |
+| :--- | :--- |
+| **Node.js Version** | `20.x LTS` (or `22.x LTS`) |
+| **Package Manager** | `npm` |
+| **Install Command** | `npm ci` (or `npm install`) |
+| **Build Command** | `npm run build` |
+| **Start Command** | `npm start` *(executes `node dist/server/index.cjs`)* |
+| **Entry File** | `dist/server/index.cjs` |
+
+- The server automatically reads `process.env.PORT` injected by Hostinger and binds to `0.0.0.0`.
+
+---
+
+## 5. Configure Environment Variables in hPanel
+In **hPanel → Node.js → Environment Variables**, add the following production variables:
+
+```env
+NODE_ENV=production
+APP_URL=https://www.terraahotels.com
+API_URL=https://www.terraahotels.com/api/v1
+CANONICAL_DOMAIN=https://www.terraahotels.com
+FORCE_WWW_REDIRECT=true
+TRUST_PROXY=true
+
+DATABASE_URL=mysql://u123456789_terraa_app:YOUR_DB_PASSWORD@127.0.0.1:3306/u123456789_terraa_prod?connection_limit=5&pool_timeout=15
+TOKIO_WORKER_THREADS=2
+
+JWT_SECRET=GENERATE_64_CHAR_RANDOM_HEX_SECRET
+SESSION_SECRET=GENERATE_64_CHAR_RANDOM_HEX_SESSION_SECRET
+JWT_EXPIRES_IN=12h
+COOKIE_SECURE=true
+
+# Recommended for Managed Web Apps so uploaded media survives redeployments:
+STORAGE_PROVIDER=s3
+STORAGE_BUCKET=terraa-hotels-media
+STORAGE_REGION=auto
+STORAGE_ENDPOINT=https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com
+STORAGE_ACCESS_KEY=YOUR_S3_OR_R2_ACCESS_KEY
+STORAGE_SECRET_KEY=YOUR_S3_OR_R2_SECRET_KEY
+STORAGE_PUBLIC_BASE_URL=https://media.terraahotels.com
+STORAGE_MAX_FILE_SIZE_MB=8
+
+BOOKING_INVENTORY_MODE=development
+RESERVATION_HOLD_MINUTES=20
+
+PAYMENT_GATEWAY=development_sandbox
+PAYMENT_CURRENCY=INR
+
+SMTP_ENABLED=true
+SMTP_HOST=smtp.hostinger.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=reservations@terraahotels.com
+SMTP_PASSWORD=YOUR_EMAIL_PASSWORD
+NOTIFICATION_FROM_EMAIL=Terraa Hotels <reservations@terraahotels.com>
+NOTIFICATION_ADMIN_EMAIL=crm@terraahotels.com
+```
+
+> [!TIP]
+> Why `TOKIO_WORKER_THREADS=2` and `connection_limit=5`? Hostinger shared/cloud plans run CloudLinux LVE with per-account thread caps. Keeping Prisma's worker pool compact prevents `Resource temporarily unavailable` errors under traffic spikes.
+
+---
+
+## 6. Run Database Migrations & Initial Seed
+1. If SSH access is enabled on your Business/Cloud plan (**hPanel → Advanced → SSH Access**), run inside your app directory:
+   ```bash
+   npx prisma migrate deploy --schema=prisma/schema.prisma
+   ```
+   *(Alternatively, add `npx prisma migrate deploy --schema=prisma/schema.prisma &&` before the build step, or import `prisma/migrations/20261205000000_init/migration.sql` once via **hPanel → Databases → phpMyAdmin → Import**.)*
+2. For initial first-time setup only, seed default roles, corporate settings, and starter CMS pages:
+   ```bash
+   SEED_ADMIN_EMAIL=admin@terraahotels.com SEED_ADMIN_PASSWORD="StrongUniquePassword!2026" npm run db:seed
+   ```
+   Immediately change the admin password after first login at `/admin`.
+
+---
+
+## 7. Configure Persistent Media Storage
+Hostinger Git redeployments replace the build container directory on each deploy.
+- **Recommended Production Option (`STORAGE_PROVIDER=s3`):** Point `STORAGE_*` variables to an S3-compatible bucket (Cloudflare R2, AWS S3, or Hostinger Object Storage). Uploaded photographs persist across every deployment and load via CDN.
+- **Alternative Shared Filesystem Option (`STORAGE_PROVIDER=local`):** If using SSH on Cloud Hosting, set `STORAGE_LOCAL_PATH=/home/u123456789/terraa_persistent_uploads` (outside `public_html` / app repo folder) so deployments never overwrite uploaded media.
+
+---
+
+## 8. Connect Custom Domain & Enable SSL
+1. In **hPanel → Domains / DNS Zone Editor**:
+   - Point `@` (`A` record) to your Hostinger hosting IP.
+   - Point `www` (`CNAME` record) to `terraahotels.com`.
+   - **Do NOT delete or modify existing `MX`, `TXT (v=spf1...)`, or `_dmarc` records** used by your corporate email.
+2. In **hPanel → Security → SSL**, verify the **Lifetime SSL Certificate** is **Active** and toggle **Force HTTPS** ON.
+
+---
+
+## 9. Production Verification Checklist
+1. Open `https://www.terraahotels.com/api/health` → confirm `"status": "healthy"`.
+2. Right-click `https://www.terraahotels.com/` and `https://www.terraahotels.com/hotels` → **View Page Source** → confirm full SSR hotel HTML, `<link rel="canonical">`, and `application/ld+json` schemas are present in raw HTML.
+3. Open `https://www.terraahotels.com/sitemap.xml` and `/robots.txt`.
+4. Submit a test enquiry on `/contact` → sign in to `/admin` → confirm the lead appears in **Leads & Enquiries** and notification log.
+
+---
+
+## 10. Safe Redeployment Workflow
+1. Commit and push tested changes to `main` on GitHub.
+2. Hostinger's GitHub webhook (or **hPanel → Node.js → Redeploy**) pulls the new code, runs `npm run build`, and restarts the Node.js process.
+3. Because `prisma migrate deploy` applies only new forward migrations, **existing production hotels, leads, bookings, and payments are never deleted or overwritten**.

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terraa Hotels — Policies</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F0E8}
+a{color:#A8262C}a:hover{color:#8A1E23}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;letter-spacing:-0.01em}
+.lbl{margin:0 0 12px;font:700 11px/1 Manrope,sans-serif;letter-spacing:.24em;color:#7A6334}
+.prose h2{margin:36px 0 12px;font:500 30px/1.2 'Cormorant Garamond',Georgia,serif}
+.prose p{margin:0 0 16px;font-size:16px;line-height:1.8;color:#3A3B34}
+@media (max-width: 1080px){.desk-nav{display:none !important}.menu-btn{display:flex !important}}
+@media (max-width: 640px){.pad{padding-left:20px !important;padding-right:20px !important}}
+.hide-md{}
+@media (max-width: 980px){.hide-md{display:none !important}.menu-link{font-size:40px !important}}
+</style>
+</helmet>
+<div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%">
+<dc-import name="SiteHeader" active="" solid="{{ true }}" hint-size="100%,88px"></dc-import>
+
+<section class="pad" style="max-width: 1200px; margin: 0 auto; padding: 56px 40px 88px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start">
+<nav aria-label="Policies" style="flex: 1 1 220px; max-width: 260px; position: sticky; top: 90px">
+<p class="lbl">POLICIES</p>
+<div style="display: flex; flex-direction: column; border-left: 1px solid #DAD3C4">
+<sc-for list="{{ docs }}" as="d" hint-placeholder-count="5"><button type="button" onClick="{{ d.pick }}" aria-current="{{ d.cur }}" style="text-align: left; border: 0; border-left: {{ d.bl }}; margin-left: -1px; background: none; padding: 12px 18px; min-height: 44px; font: {{ d.fw }} 15px Manrope, sans-serif; color: {{ d.fg }}; cursor: pointer">{{ d.name }}</button></sc-for>
+</div>
+</nav>
+<article class="prose" style="flex: 999 1 560px; min-width: 0; max-width: 760px">
+<p style="font-size: 13px !important; color: #6B6B63 !important"><a href="Main.dc.html" style="color: inherit; text-decoration: none">Home</a> / Policies / {{ title }}</p>
+<h1 class="serif" style="margin: 0 0 10px; font-size: 56px; line-height: 1.05">{{ title }}</h1>
+<p style="font-size: 14px !important; color: #6B6B63 !important">Last updated: [Date]</p>
+<div role="note" style="margin: 24px 0 8px; padding: 16px 20px; background: #FFFFFF; border: 1px solid #E6E0D4; font-size: 14px; line-height: 1.6; color: #4A4B44">Policy text must be supplied or approved by Terraa Hotels' legal counsel. It is managed in Admin › Pages &amp; Content › Legal and published here as written.</div>
+<h2>1. [Section heading]</h2>
+<p>[Policy text.]</p>
+<h2>2. [Section heading]</h2>
+<p>[Policy text.]</p>
+<h2>3. [Section heading]</h2>
+<p>[Policy text.]</p>
+<h2>4. Contact</h2>
+<p>Questions about this policy can be sent to [Email] or [Corporate address].</p>
+</article>
+</section>
+
+<dc-import name="SiteFooter" newsletter="{{ false }}" hint-size="100%,380px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { d: 'Privacy Policy' }; }
+  renderVals() {
+    const N = ['Privacy Policy', 'Terms & Conditions', 'Booking & Cancellation Policy', 'Refund Policy', 'Cookie Policy'];
+    const d = this.state.d;
+    return {
+      title: d,
+      docs: N.map((n) => ({ name: n, cur: n === d ? 'page' : 'false', fg: n === d ? '#14232E' : '#6B6B63', fw: n === d ? '700' : '500', bl: n === d ? '2px solid #A8262C' : '2px solid transparent', pick: () => this.setState({ d: n }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Booking widget</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family: Manrope, system-ui, sans-serif; width: 100%; position: relative; color: {{ fg }}">
+
+<form aria-label="Book your stay" onSubmit="{{ submit1 }}" style="display: flex; flex-wrap: wrap; flex-direction: {{ dir }}; background: {{ bg }}; box-shadow: {{ shadow }}; border: {{ border }}">
+<label style="flex: {{ fHotel }}; min-width: 0; padding: 16px 22px; border-right: {{ divR }}; border-bottom: {{ divB }}; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: .2em; color: {{ lab }}">HOTEL OR DESTINATION</span>
+<select value="{{ hotel }}" onChange="{{ onHotel }}" style="border: 0; padding: 0; background: transparent; color: {{ fg }}; font: italic 400 20px 'Cormorant Garamond', Georgia, serif; outline: none; cursor: pointer; min-height: 30px">
+<option value="">Any Terraa hotel</option>
+<optgroup label="Manali"><option>Tree Valley, Manali</option><option>Mountain Nest, Manali</option><option>Royal Nest, Manali</option></optgroup>
+<optgroup label="Tirthan Valley"><option>The Mangalam, Tirthan Valley</option></optgroup>
+<optgroup label="Kasol"><option>Rudraksh Riverside Camping, Kasol</option></optgroup>
+<optgroup label="Dharamshala"><option>Raja's Palace, Dharamshala</option></optgroup>
+<optgroup label="Dalhousie"><option>Mist Wood, Dalhousie</option><option>The Jade Mountain, Dalhousie</option></optgroup>
+</select>
+</label>
+<label style="flex: {{ fDate }}; min-width: 0; padding: 16px 22px; border-right: {{ divR }}; border-bottom: {{ divB }}; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: .2em; color: {{ lab }}">CHECK-IN</span>
+<input type="date" value="{{ ci }}" min="{{ today }}" onChange="{{ onCi }}" style="border: 0; padding: 0; background: transparent; color: {{ fg }}; font: italic 400 20px 'Cormorant Garamond', Georgia, serif; outline: none; min-height: 30px; color-scheme: {{ scheme }}">
+</label>
+<label style="flex: {{ fDate }}; min-width: 0; padding: 16px 22px; border-right: {{ divR }}; border-bottom: {{ divB }}; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: .2em; color: {{ lab }}">CHECK-OUT <span style="color: {{ acc }}">{{ nightsLbl }}</span></span>
+<input type="date" value="{{ co }}" min="{{ coMin }}" onChange="{{ onCo }}" style="border: 0; padding: 0; background: transparent; color: {{ fg }}; font: italic 400 20px 'Cormorant Garamond', Georgia, serif; outline: none; min-height: 30px; color-scheme: {{ scheme }}">
+</label>
+<div style="flex: {{ fGuest }}; min-width: 0; position: relative; border-right: {{ divR }}; border-bottom: {{ divB }}; box-sizing: border-box">
+<button type="button" onClick="{{ toggleG }}" aria-expanded="{{ gOpen }}" style="width: 100%; height: 100%; padding: 16px 22px; border: 0; background: transparent; color: {{ fg }}; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box"><span style="font: 700 10px Manrope, sans-serif; letter-spacing: .2em; color: {{ lab }}">GUESTS &amp; ROOMS</span><span style="font: italic 400 20px 'Cormorant Garamond', Georgia, serif; min-height: 30px; display: flex; align-items: center">{{ guestLbl }}</span></button>
+<sc-if value="{{ gOpen }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Guests and rooms" style="position: absolute; z-index: 30; top: {{ popTop }}; bottom: {{ popBot }}; left: 0; width: 300px; max-width: 92vw; background: #FFFFFF; color: #24251F; box-shadow: 0 24px 50px rgba(14,26,34,.25); padding: 8px 22px 18px">
+<sc-for list="{{ steppers }}" as="s" hint-placeholder-count="3"><div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #ECE6DA"><span><span style="display: block; font-size: 15px; font-weight: 600">{{ s.name }}</span><span style="display: block; font-size: 12px; color: #6B6B63">{{ s.hint }}</span></span><span style="display: flex; align-items: center; gap: 14px"><button type="button" onClick="{{ s.dec }}" aria-label="Fewer {{ s.name }}" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid #CFC7B6; background: none; font-size: 18px; cursor: pointer; color: #24251F">−</button><span style="min-width: 16px; text-align: center; font-size: 16px; font-weight: 700">{{ s.v }}</span><button type="button" onClick="{{ s.inc }}" aria-label="More {{ s.name }}" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid #A8262C; background: #A8262C; color: #F4F0E8; font-size: 18px; cursor: pointer">+</button></span></div></sc-for>
+<button type="button" onClick="{{ toggleG }}" style="margin-top: 14px; width: 100%; height: 42px; border: 0; background: #A8262C; color: #F4F0E8; font: 700 10px Manrope, sans-serif; letter-spacing: .2em; cursor: pointer">DONE</button>
+</div>
+</sc-if>
+</div>
+<button type="submit" style="flex: {{ fBtn }}; min-height: 76px; padding: 0 32px; border: 0; background: {{ btnBg }}; color: {{ btnFg }}; font: 700 11px Manrope, sans-serif; letter-spacing: .22em; cursor: pointer">BOOK NOW</button>
+<sc-if value="{{ err1 }}" hint-placeholder-val="{{ false }}"><p role="alert" style="flex: 1 1 100%; margin: 0; padding: 10px 22px; font-size: 13px; color: #B45A3C; background: {{ bg }}">{{ err1Text }}</p></sc-if>
+</form>
+
+<sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 140; background: rgba(9,18,26,.6); display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; color: #24251F">
+<div role="dialog" aria-modal="true" aria-label="Complete your booking request" style="width: 100%; max-width: 860px; max-height: 92vh; overflow-y: auto; background: #F4F0E8; display: flex; flex-wrap: wrap">
+<aside style="flex: 1 1 280px; background: #0E1A22; color: #F4F0E8; padding: 36px 32px; box-sizing: border-box">
+<p style="margin: 0 0 18px; font-size: 10px; font-weight: 700; letter-spacing: .24em; color: #E6BE55">YOUR STAY</p>
+<p style="margin: 0 0 24px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; line-height: 1.15">{{ hotelLbl }}</p>
+<dl style="margin: 0; display: grid; gap: 14px; font-size: 14px"><div><dt style="font-size: 10px; font-weight: 700; letter-spacing: .18em; color: rgba(244,240,232,.6)">DATES</dt><dd style="margin: 4px 0 0">{{ datesLbl }}</dd></div><div><dt style="font-size: 10px; font-weight: 700; letter-spacing: .18em; color: rgba(244,240,232,.6)">GUESTS</dt><dd style="margin: 4px 0 0">{{ guestLbl }}</dd></div></dl>
+<ol style="margin: 32px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 12px; color: rgba(244,240,232,.75)"><li style="display: flex; gap: 10px"><span style="color: #E6BE55">1</span>We email your request to our reservations team and to you.</li><li style="display: flex; gap: 10px"><span style="color: #E6BE55">2</span>WhatsApp opens with your details ready to send.</li><li style="display: flex; gap: 10px"><span style="color: #E6BE55">3</span>We confirm availability and the best rate there.</li></ol>
+</aside>
+<div style="flex: 1.4 1 340px; padding: 36px 36px 32px; box-sizing: border-box; position: relative">
+<button type="button" onClick="{{ closeM }}" aria-label="Close" style="position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#24251F" stroke-width="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg></button>
+<sc-if value="{{ step2 }}" hint-placeholder-val="{{ true }}">
+<form onSubmit="{{ submit2 }}">
+<h2 style="margin: 0 0 6px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 36px">Almost there</h2>
+<p style="margin: 0 0 24px; font-size: 14px; color: #6B6B63">Three details and we'll take it from here.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; font-size: 10px; font-weight: 700; letter-spacing: .18em; color: #6B6B63">FULL NAME *<input value="{{ name }}" onChange="{{ onName }}" autocomplete="name" style="border: 0; border-bottom: 1px solid {{ nameBd }}; background: transparent; padding: 8px 0; font: 500 17px Manrope, sans-serif; color: #24251F; outline: none; letter-spacing: 0"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; font-size: 10px; font-weight: 700; letter-spacing: .18em; color: #6B6B63">MOBILE (WHATSAPP) *<span style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid {{ phoneBd }}"><span style="font: 600 17px Manrope, sans-serif; color: #24251F; letter-spacing: 0">+91</span><input type="tel" inputmode="numeric" value="{{ phone }}" onChange="{{ onPhone }}" autocomplete="tel-national" placeholder="10-digit number" style="flex: 1; border: 0; background: transparent; padding: 8px 0; font: 500 17px Manrope, sans-serif; color: #24251F; outline: none; letter-spacing: 0"></span></label>
+<label style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; font-size: 10px; font-weight: 700; letter-spacing: .18em; color: #6B6B63">EMAIL *<input type="email" value="{{ email }}" onChange="{{ onEmail }}" autocomplete="email" style="border: 0; border-bottom: 1px solid {{ emailBd }}; background: transparent; padding: 8px 0; font: 500 17px Manrope, sans-serif; color: #24251F; outline: none; letter-spacing: 0"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; font-size: 10px; font-weight: 700; letter-spacing: .18em; color: #6B6B63">SPECIAL REQUESTS (OPTIONAL)<input value="{{ note }}" onChange="{{ onNote }}" placeholder="Early check-in, room preference…" style="border: 0; border-bottom: 1px solid #CFC7B6; background: transparent; padding: 8px 0; font: 500 16px Manrope, sans-serif; color: #24251F; outline: none; letter-spacing: 0"></label>
+<sc-if value="{{ err2 }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0 0 14px; font-size: 13px; color: #B45A3C">{{ err2Text }}</p></sc-if>
+<p style="margin: 0 0 18px; font-size: 12px; line-height: 1.55; color: #6B6B63">By continuing you agree to be contacted about this request on email and WhatsApp. See our Privacy Policy.</p>
+<button type="submit" style="width: 100%; height: 56px; border: 0; background: #A8262C; color: #F4F0E8; font: 700 11px Manrope, sans-serif; letter-spacing: .2em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6BE55" stroke-width="1.6" aria-hidden="true"><path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.7z"></path></svg>{{ sendLbl }}</button>
+</form>
+</sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div role="status">
+<div style="width: 56px; height: 56px; border-radius: 50%; background: #A8262C; display: flex; align-items: center; justify-content: center; margin-bottom: 20px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E6BE55" stroke-width="2" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"></path></svg></div>
+<h2 style="margin: 0 0 8px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 36px">Request sent, {{ first }}.</h2>
+<p style="margin: 0 0 4px; font-size: 14px; color: #4A4B44">Reference <strong>[TH-REQ-000000]</strong> · confirmation emailed to {{ email }}.</p>
+<p style="margin: 0 0 22px; font-size: 14px; color: #4A4B44">Opening WhatsApp so you can send your details to our reservations team…</p>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; padding: 16px 18px; font-size: 13px; line-height: 1.6; color: #3A3B34; white-space: pre-line; margin-bottom: 18px">{{ waText }}</div>
+<a href="{{ waUrl }}" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; background: #25D366; color: #0E1A22; font-size: 11px; font-weight: 700; letter-spacing: .18em; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.7z"></path></svg>CONTINUE ON WHATSAPP</a>
+<p style="margin: 14px 0 0; font-size: 12px; color: #6B6B63; text-align: center">Didn't open? Tap the button above. Booking is confirmed only after our team confirms availability.</p>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"layout":{"editor":"enum","options":["bar","stack"],"default":"bar"},"tone":{"editor":"enum","options":["light","dark","ivory"],"default":"light"},"hotel":{"editor":"text","default":""},"drop":{"editor":"enum","options":["down","up"],"default":"down"},"$preview":{"width":1240,"height":760}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { hotel: p.hotel || '', ci: '', co: '', ad: 2, ch: 0, rm: 1, g: false, e1: '', modal: false, step: 2, name: '', phone: '', email: '', note: '', e2: '', tried: false }; }
+  renderVals() {
+    const s = this.state, layout = this.props.layout ?? 'bar', tone = this.props.tone ?? 'light', stack = layout === 'stack';
+    const dark = tone === 'dark';
+    const T = { light: ['#FFFFFF', '#24251F', '#6B6B63', '#ECE6DA'], ivory: ['#F4F0E8', '#24251F', '#6B6B63', '#DAD3C4'], dark: ['rgba(14,26,34,.96)', '#FFFFFF', '#E6BE55', 'rgba(244,240,232,.15)'] }[tone];
+    const fmt = (d) => { if (!d) return ''; const x = new Date(d + 'T00:00:00'); return x.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); };
+    const today = new Date().toISOString().slice(0, 10);
+    const nights = s.ci && s.co ? Math.round((new Date(s.co) - new Date(s.ci)) / 864e5) : 0;
+    const guestLbl = s.ad + (s.ad === 1 ? ' Adult' : ' Adults') + (s.ch ? ' · ' + s.ch + (s.ch === 1 ? ' Child' : ' Children') : '') + ' · ' + s.rm + (s.rm === 1 ? ' Room' : ' Rooms');
+    const step = (k, lo, hi) => ({ dec: () => this.setState({ [k]: Math.max(lo, s[k] - 1) }), inc: () => this.setState({ [k]: Math.min(hi, s[k] + 1) }) });
+    const okPhone = /^[6-9]\d{9}$/.test(s.phone.replace(/\D/g, '')), okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email), okName = s.name.trim().length > 1;
+    const hotelLbl = s.hotel || 'Any Terraa hotel';
+    const datesLbl = s.ci && s.co ? fmt(s.ci) + ' — ' + fmt(s.co) + ' · ' + nights + (nights === 1 ? ' night' : ' nights') : 'Dates to confirm';
+    const waText = 'Hello Terraa Hotels, I would like to book:\nHotel: ' + hotelLbl + '\nDates: ' + datesLbl + '\nGuests: ' + guestLbl + '\nName: ' + (s.name || '—') + '\nPhone: +91 ' + (s.phone || '—') + '\nEmail: ' + (s.email || '—') + (s.note ? '\nRequest: ' + s.note : '') + '\nRef: [TH-REQ-000000]';
+    const bd = (ok) => (s.tried && !ok ? '#B45A3C' : '#CFC7B6');
+    return {
+      dir: stack ? 'column' : 'row', bg: T[0], fg: T[1], lab: T[2], acc: dark ? '#FFFFFF' : '#7A6334', scheme: dark ? 'dark' : 'light',
+      shadow: tone === 'light' && !stack ? '0 24px 50px rgba(14,26,34,.14)' : 'none', border: tone === 'ivory' ? '1px solid #DAD3C4' : '0',
+      divR: stack ? '0' : '1px solid ' + T[3], divB: stack ? '1px solid ' + T[3] : '0',
+      fHotel: stack ? '0 0 auto' : '1.5 1 240px', fDate: stack ? '0 0 auto' : '1 1 150px', fGuest: stack ? '0 0 auto' : '1.2 1 200px', fBtn: stack ? '0 0 auto' : '0 0 auto',
+      btnBg: dark ? '#E6BE55' : '#A8262C', btnFg: dark ? '#14232E' : '#F4F0E8',
+      hotel: s.hotel, onHotel: (e) => this.setState({ hotel: e.target.value }),
+      ci: s.ci, co: s.co, today, coMin: s.ci || today,
+      onCi: (e) => { const v = e.target.value; this.setState({ ci: v, co: s.co && s.co > v ? s.co : '' }); },
+      onCo: (e) => this.setState({ co: e.target.value }),
+      nightsLbl: nights > 0 ? '· ' + nights + (nights === 1 ? ' NIGHT' : ' NIGHTS') : '',
+      gOpen: s.g, toggleG: () => this.setState({ g: !s.g }), guestLbl,
+      steppers: [Object.assign({ name: 'Adults', hint: 'Age 13+', v: s.ad }, step('ad', 1, 12)), Object.assign({ name: 'Children', hint: 'Age 0–12', v: s.ch }, step('ch', 0, 8)), Object.assign({ name: 'Rooms', hint: 'Up to 6 online', v: s.rm }, step('rm', 1, 6))],
+      submit1: (e) => { e.preventDefault(); if (!s.ci || !s.co || nights < 1) { this.setState({ e1: 'Please choose your check-in and check-out dates.' }); return; } this.setState({ e1: '', g: false, modal: true, step: 2 }); },
+      err1: !!s.e1, err1Text: s.e1,
+      modal: s.modal, closeM: () => this.setState({ modal: false }), step2: s.step === 2, done: s.step === 3,
+      hotelLbl, datesLbl,
+      name: s.name, phone: s.phone, email: s.email, note: s.note,
+      onName: (e) => this.setState({ name: e.target.value }), onPhone: (e) => this.setState({ phone: e.target.value.replace(/[^\d]/g, '').slice(0, 10) }), onEmail: (e) => this.setState({ email: e.target.value }), onNote: (e) => this.setState({ note: e.target.value }),
+      nameBd: bd(okName), phoneBd: bd(okPhone), emailBd: bd(okEmail),
+      err2: !!s.e2, err2Text: s.e2, sendLbl: 'SEND REQUEST & OPEN WHATSAPP',
+      submit2: (e) => { e.preventDefault(); if (!okName || !okPhone || !okEmail) { this.setState({ tried: true, e2: 'Please check your name, a 10-digit mobile number and email.' }); return; } this.setState({ e2: '', step: 3 }); },
+      popTop: (this.props.drop ?? 'down') === 'up' ? 'auto' : '100%', popBot: (this.props.drop ?? 'down') === 'up' ? '100%' : 'auto',
+      first: s.name.trim().split(' ')[0] || '', waText, waUrl: 'https://wa.me/?text=' + encodeURIComponent(waText)
+    };
+  }
+}
+</script>
+</body>
+</html>

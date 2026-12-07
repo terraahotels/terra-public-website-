@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video reviews slider</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="Video reviews" style="background: #0E1A22; color: #F4F0E8; font-family: Manrope, system-ui, sans-serif; width: 100%; overflow: hidden">
+<div class="pad" style="max-width: 1440px; margin: 0 auto; padding: 112px 48px 120px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 28px; margin-bottom: 48px">
+<div><p style="margin: 0 0 18px; font-size: 10px; font-weight: 700; letter-spacing: .26em; color: #E6BE55">VIDEO STORIES</p><h2 class="big" style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 64px; line-height: 1; color: #FFFFFF">Guests, in their<br><em>own words.</em></h2></div>
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="font-size: 12px; letter-spacing: .14em; color: rgba(244,240,232,.7)">{{ pos }} / {{ total }}</span>
+<button type="button" onClick="{{ prev }}" aria-label="Previous videos" style="width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(244,240,232,.4); background: none; color: #F4F0E8; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button type="button" onClick="{{ next }}" aria-label="Next videos" style="width: 52px; height: 52px; border-radius: 50%; border: 1px solid #E6BE55; background: #E6BE55; color: #14232E; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+<div style="display: flex; gap: 20px; transform: translateX({{ shift }}); transition: transform .8s cubic-bezier(.2,.7,.2,1)">
+<sc-for list="{{ vids }}" as="v" hint-placeholder-count="6">
+<button type="button" onClick="{{ v.play }}" aria-label="Play video review from {{ v.hotel }}" style="flex: 0 0 300px; position: relative; height: 534px; padding: 0; border: 0; background: #142530; cursor: pointer; overflow: hidden; text-align: left; color: #FFFFFF">
+<img src="{{ v.img }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9,18,26,.85) 0%, rgba(9,18,26,.1) 45%, rgba(9,18,26,.25) 100%)"></span>
+<span style="position: absolute; top: 18px; left: 18px; font-size: 10px; font-weight: 700; letter-spacing: .2em; background: rgba(9,18,26,.5); padding: 6px 10px">{{ v.dur }}</span>
+<span style="position: absolute; top: 50%; left: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.75); background: rgba(9,18,26,.25); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="#FFFFFF"></path></svg></span>
+<span style="position: absolute; left: 22px; right: 22px; bottom: 22px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-style: italic; line-height: 1.2">“{{ v.line }}”</span><span style="font-size: 11px; font-weight: 700; letter-spacing: .16em; color: #E6BE55">{{ v.who }}</span><span style="font-size: 12px; color: rgba(255,255,255,.8)">{{ v.hotel }}</span></span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Video review" style="position: fixed; inset: 0; z-index: 120; background: rgba(9,18,26,.92); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box">
+<button type="button" onClick="{{ closeV }}" aria-label="Close video" style="position: absolute; top: 20px; right: 24px; height: 44px; border: 0; background: none; color: #FFFFFF; font: 700 10px Manrope, sans-serif; letter-spacing: .24em; cursor: pointer; display: flex; align-items: center; gap: 10px">CLOSE <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6BE55" stroke-width="1.4" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg></button>
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: center; justify-content: center; max-width: 960px">
+<div style="width: 340px; max-width: 100%; aspect-ratio: 9 / 16; background: #000000; position: relative; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.75); font-size: 13px; text-align: center; padding: 24px; box-sizing: border-box"><img src="{{ cur.img }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35"><span style="position: relative">Video player<br>[guest video file / YouTube Short]</span></div>
+<div style="flex: 1 1 280px; color: #F4F0E8"><p style="margin: 0 0 14px; font-size: 10px; font-weight: 700; letter-spacing: .24em; color: #E6BE55">{{ cur.hotel }}</p><p style="margin: 0 0 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; line-height: 1.25; font-style: italic">“{{ cur.line }}”</p><p style="margin: 0 0 28px; font-size: 13px; color: rgba(244,240,232,.75)">{{ cur.who }} · [Stay month, year]</p><a href="Hotels.dc.html" style="display: inline-flex; align-items: center; height: 50px; padding: 0 26px; background: #E6BE55; color: #14232E; font-size: 10px; font-weight: 700; letter-spacing: .22em; text-decoration: none">BOOK THIS STAY</a></div>
+</div>
+</div>
+</sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, v: -1 }; }
+  renderVals() {
+    const B = '../images/';
+    const V = [
+      { hotel: 'Tree Valley, Manali', img: '../images/hotel-tree-valley.jpg' },
+      { hotel: 'The Mangalam, Tirthan Valley', img: '../images/hotel-mangalam.jpg' },
+      { hotel: 'Rudraksh Riverside Camping, Kasol', img: '../images/hotel-rudraksh.jpg' },
+      { hotel: 'Mist Wood, Dalhousie', img: '../images/hotel-mist-wood.jpg' },
+      { hotel: 'Royal Nest, Manali', img: '../images/hotel-royal-nest.jpg' },
+      { hotel: 'The Jade Mountain, Dalhousie', img: '../images/hotel-jade-mountain.jpg' },
+      { hotel: "Raja's Palace, Dharamshala", img: '../images/hotel-rajas-palace.jpg' }
+    ].map((v) => Object.assign(v, { line: '[Short pull-quote from the video]', who: '[GUEST NAME]', dur: '[0:45]' }));
+    const s = this.state, max = V.length - 1;
+    return {
+      vids: V.map((v, k) => Object.assign({}, v, { play: () => this.setState({ v: k }) })),
+      shift: 'calc(' + (-s.i * 320) + 'px)', pos: s.i + 1, total: V.length,
+      prev: () => this.setState({ i: Math.max(0, s.i - 1) }), next: () => this.setState({ i: Math.min(max, s.i + 1) }),
+      modal: s.v >= 0, cur: V[Math.max(0, s.v)], closeV: () => this.setState({ v: -1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

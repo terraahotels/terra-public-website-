@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Site footer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<footer style="background: #0E1A22; color: rgba(244,240,232,.78); font-family: Manrope, system-ui, sans-serif; font-size: 14px; width: 100%">
+<sc-if value="{{ news }}" hint-placeholder-val="{{ true }}">
+<div class="pad" style="max-width: 1440px; margin: 0 auto; padding: 96px 48px 72px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid rgba(230,190,85,.2)">
+<div><p style="margin: 0 0 18px; font-size: 10px; font-weight: 700; letter-spacing: .26em; color: #E6BE55">THE TERRAA LETTER</p><h2 class="big" style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 64px; line-height: 1; color: #FFFFFF">Where will you<br><em>wake up next?</em></h2></div>
+<form style="flex: 0 1 520px; display: flex; flex-direction: column; gap: 14px"><label style="display: flex; align-items: center; border-bottom: 1px solid rgba(244,240,232,.45); padding-bottom: 10px"><span style="position: absolute; left: -9999px">Email address</span><input type="email" placeholder="Your email address" style="flex: 1; border: 0; background: transparent; color: #FFFFFF; font: italic 400 24px 'Cormorant Garamond', Georgia, serif; outline: none"><button type="button" style="border: 0; background: none; color: #E6BE55; font: 700 10px Manrope, sans-serif; letter-spacing: .24em; cursor: pointer; min-height: 44px">SUBSCRIBE →</button></label><span style="font-size: 12px; color: rgba(244,240,232,.55)">New stays, seasonal offers and mountain stories. No spam.</span></form>
+</div>
+</sc-if>
+<div class="pad" style="max-width: 1440px; margin: 0 auto; padding: 64px 48px 40px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 40px">
+<div style="max-width: 300px"><img src="../images/logo-mark.png" alt="Terraa Hotels" style="width: 64px; height: 64px; margin-bottom: 16px"><p style="margin: 0; line-height: 1.75">Mountain stays across Himachal Pradesh under one trusted name.</p></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0 0 8px; font-size: 10px; font-weight: 700; letter-spacing: .22em; color: #E6BE55">OUR HOTELS</p><a href="HotelDetail.dc.html" style="color: inherit; text-decoration: none">Tree Valley, Manali</a><a href="Hotels.dc.html" style="color: inherit; text-decoration: none">The Mangalam, Tirthan</a><a href="Hotels.dc.html" style="color: inherit; text-decoration: none">Rudraksh Riverside, Kasol</a><a href="Hotels.dc.html" style="color: inherit; text-decoration: none">Raja's Palace, Dharamshala</a><a href="Hotels.dc.html" style="color: #E6BE55; text-decoration: none">All 8 hotels →</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0 0 8px; font-size: 10px; font-weight: 700; letter-spacing: .22em; color: #E6BE55">EXPLORE</p><a href="Destinations.dc.html" style="color: inherit; text-decoration: none">Destinations</a><a href="Experiences.dc.html" style="color: inherit; text-decoration: none">Experiences</a><a href="Offers.dc.html" style="color: inherit; text-decoration: none">Offers</a><a href="Blog.dc.html" style="color: inherit; text-decoration: none">Journal</a><a href="About.dc.html" style="color: inherit; text-decoration: none">About Us</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0 0 8px; font-size: 10px; font-weight: 700; letter-spacing: .22em; color: #E6BE55">GUEST SUPPORT</p><a href="ManageBooking.dc.html" style="color: inherit; text-decoration: none">Manage Booking</a><a href="FAQs.dc.html" style="color: inherit; text-decoration: none">FAQs</a><a href="Contact.dc.html" style="color: inherit; text-decoration: none">Contact</a><a href="Legal.dc.html" style="color: inherit; text-decoration: none">Cancellation Policy</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0 0 8px; font-size: 10px; font-weight: 700; letter-spacing: .22em; color: #E6BE55">RESERVATIONS</p><span>[Phone]</span><span>[WhatsApp]</span><span>[Email]</span><div style="display: flex; gap: 8px; margin-top: 6px"><a href="#" aria-label="Instagram" style="width: 38px; height: 38px; border: 1px solid rgba(244,240,232,.25); display: flex; align-items: center; justify-content: center; color: #F4F0E8"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle></svg></a><a href="#" aria-label="Facebook" style="width: 38px; height: 38px; border: 1px solid rgba(244,240,232,.25); display: flex; align-items: center; justify-content: center; color: #F4F0E8"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 3h-3a4 4 0 0 0-4 4v3H6v4h2v7h4v-7h3l1-4h-4V7h3z"></path></svg></a><a href="#" aria-label="YouTube" style="width: 38px; height: 38px; border: 1px solid rgba(244,240,232,.25); display: flex; align-items: center; justify-content: center; color: #F4F0E8"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"></rect><path d="M10 9l5 3-5 3z"></path></svg></a></div></div>
+</div>
+<div class="pad" style="max-width: 1440px; margin: 0 auto; padding: 22px 48px 30px; box-sizing: border-box; border-top: 1px solid rgba(244,240,232,.1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; letter-spacing: .04em"><span>© 2026 Terraa Hotels. All rights reserved.</span><span style="display: flex; gap: 20px; flex-wrap: wrap"><a href="Legal.dc.html" style="color: inherit; text-decoration: none">Privacy</a><a href="Legal.dc.html" style="color: inherit; text-decoration: none">Terms</a><a href="Legal.dc.html" style="color: inherit; text-decoration: none">Cookies</a></span></div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"newsletter":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return { news: this.props.newsletter ?? true }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terraa Admin — Booking requests</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F0E8}
+a{color:#A8262C}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.img{display:block;width:100%;height:100%;object-fit:cover}
+.card{background:#FFFFFF;border:1px solid #E6E0D4}
+.th{text-align:left;font:700 10px Manrope,sans-serif;letter-spacing:.14em;color:#6B6B63;padding:12px 16px;border-bottom:1px solid #E6E0D4;white-space:nowrap}
+.td{padding:14px 16px;font-size:13px;border-bottom:1px solid #F0ECE3;white-space:nowrap}
+.k{margin:0;font:700 10px/1 Manrope,sans-serif;letter-spacing:.16em;color:#6B6B63}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid #A8262C;background:#A8262C;color:#F4F0E8;font:700 10px Manrope,sans-serif;letter-spacing:.16em;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn-o{background:#FFFFFF;color:#24251F;border:1px solid #CFC7B6}
+.fld{display:flex;flex-direction:column;gap:6px;font:700 10px Manrope,sans-serif;letter-spacing:.14em;color:#6B6B63}
+.fld input,.fld select,.fld textarea{border:1px solid #DAD3C4;background:#FFFFFF;padding:10px 12px;min-height:42px;box-sizing:border-box;font:500 14px Manrope,sans-serif;color:#24251F;letter-spacing:0}
+@media (max-width: 900px){.adm-side{width:100% !important;min-height:0 !important;display:flex;overflow-x:auto;padding:8px 10px !important}.adm-grp,.adm-brand{display:none !important}.side-host{flex-basis:100% !important}}
+</style>
+</helmet>
+<div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%; display: flex; flex-wrap: wrap; min-height: 100vh">
+<div class="side-host" style="flex: 0 0 248px; background: #0E1A22"><dc-import name="AdminSidebar" active="Booking requests" hint-size="248px,900px"></dc-import></div>
+<div style="flex: 1 1 560px; min-width: 0">
+<header style="background: #FFFFFF; border-bottom: 1px solid #E6E0D4; padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<label style="flex: 1 1 260px; max-width: 440px; display: flex; align-items: center; gap: 10px; border: 1px solid #DAD3C4; padding: 0 12px; min-height: 42px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6B63" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span style="position: absolute; left: -9999px">Search</span><input placeholder="Search requests, guests, hotels…" style="flex: 1; border: 0; outline: none; font: 500 14px Manrope, sans-serif; background: none"></label>
+<a href="Main.dc.html" style="margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .16em; color: #24251F; text-decoration: none">VIEW WEBSITE ↗</a>
+<span style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #A8262C; color: #E6BE55; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">TH</span><span><span style="display: block; font-size: 13px; font-weight: 700">[User name]</span><span style="display: block; font-size: 11px; color: #6B6B63">Super Admin</span></span></span>
+</header>
+<main style="padding: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px">
+<div><p class="k" style="margin-bottom: 8px">FROM WEBSITE BOOKING FORMS</p><h1 class="serif" style="margin: 0; font-size: 42px">Booking requests</h1></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="btn btn-o">EXPORT CSV</button><button type="button" class="btn">+ ADD MANUALLY</button></div>
+</div>
+
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px 22px; border-bottom: 1px solid #DAD3C4; margin-bottom: 14px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6"><button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="border: 0; border-bottom: 2px solid {{ t.bd }}; background: none; padding: 12px 0; min-height: 44px; font: 700 11px Manrope, sans-serif; letter-spacing: .12em; color: {{ t.fg }}; cursor: pointer">{{ t.name }} <span style="color: #9A9A90; font-weight: 600">{{ t.c }}</span></button></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px">
+<select class="btn btn-o" style="height: 40px" aria-label="Hotel"><option>All hotels</option><option>Tree Valley</option><option>Mountain Nest</option><option>Royal Nest</option><option>The Mangalam</option><option>Rudraksh Riverside</option><option>Raja's Palace</option><option>Mist Wood</option><option>The Jade Mountain</option></select>
+<select class="btn btn-o" style="height: 40px" aria-label="Date"><option>Received: last 30 days</option><option>Today</option><option>This week</option><option>Custom range</option></select>
+<select class="btn btn-o" style="height: 40px" aria-label="Source"><option>All sources</option><option>Homepage</option><option>Hotel page</option><option>Hotels listing</option><option>Book page</option><option>Offers</option></select>
+<select class="btn btn-o" style="height: 40px" aria-label="Email status"><option>Any email status</option><option>Sent</option><option>Failed</option></select>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section class="card" style="flex: 999 1 560px; min-width: 0; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 760px">
+<thead><tr><th class="th">REF</th><th class="th">GUEST</th><th class="th">HOTEL</th><th class="th">STAY</th><th class="th">GUESTS</th><th class="th">EMAIL</th><th class="th">WA</th><th class="th">STATUS</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="7"><tr onClick="{{ r.open }}" style="cursor: pointer; background: {{ r.bg }}"><td class="td" style="color: #6B6B63">{{ r.ref }}</td><td class="td"><button type="button" onClick="{{ r.open }}" style="border: 0; background: none; padding: 0; font: 700 13px Manrope, sans-serif; color: #24251F; cursor: pointer">[Guest name]</button><span style="display: block; font-size: 11px; color: #6B6B63">{{ r.src }} · [time]</span></td><td class="td">{{ r.hotel }}</td><td class="td">{{ r.stay }}</td><td class="td">{{ r.g }}</td><td class="td" style="color: {{ r.ec }}; font-weight: 600">{{ r.email }}</td><td class="td" style="color: {{ r.wc }}; font-weight: 600">{{ r.wa }}</td><td class="td"><span style="display: inline-flex; align-items: center; gap: 7px; font-weight: 600"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ r.sc }}"></span>{{ r.status }}</span></td></tr></sc-for>
+</tbody></table>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 40px; text-align: center; color: #6B6B63">No requests with this status.</p></sc-if>
+<div style="display: flex; justify-content: space-between; padding: 12px 16px; font-size: 12px; color: #6B6B63"><span>Sample rows · {{ shown }} shown</span><span>‹ 1 2 3 ›</span></div>
+</section>
+
+<aside class="card" style="flex: 1 1 340px; max-width: 400px">
+<div style="padding: 20px 22px; border-bottom: 1px solid #E6E0D4">
+<p class="k" style="margin-bottom: 6px">{{ cur.ref }} · RECEIVED [DATE, TIME]</p>
+<h2 class="serif" style="margin: 0 0 14px; font-size: 30px">[Guest name]</h2>
+<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px">
+<a href="#" class="btn btn-o" style="justify-content: center; padding: 0 8px">CALL</a>
+<a href="#" class="btn" style="justify-content: center; padding: 0 8px; background: #25D366; border-color: #25D366; color: #0E1A22">WHATSAPP</a>
+<a href="#" class="btn btn-o" style="justify-content: center; padding: 0 8px">EMAIL</a>
+</div>
+</div>
+<div style="padding: 18px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; border-bottom: 1px solid #E6E0D4; font-size: 14px">
+<div><p class="k">HOTEL</p><p style="margin: 5px 0 0; font-weight: 600">{{ cur.hotel }}</p></div><div><p class="k">STAY</p><p style="margin: 5px 0 0; font-weight: 600">{{ cur.stay }}</p></div>
+<div><p class="k">GUESTS</p><p style="margin: 5px 0 0; font-weight: 600">{{ cur.g }}</p></div><div><p class="k">MOBILE</p><p style="margin: 5px 0 0; font-weight: 600">+91 [number]</p></div>
+<div style="grid-column: span 2"><p class="k">EMAIL</p><p style="margin: 5px 0 0; font-weight: 600">[guest email]</p></div>
+<div style="grid-column: span 2"><p class="k">SPECIAL REQUEST</p><p style="margin: 5px 0 0">[Guest's note from the form]</p></div>
+<div style="grid-column: span 2"><p class="k">SOURCE</p><p style="margin: 5px 0 0">{{ cur.src }} · /hotels/tree-valley · utm [source / campaign]</p></div>
+</div>
+<div style="padding: 18px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-bottom: 1px solid #E6E0D4">
+<label class="fld">STATUS<select><option>{{ cur.status }}</option><option>New</option><option>Contacted</option><option>Confirmed</option><option>Cancelled</option><option>Lost</option></select></label>
+<label class="fld">ASSIGNED TO<select><option>[Team member]</option></select></label>
+<label class="fld" style="grid-column: span 2">FOLLOW-UP<input placeholder="[Date · time]"></label>
+</div>
+<div style="padding: 18px 22px">
+<p class="k" style="margin-bottom: 12px">DELIVERY &amp; ACTIVITY</p>
+<ol style="list-style: none; margin: 0 0 16px; padding: 0; font-size: 13px; display: grid; gap: 10px">
+<li style="display: flex; gap: 10px"><span style="color: #2F7A47">●</span><span>Request submitted from {{ cur.src }} <span style="color: #6B6B63">· [time]</span></span></li>
+<li style="display: flex; gap: 10px"><span style="color: {{ cur.ec }}">●</span><span>Guest confirmation email {{ cur.emailLow }} <span style="color: #6B6B63">· [time]</span></span></li>
+<li style="display: flex; gap: 10px"><span style="color: {{ cur.ec }}">●</span><span>Reservations alert email {{ cur.emailLow }} <span style="color: #6B6B63">· [time]</span></span></li>
+<li style="display: flex; gap: 10px"><span style="color: {{ cur.wc }}">●</span><span>WhatsApp redirect {{ cur.waLow }} <span style="color: #6B6B63">· [time]</span></span></li>
+</ol>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px"><button type="button" class="btn btn-o">RESEND EMAILS</button><button type="button" class="btn">CONVERT TO BOOKING</button></div>
+<label class="fld">INTERNAL NOTE<textarea rows="3" placeholder="Visible to your team only"></textarea></label>
+<button type="button" class="btn" style="margin-top: 10px; width: 100%; justify-content: center">SAVE NOTE</button>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'All', sel: 0 }; }
+  renderVals() {
+    const S = { New: '#3A6EA5', Contacted: '#C08A2E', Confirmed: '#2F7A47', Cancelled: '#8A8A80', Lost: '#A04A4A' };
+    const R = [
+      ['TH-REQ-0001', 'Tree Valley', '18–20 Dec', '2A · 1R', 'Hotel page', 'Sent', 'Opened', 'New'],
+      ['TH-REQ-0002', 'Rudraksh Riverside', '24–26 Dec', '4A · 2R', 'Homepage', 'Sent', 'Opened', 'Contacted'],
+      ['TH-REQ-0003', 'Mist Wood', '31 Dec–2 Jan', '2A 1C · 1R', 'Book page', 'Failed', 'No', 'New'],
+      ['TH-REQ-0004', 'The Mangalam', '5–8 Jan', '2A · 1R', 'Offers', 'Sent', 'Opened', 'Confirmed'],
+      ['TH-REQ-0005', "Raja's Palace", '10–11 Jan', '3A · 1R', 'Hotels listing', 'Sent', 'Opened', 'Lost'],
+      ['TH-REQ-0006', 'Mountain Nest', '14–16 Jan', '2A · 1R', 'Homepage', 'Sent', 'No', 'New'],
+      ['TH-REQ-0007', 'The Jade Mountain', '20–23 Jan', '2A 2C · 1R', 'Hotel page', 'Sent', 'Opened', 'Cancelled']
+    ].map(([ref, hotel, stay, g, src, email, wa, status], i) => ({ i, ref, hotel, stay, g, src, email, wa, status }));
+    const s = this.state;
+    const names = ['All', 'New', 'Contacted', 'Confirmed', 'Cancelled', 'Lost'];
+    const vis = R.filter((r) => s.tab === 'All' || r.status === s.tab);
+    const deco = (r) => Object.assign({}, r, { sc: S[r.status], ec: r.email === 'Sent' ? '#2F7A47' : '#A04A4A', wc: r.wa === 'Opened' ? '#2F7A47' : '#8A8A80', emailLow: r.email === 'Sent' ? 'sent' : 'failed — check SMTP', waLow: r.wa === 'Opened' ? 'opened by guest' : 'not opened yet' });
+    return {
+      tabs: names.map((n) => ({ name: n.toUpperCase(), c: n === 'All' ? R.length : R.filter((r) => r.status === n).length, on: n === s.tab, fg: n === s.tab ? '#24251F' : '#6B6B63', bd: n === s.tab ? '#A8262C' : 'transparent', pick: () => this.setState({ tab: n }) })),
+      rows: vis.map((r) => Object.assign(deco(r), { bg: r.i === s.sel ? '#F7F4EC' : '#FFFFFF', open: () => this.setState({ sel: r.i }) })),
+      empty: vis.length === 0, shown: vis.length, cur: deco(R[s.sel])
+    };
+  }
+}
+</script>
+</body>
+</html>

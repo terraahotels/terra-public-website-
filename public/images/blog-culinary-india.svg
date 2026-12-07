@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#35241D"/>
+      <stop offset="55%" stop-color="#634336"/>
+      <stop offset="100%" stop-color="#35241D"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="65%" cy="32%" r="60%">
+      <stop offset="0%" stop-color="#F0D8AE" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#35241D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  
+      <rect x="240" y="140" width="1120" height="620" fill="none" stroke="#D9B779" stroke-opacity="0.25" stroke-width="1.5"/>
+      <rect x="460" y="210" width="680" height="480" rx="340" fill="#F0D8AE" fill-opacity="0.08" stroke="#D9B779" stroke-opacity="0.32" stroke-width="1.2"/>
+      <line x1="800" y1="210" x2="800" y2="690" stroke="#D9B779" stroke-opacity="0.2" stroke-width="1"/>
+      <line x1="460" y1="450" x2="1140" y2="450" stroke="#D9B779" stroke-opacity="0.2" stroke-width="1"/>
+    
+  <rect x="48" y="48" width="1504" height="804" fill="none" stroke="#D9B779" stroke-opacity="0.2" stroke-width="1"/>
+  <text x="96" y="812" fill="#D9B779" fill-opacity="0.72" font-family="Georgia, serif" font-size="15" letter-spacing="5">REGIONAL KITCHENS OF INDIA</text>
+</svg>

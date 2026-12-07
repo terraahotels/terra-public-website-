@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terraa Admin — Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F0E8}
+a{color:#A8262C}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.img{display:block;width:100%;height:100%;object-fit:cover}
+.card{background:#FFFFFF;border:1px solid #E6E0D4}
+.th{text-align:left;font:700 10px Manrope,sans-serif;letter-spacing:.14em;color:#6B6B63;padding:12px 16px;border-bottom:1px solid #E6E0D4;white-space:nowrap}
+.td{padding:14px 16px;font-size:13px;border-bottom:1px solid #F0ECE3;white-space:nowrap}
+.k{margin:0;font:700 10px/1 Manrope,sans-serif;letter-spacing:.16em;color:#6B6B63}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid #A8262C;background:#A8262C;color:#F4F0E8;font:700 10px Manrope,sans-serif;letter-spacing:.16em;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn-o{background:#FFFFFF;color:#24251F;border:1px solid #CFC7B6}
+.fld{display:flex;flex-direction:column;gap:6px;font:700 10px Manrope,sans-serif;letter-spacing:.14em;color:#6B6B63}
+.fld input,.fld select,.fld textarea{border:1px solid #DAD3C4;background:#FFFFFF;padding:10px 12px;min-height:42px;box-sizing:border-box;font:500 14px Manrope,sans-serif;color:#24251F;letter-spacing:0}
+@media (max-width: 900px){.adm-side{width:100% !important;min-height:0 !important;display:flex;overflow-x:auto;padding:8px 10px !important}.adm-grp,.adm-brand{display:none !important}.side-host{flex-basis:100% !important}}
+</style>
+</helmet>
+<div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%; display: flex; flex-wrap: wrap; min-height: 100vh">
+<div class="side-host" style="flex: 0 0 248px; background: #0E1A22"><dc-import name="AdminSidebar" active="Settings" hint-size="248px,900px"></dc-import></div>
+<div style="flex: 1 1 560px; min-width: 0">
+<header style="background: #FFFFFF; border-bottom: 1px solid #E6E0D4; padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<label style="flex: 1 1 260px; max-width: 440px; display: flex; align-items: center; gap: 10px; border: 1px solid #DAD3C4; padding: 0 12px; min-height: 42px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6B63" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span style="position: absolute; left: -9999px">Search</span><input placeholder="Search requests, guests, hotels…" style="flex: 1; border: 0; outline: none; font: 500 14px Manrope, sans-serif; background: none"></label>
+<a href="Main.dc.html" style="margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .16em; color: #24251F; text-decoration: none">VIEW WEBSITE ↗</a>
+<span style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #A8262C; color: #E6BE55; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">TH</span><span><span style="display: block; font-size: 13px; font-weight: 700">[User name]</span><span style="display: block; font-size: 11px; color: #6B6B63">Super Admin</span></span></span>
+</header>
+<main style="padding: 28px">
+<div style="margin-bottom: 20px"><p class="k" style="margin-bottom: 8px">SYSTEM</p><h1 class="serif" style="margin: 0; font-size: 42px">Settings</h1></div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<nav aria-label="Settings sections" class="card" style="flex: 1 1 220px; max-width: 250px; padding: 8px 0">
+<sc-for list="{{ secs }}" as="x" hint-placeholder-count="5"><button type="button" onClick="{{ x.pick }}" aria-current="{{ x.on }}" style="width: 100%; text-align: left; border: 0; border-left: 2px solid {{ x.bl }}; background: {{ x.bg }}; padding: 12px 18px; min-height: 44px; font: 600 13px Manrope, sans-serif; color: #24251F; cursor: pointer">{{ x.name }}</button></sc-for>
+</nav>
+<div style="flex: 999 1 560px; min-width: 0">
+
+<sc-if value="{{ sSmtp }}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding: 24px 26px; margin-bottom: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 18px"><div><h2 class="serif" style="margin: 0 0 4px; font-size: 30px">Email (SMTP)</h2><p style="margin: 0; font-size: 13px; color: #6B6B63">Used to send booking-request emails to guests and your team.</p></div><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: {{ smtpColor }}"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ smtpColor }}"></span>{{ smtpStatus }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<label class="fld">SMTP HOST<input placeholder="smtp.hostinger.com"></label>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><label class="fld">PORT<input placeholder="465"></label><label class="fld">SECURITY<select><option>SSL/TLS (465)</option><option>STARTTLS (587)</option></select></label></div>
+<label class="fld">USERNAME<input placeholder="reservations@terraahotels.com"></label>
+<label class="fld">PASSWORD<input type="password" placeholder="•••••••• (stored encrypted)"></label>
+<label class="fld">FROM NAME<input placeholder="Terraa Hotels Reservations"></label>
+<label class="fld">FROM EMAIL<input placeholder="reservations@terraahotels.com"></label>
+<label class="fld">REPLY-TO<input placeholder="reservations@terraahotels.com"></label>
+<label class="fld">TEAM ALERT RECIPIENTS<input placeholder="reservations@…, owner@… (comma separated)"></label>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; padding-top: 18px; border-top: 1px solid #F0ECE3">
+<label class="fld" style="flex: 1 1 240px">SEND TEST EMAIL TO<input placeholder="you@example.com"></label>
+<button type="button" onClick="{{ test }}" class="btn btn-o" style="align-self: flex-end">SEND TEST</button>
+<button type="button" class="btn" style="align-self: flex-end">SAVE</button>
+</div>
+<sc-if value="{{ tested }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 12px 0 0; font-size: 13px; color: #2F7A47">Test email accepted by the SMTP server at [time]. Check the inbox (and spam folder).</p></sc-if>
+</section>
+<section class="card" style="padding: 20px 26px">
+<h3 class="serif" style="margin: 0 0 10px; font-size: 24px">When a booking request arrives</h3>
+<sc-for list="{{ toggles }}" as="t" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid #F0ECE3"><span><span style="display: block; font-size: 14px; font-weight: 600">{{ t.name }}</span><span style="display: block; font-size: 12px; color: #6B6B63">{{ t.hint }}</span></span><button type="button" onClick="{{ t.toggle }}" aria-pressed="{{ t.on }}" aria-label="{{ t.name }}" style="flex: none; width: 44px; height: 24px; border-radius: 12px; border: 0; background: {{ t.bg }}; position: relative; cursor: pointer"><span style="position: absolute; top: 3px; left: {{ t.x }}; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; transition: left .2s"></span></button></div></sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{ sWa }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding: 24px 26px">
+<h2 class="serif" style="margin: 0 0 4px; font-size: 30px">WhatsApp redirect</h2>
+<p style="margin: 0 0 18px; font-size: 13px; color: #6B6B63">After a request is saved and emailed, the guest is sent to WhatsApp with this message filled in.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px">
+<label class="fld">DEFAULT WHATSAPP NUMBER<input placeholder="+91 98XXXXXXXX"></label>
+<label class="fld">ROUTING<select><option>Use each hotel's number, else default</option><option>Always use default number</option></select></label>
+<label class="fld">AFTER SUBMIT<select><option>Open WhatsApp automatically (1.5 s), show button</option><option>Show WhatsApp button only</option></select></label>
+<label class="fld">ON DESKTOP<select><option>Open WhatsApp Web</option><option>Show QR code + button</option></select></label>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px">
+<div><label class="fld">MESSAGE TEMPLATE<textarea rows="9" value="{{ tpl }}" onChange="{{ onTpl }}" style="font-family: Manrope, sans-serif; line-height: 1.5"></textarea></label>
+<p class="k" style="margin: 12px 0 8px">INSERT FIELD</p><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ vars }}" as="v" hint-placeholder-count="8"><button type="button" onClick="{{ v.add }}" style="border: 1px solid #CFC7B6; background: #FFFFFF; padding: 4px 8px; font: 600 11px Manrope, sans-serif; color: #A8262C; cursor: pointer">{{ v.k }}</button></sc-for></div></div>
+<div><p class="k" style="margin-bottom: 8px">PREVIEW</p><div style="background: #E5DDD5; padding: 18px; min-height: 220px"><div style="background: #DCF8C6; padding: 12px 14px; font-size: 13px; line-height: 1.55; white-space: pre-line; color: #1F2A22; max-width: 92%; margin-left: auto; box-shadow: 0 1px 1px rgba(0,0,0,.08)">{{ preview }}</div></div></div>
+</div>
+<div style="margin-top: 18px; display: flex; justify-content: flex-end"><button type="button" class="btn">SAVE</button></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ sTpl }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding: 24px 26px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 18px"><h2 class="serif" style="margin: 0; font-size: 30px">Email templates</h2><div style="display: flex; gap: 6px"><sc-for list="{{ tpls }}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{ t.pick }}" style="border: 1px solid {{ t.bd }}; background: {{ t.bg }}; color: {{ t.fg }}; padding: 0 14px; min-height: 38px; font: 700 10px Manrope, sans-serif; letter-spacing: .12em; cursor: pointer">{{ t.name }}</button></sc-for></div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
+<div style="display: grid; gap: 12px; align-content: start"><label class="fld">SUBJECT<input placeholder="{{ subj }}"></label><label class="fld">BODY (supports {{ braces }} fields)<textarea rows="10" placeholder="Edit the email text…"></textarea></label><div style="display: flex; gap: 8px"><button type="button" class="btn btn-o">SEND TEST</button><button type="button" class="btn">SAVE</button></div></div>
+<div style="background: #EDE8DE; padding: 18px">
+<div style="background: #FFFFFF; max-width: 460px; margin: 0 auto; font-size: 13px; color: #24251F">
+<div style="background: #0E1A22; padding: 18px; text-align: center"><img src="../images/logo-mark.png" alt="" style="width: 44px; height: 44px"><p style="margin: 6px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; letter-spacing: .3em; color: #FFFFFF">TERRAA HOTELS</p></div>
+<div style="padding: 22px 24px"><p style="margin: 0 0 10px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px">{{ hello }}</p><p style="margin: 0 0 16px; line-height: 1.6; color: #4A4B44">{{ intro }}</p>
+<table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px"><tr><td style="padding: 7px 0; color: #6B6B63; border-bottom: 1px solid #F0ECE3">Reference</td><td style="padding: 7px 0; text-align: right; border-bottom: 1px solid #F0ECE3">TH-REQ-000123</td></tr><tr><td style="padding: 7px 0; color: #6B6B63; border-bottom: 1px solid #F0ECE3">Hotel</td><td style="padding: 7px 0; text-align: right; border-bottom: 1px solid #F0ECE3">Tree Valley, Manali</td></tr><tr><td style="padding: 7px 0; color: #6B6B63; border-bottom: 1px solid #F0ECE3">Dates</td><td style="padding: 7px 0; text-align: right; border-bottom: 1px solid #F0ECE3">Fri 18 Dec — Sun 20 Dec · 2 nights</td></tr><tr><td style="padding: 7px 0; color: #6B6B63">Guests</td><td style="padding: 7px 0; text-align: right">2 Adults · 1 Room</td></tr></table>
+<span style="display: block; text-align: center; background: {{ ctaBg }}; color: {{ ctaFg }}; padding: 12px; font-size: 11px; font-weight: 700; letter-spacing: .16em">{{ cta }}</span>
+<p style="margin: 16px 0 0; font-size: 11px; color: #6B6B63; line-height: 1.5">{{ foot }}</p></div>
+</div></div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ sForm }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding: 24px 26px">
+<h2 class="serif" style="margin: 0 0 4px; font-size: 30px">Booking form</h2>
+<p style="margin: 0 0 18px; font-size: 13px; color: #6B6B63">One form is used everywhere on the website. These settings apply to all of them.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<label class="fld">MAX ROOMS PER REQUEST<input placeholder="6"></label>
+<label class="fld">MAX GUESTS PER ROOM<input placeholder="4"></label>
+<label class="fld">EARLIEST CHECK-IN<select><option>Today</option><option>Tomorrow</option></select></label>
+<label class="fld">MAX STAY LENGTH (NIGHTS)<input placeholder="30"></label>
+<label class="fld">EMAIL FIELD<select><option>Required</option><option>Optional</option></select></label>
+<label class="fld">THANK-YOU PAGE<select><option>Show in popup + /booking/thank-you</option></select></label>
+<label class="fld" style="grid-column: span 2">CONSENT TEXT<input placeholder="By continuing you agree to be contacted about this request on email and WhatsApp."></label>
+<label class="fld">SPAM PROTECTION<select><option>Honeypot + rate limit (5 / 10 min / IP)</option><option>+ Cloudflare Turnstile</option></select></label>
+<label class="fld">DUPLICATE WINDOW<select><option>Merge same phone + hotel + dates within 30 min</option></select></label>
+</div>
+<div style="margin-top: 18px; display: flex; justify-content: flex-end"><button type="button" class="btn">SAVE</button></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ sRev }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding: 24px 26px">
+<h2 class="serif" style="margin: 0 0 18px; font-size: 30px">Review sources</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<label class="fld">GOOGLE RATING<input placeholder="e.g. 4.6"></label><label class="fld">GOOGLE REVIEW COUNT<input></label>
+<label class="fld">TRIPADVISOR RATING<input></label><label class="fld">TRIPADVISOR REVIEW COUNT<input></label>
+<label class="fld" style="grid-column: span 2">GOOGLE BUSINESS PROFILE URL<input placeholder="https://g.page/…"></label>
+</div>
+<p style="margin: 14px 0 0; font-size: 12px; color: #6B6B63">Shown in the written-reviews section. Update when the public figures change.</p>
+</section>
+</sc-if>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { s: 'Email (SMTP)', tested: false, tg: { 0: true, 1: true, 2: true }, tpl: 'Hello Terraa Hotels, I would like to book:\nHotel: {hotel}\nDates: {check_in} to {check_out} ({nights} nights)\nGuests: {adults} adults, {children} children, {rooms} room(s)\nName: {name}\nPhone: {phone}\nRef: {ref}', em: 'guest' }; }
+  renderVals() {
+    const s = this.state;
+    const SECS = ['Email (SMTP)', 'WhatsApp', 'Email templates', 'Booking form', 'Review sources'];
+    const sample = { '{hotel}': 'Tree Valley, Manali', '{check_in}': '18 Dec', '{check_out}': '20 Dec', '{nights}': '2', '{adults}': '2', '{children}': '0', '{rooms}': '1', '{name}': 'Guest Name', '{phone}': '+91 98XXXXXXXX', '{email}': 'guest@example.com', '{ref}': 'TH-REQ-000123', '{request}': 'Early check-in' };
+    let preview = s.tpl; Object.keys(sample).forEach((k) => { preview = preview.split(k).join(sample[k]); });
+    const T = [['Send confirmation email to the guest', 'Includes request summary and next steps'], ['Send alert email to the team', 'Goes to team recipients and the hotel\'s own email'], ['Redirect guest to WhatsApp', 'Opens WhatsApp with the message from WhatsApp settings']];
+    const guest = s.em === 'guest';
+    return {
+      secs: SECS.map((n) => ({ name: n, on: n === s.s, bg: n === s.s ? '#F7F4EC' : '#FFFFFF', bl: n === s.s ? '#E6BE55' : 'transparent', pick: () => this.setState({ s: n }) })),
+      sSmtp: s.s === SECS[0], sWa: s.s === SECS[1], sTpl: s.s === SECS[2], sForm: s.s === SECS[3], sRev: s.s === SECS[4],
+      smtpStatus: s.tested ? 'Connected · test sent' : 'Connected', smtpColor: '#2F7A47', tested: s.tested, test: () => this.setState({ tested: true }),
+      toggles: T.map(([name, hint], k) => { const on = !!s.tg[k]; return { name, hint, on, bg: on ? '#2F7A47' : '#CFC7B6', x: on ? '23px' : '3px', toggle: () => this.setState({ tg: Object.assign({}, s.tg, { [k]: !on }) }) }; }),
+      tpl: s.tpl, onTpl: (e) => this.setState({ tpl: e.target.value }), preview,
+      vars: Object.keys(sample).map((k) => ({ k, add: () => this.setState({ tpl: s.tpl + ' ' + k }) })),
+      tpls: [['guest', 'GUEST CONFIRMATION'], ['team', 'TEAM ALERT']].map(([k, name]) => ({ name, bg: s.em === k ? '#A8262C' : '#FFFFFF', fg: s.em === k ? '#F4F0E8' : '#24251F', bd: s.em === k ? '#A8262C' : '#CFC7B6', pick: () => this.setState({ em: k }) })),
+      subj: guest ? 'We have your request — Tree Valley, 18–20 Dec (TH-REQ-000123)' : 'New booking request · Tree Valley · 18–20 Dec · Guest Name',
+      braces: '{field}',
+      hello: guest ? 'Thank you, Guest Name.' : 'New booking request',
+      intro: guest ? 'We have received your booking request. Our reservations team will confirm availability and your rate on WhatsApp or phone shortly.' : 'A guest has requested a stay from the website. Reply on WhatsApp or call to confirm.',
+      cta: guest ? 'CHAT WITH US ON WHATSAPP' : 'OPEN IN ADMIN', ctaBg: guest ? '#25D366' : '#A8262C', ctaFg: guest ? '#0E1A22' : '#F4F0E8',
+      foot: guest ? 'This is a booking request, not a confirmed reservation. Terraa Hotels · [address] · [phone]' : 'Guest: +91 98XXXXXXXX · guest@example.com · Source: hotel page · utm: [campaign]'
+    };
+  }
+}
+</script>
+</body>
+</html>

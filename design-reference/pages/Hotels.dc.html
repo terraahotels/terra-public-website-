@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terraa Hotels — Our Hotels</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F0E8}
+a{color:#A8262C}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.img{display:block;width:100%;height:100%;object-fit:cover}
+.lbl{margin:0 0 18px;font:700 10px/1 Manrope,sans-serif;letter-spacing:.26em;color:#7A6334}
+.lift img{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}.lift:hover img{transform:scale(1.05)}
+.ul{font:700 10px/1 Manrope,sans-serif;letter-spacing:.22em;color:#24251F;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:6px}
+@media (max-width: 980px){.desk-nav{display:none !important}.hide-md{display:none !important}.menu-link{font-size:40px !important}.bk{grid-template-columns:1fr 1fr !important}}
+@media (max-width: 640px){.pad{padding-left:20px !important;padding-right:20px !important}.big{font-size:46px !important}.bk{grid-template-columns:1fr !important}}
+</style>
+</helmet>
+<div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%">
+<dc-import name="SiteHeader" active="Hotels" hint-size="100%,0px"></dc-import>
+
+<section style="position: relative; height: 620px; overflow: hidden; color: #FFFFFF">
+<img class="img" src="../images/hotel-mountain-nest.jpg" alt="Mountain Nest by Terraa Hotels at dusk">
+<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9,18,26,.82), rgba(9,18,26,.25) 65%), linear-gradient(0deg, rgba(9,18,26,.5), rgba(9,18,26,0) 40%)"></div>
+<div class="pad" style="position: absolute; inset: 0; max-width: 1440px; margin: 0 auto; padding: 0 48px 130px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end">
+<p style="margin: 0 0 18px; font-size: 11px; letter-spacing: .08em; color: rgba(255,255,255,.8)"><a href="Main.dc.html" style="color: inherit; text-decoration: none">Home</a> / Hotels</p>
+<p style="margin: 0 0 14px; font-size: 10px; font-weight: 700; letter-spacing: .28em; color: #E6BE55">EIGHT STAYS · FIVE DESTINATIONS</p>
+<h1 class="serif big" style="margin: 0; font-size: 84px; line-height: .98">Our <em>hotels.</em></h1>
+</div>
+</section>
+
+<div class="pad" style="position: relative; z-index: 5; max-width: 1440px; margin: -64px auto 0; padding: 0 48px; box-sizing: border-box">
+<dc-import name="BookingWidget" layout="bar" tone="light" hint-size="100%,84px"></dc-import>
+</div>
+
+<section class="pad" style="max-width: 1440px; margin: 0 auto; padding: 72px 48px 128px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid #DAD3C4">
+<div role="group" aria-label="Filter by destination" style="display: flex; flex-wrap: wrap; gap: 4px 24px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="border: 0; border-bottom: 1px solid {{ t.bd }}; background: none; padding: 8px 0; min-height: 40px; font: 700 10px Manrope, sans-serif; letter-spacing: .2em; color: {{ t.fg }}; cursor: pointer">{{ t.name }} <span style="color: #9A9A90">{{ t.c }}</span></button></sc-for>
+</div>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 700; letter-spacing: .2em; color: #6B6B63">SORT<select style="border: 0; border-bottom: 1px solid #24251F; background: none; padding: 6px 4px; min-height: 40px; font: 600 14px Manrope, sans-serif; color: #24251F"><option>Recommended</option><option>Price: low to high</option><option>Price: high to low</option><option>Guest rating</option></select></label>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 56px 32px">
+<sc-for list="{{ list }}" as="h" hint-placeholder-count="8">
+<article>
+<a class="lift" href="HotelDetail.dc.html" style="position: relative; display: block; height: 440px; overflow: hidden"><img class="img" src="{{ h.img }}" alt="{{ h.name }} by Terraa Hotels"><span style="position: absolute; top: 16px; left: 16px; background: #F4F0E8; color: #24251F; padding: 7px 11px; font-size: 10px; font-weight: 700; letter-spacing: .2em">{{ h.type }}</span></a>
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-top: 20px">
+<div><p class="lbl" style="margin-bottom: 8px">{{ h.place }}, HIMACHAL PRADESH</p><h2 class="serif" style="margin: 0 0 4px; font-size: 36px; line-height: 1.05">{{ h.name }}</h2><p style="margin: 0; font-size: 12px; letter-spacing: .14em; color: #6B6B63">BY TERRAA HOTELS</p></div>
+<div style="text-align: right; flex: none"><p style="margin: 0; font-size: 11px; color: #6B6B63">From</p><p class="serif" style="margin: 0; font-size: 28px">₹[RATE]</p><p style="margin: 0; font-size: 11px; color: #6B6B63">per night</p></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid #DAD3C4"><span style="font-size: 13px; color: #4A4B44; margin-right: auto">Guest rating <strong>[X.X]</strong> · [N] reviews</span><a class="ul" href="HotelDetail.dc.html">VIEW HOTEL</a><a href="Checkout.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 20px; background: #A8262C; color: #F4F0E8; font-size: 10px; font-weight: 700; letter-spacing: .2em; text-decoration: none">CHECK AVAILABILITY</a></div>
+</article>
+</sc-for>
+<sc-if value="{{ showSoon }}" hint-placeholder-val="{{ true }}">
+<div style="height: 440px; border: 1px solid #CFC7B6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px; box-sizing: border-box"><img src="../images/logo-mark.png" alt="" style="width: 104px; height: 104px; margin-bottom: 24px"><p class="lbl" style="margin-bottom: 10px">COMING SOON</p><p class="serif" style="margin: 0; font-size: 32px; line-height: 1.2">A new Terraa stay<br><em>is on its way.</em></p></div>
+</sc-if>
+</div>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="padding: 80px 0; text-align: center"><p class="serif" style="margin: 0 0 16px; font-size: 34px">No hotels match your search.</p><button type="button" onClick="{{ clear }}" style="border: 0; background: none; cursor: pointer" class="ul">CLEAR FILTERS</button></div></sc-if>
+</section>
+
+<dc-import name="SiteFooter" hint-size="100%,640px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'All', q: '' }; }
+  renderVals() {
+    const B = '../images/';
+    const H = [
+      { name: 'Tree Valley', place: 'MANALI', d: 'Manali', type: 'HOTEL', img: '../images/hotel-tree-valley.jpg' },
+      { name: 'The Mangalam', place: 'TIRTHAN VALLEY', d: 'Tirthan', type: 'RIVERSIDE STAY', img: '../images/hotel-mangalam.jpg' },
+      { name: 'Mountain Nest', place: 'MANALI', d: 'Manali', type: 'HOTEL', img: '../images/hotel-mountain-nest.jpg' },
+      { name: 'Royal Nest', place: 'MANALI', d: 'Manali', type: 'HOTEL', img: '../images/hotel-royal-nest.jpg' },
+      { name: 'Rudraksh Riverside Camping', place: 'KASOL', d: 'Kasol', type: 'CAMP', img: '../images/hotel-rudraksh.jpg' },
+      { name: "Raja's Palace", place: 'DHARAMSHALA', d: 'Dharamshala', type: 'HOTEL', img: '../images/hotel-rajas-palace.jpg' },
+      { name: 'Mist Wood', place: 'DALHOUSIE', d: 'Dalhousie', type: 'HOTEL', img: '../images/hotel-mist-wood.jpg' },
+      { name: 'The Jade Mountain', place: 'DALHOUSIE', d: 'Dalhousie', type: 'HOTEL', img: '../images/hotel-jade-mountain.jpg' }
+    ];
+    const s = this.state, q = s.q.toLowerCase();
+    const list = H.filter((h) => (s.f === 'All' || h.d === s.f) && (!q || (h.name + h.place).toLowerCase().includes(q)));
+    return {
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }), clear: () => this.setState({ f: 'All', q: '' }),
+      tabs: ['All', 'Manali', 'Tirthan', 'Kasol', 'Dharamshala', 'Dalhousie'].map((n) => ({ name: n.toUpperCase(), c: n === 'All' ? H.length : H.filter((h) => h.d === n).length, on: n === s.f, fg: n === s.f ? '#24251F' : '#6B6B63', bd: n === s.f ? '#24251F' : 'transparent', pick: () => this.setState({ f: n }) })),
+      list, empty: list.length === 0, showSoon: s.f === 'All' && !q
+    };
+  }
+}
+</script>
+</body>
+</html>

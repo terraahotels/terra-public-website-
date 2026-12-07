@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22362B"/>
+      <stop offset="55%" stop-color="#43604F"/>
+      <stop offset="100%" stop-color="#22362B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="65%" cy="32%" r="60%">
+      <stop offset="0%" stop-color="#EAE2D0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#22362B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  
+    <path d="M520,820 L520,420 A280,280 0 0,1 1080,420 L1080,820 Z" fill="#EAE2D0" fill-opacity="0.09" stroke="#D9B779" stroke-opacity="0.38" stroke-width="1.5"/>
+    <path d="M580,820 L580,440 A220,220 0 0,1 1020,440 L1020,820 Z" fill="none" stroke="#D9B779" stroke-opacity="0.22" stroke-width="1"/>
+    <circle cx="800" cy="290" r="36" fill="#EAE2D0" fill-opacity="0.18"/>
+  
+  <rect x="48" y="48" width="1504" height="804" fill="none" stroke="#D9B779" stroke-opacity="0.2" stroke-width="1"/>
+  <text x="96" y="812" fill="#D9B779" fill-opacity="0.72" font-family="Georgia, serif" font-size="15" letter-spacing="5">HOLISTIC AYURVEDA SANCTUARY</text>
+</svg>

@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+.vite/
+
+# Environment & secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+
+# Local databases & dumps
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-journal
+*.sql.gz
+dump.sql
+storage/dev.db*
+storage/test.db*
+prisma/schema.active.prisma
+
+# Local uploaded media (keep directory structure only)
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Logs & OS artifacts
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

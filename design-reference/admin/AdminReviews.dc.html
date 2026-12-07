@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terraa Admin — Reviews</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F0E8}
+a{color:#A8262C}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.img{display:block;width:100%;height:100%;object-fit:cover}
+.card{background:#FFFFFF;border:1px solid #E6E0D4}
+.th{text-align:left;font:700 10px Manrope,sans-serif;letter-spacing:.14em;color:#6B6B63;padding:12px 16px;border-bottom:1px solid #E6E0D4;white-space:nowrap}
+.td{padding:14px 16px;font-size:13px;border-bottom:1px solid #F0ECE3;white-space:nowrap}
+.k{margin:0;font:700 10px/1 Manrope,sans-serif;letter-spacing:.16em;color:#6B6B63}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid #A8262C;background:#A8262C;color:#F4F0E8;font:700 10px Manrope,sans-serif;letter-spacing:.16em;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn-o{background:#FFFFFF;color:#24251F;border:1px solid #CFC7B6}
+.fld{display:flex;flex-direction:column;gap:6px;font:700 10px Manrope,sans-serif;letter-spacing:.14em;color:#6B6B63}
+.fld input,.fld select,.fld textarea{border:1px solid #DAD3C4;background:#FFFFFF;padding:10px 12px;min-height:42px;box-sizing:border-box;font:500 14px Manrope,sans-serif;color:#24251F;letter-spacing:0}
+@media (max-width: 900px){.adm-side{width:100% !important;min-height:0 !important;display:flex;overflow-x:auto;padding:8px 10px !important}.adm-grp,.adm-brand{display:none !important}.side-host{flex-basis:100% !important}}
+</style>
+</helmet>
+<div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%; display: flex; flex-wrap: wrap; min-height: 100vh">
+<div class="side-host" style="flex: 0 0 248px; background: #0E1A22"><dc-import name="AdminSidebar" active="Reviews" hint-size="248px,900px"></dc-import></div>
+<div style="flex: 1 1 560px; min-width: 0">
+<header style="background: #FFFFFF; border-bottom: 1px solid #E6E0D4; padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<label style="flex: 1 1 260px; max-width: 440px; display: flex; align-items: center; gap: 10px; border: 1px solid #DAD3C4; padding: 0 12px; min-height: 42px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6B63" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span style="position: absolute; left: -9999px">Search</span><input placeholder="Search requests, guests, hotels…" style="flex: 1; border: 0; outline: none; font: 500 14px Manrope, sans-serif; background: none"></label>
+<a href="Main.dc.html" style="margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .16em; color: #24251F; text-decoration: none">VIEW WEBSITE ↗</a>
+<span style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #A8262C; color: #E6BE55; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">TH</span><span><span style="display: block; font-size: 13px; font-weight: 700">[User name]</span><span style="display: block; font-size: 11px; color: #6B6B63">Super Admin</span></span></span>
+</header>
+<main style="padding: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px">
+<div><p class="k" style="margin-bottom: 8px">CONTENT</p><h1 class="serif" style="margin: 0; font-size: 42px">Reviews</h1></div>
+<button type="button" onClick="{{ openAdd }}" class="btn">{{ addLbl }}</button>
+</div>
+<div role="tablist" style="display: flex; gap: 26px; border-bottom: 1px solid #DAD3C4; margin-bottom: 20px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="border: 0; border-bottom: 2px solid {{ t.bd }}; background: none; padding: 12px 0; min-height: 44px; font: 700 11px Manrope, sans-serif; letter-spacing: .12em; color: {{ t.fg }}; cursor: pointer">{{ t.name }} <span style="color: #9A9A90">{{ t.c }}</span></button></sc-for>
+</div>
+
+<sc-if value="{{ vid }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0 0 16px; font-size: 13px; color: #6B6B63">Shown in the "Guests, in their own words" slider on the homepage and hotel pages. Drag to set the order.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px">
+<sc-for list="{{ videos }}" as="v" hint-placeholder-count="6">
+<article class="card">
+<div style="position: relative; height: 300px; overflow: hidden; background: #0E1A22"><img class="img" src="{{ v.img }}" alt="" style="opacity: .8"><span style="position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; border: 1px solid #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="#FFFFFF"></path></svg></span><span style="position: absolute; top: 10px; left: 10px; background: rgba(9,18,26,.6); color: #FFFFFF; font-size: 10px; font-weight: 700; letter-spacing: .14em; padding: 4px 8px">{{ v.kind }}</span><span style="position: absolute; top: 10px; right: 10px; color: #FFFFFF; font-size: 14px" aria-hidden="true">⋮⋮</span></div>
+<div style="padding: 14px 16px">
+<p style="margin: 0 0 2px; font-size: 14px; font-weight: 700">[Guest name]</p>
+<p style="margin: 0 0 12px; font-size: 12px; color: #6B6B63">{{ v.hotel }} · [0:45]</p>
+<div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{ v.toggle }}" aria-pressed="{{ v.on }}" style="display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0; cursor: pointer; font: 600 12px Manrope, sans-serif; color: #24251F"><span style="width: 34px; height: 20px; border-radius: 10px; background: {{ v.tbg }}; position: relative; display: block"><span style="position: absolute; top: 2px; left: {{ v.tx }}; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; transition: left .2s"></span></span>{{ v.state }}</button><a href="#" style="font-size: 12px; font-weight: 700">Edit</a></div>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ wr }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px"><select class="btn btn-o" aria-label="Status"><option>All statuses</option><option>Pending</option><option>Published</option><option>Hidden</option></select><select class="btn btn-o" aria-label="Source"><option>All sources</option><option>Google</option><option>TripAdvisor</option><option>Direct guest</option></select><select class="btn btn-o" aria-label="Hotel"><option>All hotels</option></select></div>
+<section class="card" style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 760px"><thead><tr><th class="th">GUEST</th><th class="th">HOTEL</th><th class="th">RATING</th><th class="th">REVIEW</th><th class="th">SOURCE</th><th class="th">STATUS</th><th class="th"></th></tr></thead>
+<tbody><sc-for list="{{ written }}" as="w" hint-placeholder-count="6"><tr><td class="td" style="font-weight: 700">[Guest name]<span style="display: block; font-weight: 400; font-size: 11px; color: #6B6B63">[Stay month]</span></td><td class="td">{{ w.hotel }}</td><td class="td" style="color: #E0B03E; letter-spacing: 2px">★★★★★</td><td class="td" style="white-space: normal; min-width: 240px; color: #4A4B44">[Review text excerpt…]</td><td class="td">{{ w.src }}</td><td class="td"><span style="display: inline-flex; align-items: center; gap: 7px; font-weight: 600"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ w.sc }}"></span>{{ w.st }}</span></td><td class="td"><span style="display: flex; gap: 6px"><button type="button" class="btn" style="height: 32px; padding: 0 10px">APPROVE</button><button type="button" class="btn btn-o" style="height: 32px; padding: 0 10px">HIDE</button></span></td></tr></sc-for></tbody></table>
+</section>
+<p style="margin: 12px 0 0; font-size: 12px; color: #6B6B63">Only real, verifiable reviews are published. Ratings summary (Google / TripAdvisor) is set in Settings › Review sources.</p>
+</sc-if>
+
+<sc-if value="{{ add }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 90; background: rgba(9,18,26,.55); display: flex; align-items: center; justify-content: center; padding: 20px">
+<div role="dialog" aria-modal="true" aria-label="Add video review" class="card" style="width: 100%; max-width: 560px; padding: 26px 28px; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px"><h2 class="serif" style="margin: 0; font-size: 30px">Add video review</h2><button type="button" onClick="{{ closeAdd }}" aria-label="Close" style="width: 40px; height: 40px; border: 1px solid #DAD3C4; background: none; cursor: pointer">✕</button></div>
+<div style="display: grid; gap: 14px">
+<div style="border: 1px dashed #CFC7B6; padding: 22px; text-align: center; font-size: 13px; color: #6B6B63">Upload MP4 (vertical 9:16, up to [size] MB) — or paste a link below</div>
+<label class="fld">YOUTUBE SHORTS / INSTAGRAM REEL URL<input placeholder="https://"></label>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><label class="fld">GUEST NAME<input></label><label class="fld">HOTEL<select><option>Tree Valley</option><option>Mountain Nest</option><option>Royal Nest</option><option>The Mangalam</option><option>Rudraksh Riverside</option><option>Raja's Palace</option><option>Mist Wood</option><option>The Jade Mountain</option></select></label></div>
+<label class="fld">PULL-QUOTE (SHOWN ON CARD)<input placeholder="A short line from the video"></label>
+<label class="fld">COVER IMAGE<select><option>Auto-generate from video</option><option>Upload image</option></select></label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 12px; color: #4A4B44"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #A8262C; margin: 0">The guest has given permission to publish this video.</label>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px"><button type="button" onClick="{{ closeAdd }}" class="btn btn-o">CANCEL</button><button type="button" onClick="{{ closeAdd }}" class="btn">SAVE AS DRAFT</button></div>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 'Video', add: false, pub: { 0: true, 1: true, 2: true, 3: false, 4: true, 5: false } }; }
+  renderVals() {
+    const B = '../images/', s = this.state;
+    const V = [
+      ['Tree Valley', 'hotel-tree-valley.jpg', 'UPLOAD'], ['The Mangalam', 'hotel-mangalam.jpg', 'YOUTUBE'], ['Rudraksh Riverside', 'hotel-rudraksh.jpg', 'UPLOAD'],
+      ['Mist Wood', 'hotel-mist-wood.jpg', 'REEL'], ['Royal Nest', 'hotel-royal-nest.jpg', 'UPLOAD'], ['The Jade Mountain', 'hotel-jade-mountain.jpg', 'YOUTUBE']
+    ];
+    const W = [['Tree Valley', 'Google', 'Published'], ['The Mangalam', 'TripAdvisor', 'Published'], ['Mountain Nest', 'Direct guest', 'Pending'], ['Rudraksh Riverside', 'Google', 'Pending'], ["Raja's Palace", 'Google', 'Published'], ['Mist Wood', 'TripAdvisor', 'Hidden']];
+    const SC = { Published: '#2F7A47', Pending: '#C08A2E', Hidden: '#8A8A80' };
+    return {
+      tabs: [['Video', 'VIDEO REVIEWS', V.length], ['Written', 'WRITTEN REVIEWS', W.length]].map(([k, name, c]) => ({ name, c, on: s.t === k, fg: s.t === k ? '#24251F' : '#6B6B63', bd: s.t === k ? '#A8262C' : 'transparent', pick: () => this.setState({ t: k }) })),
+      vid: s.t === 'Video', wr: s.t === 'Written', addLbl: s.t === 'Video' ? '+ ADD VIDEO REVIEW' : '+ ADD WRITTEN REVIEW',
+      add: s.add, openAdd: () => this.setState({ add: true }), closeAdd: () => this.setState({ add: false }),
+      videos: V.map(([hotel, id, kind], k) => { const on = !!s.pub[k]; return { hotel, kind, img: B + id, on, state: on ? 'Published' : 'Draft', tbg: on ? '#2F7A47' : '#CFC7B6', tx: on ? '16px' : '2px', toggle: () => this.setState({ pub: Object.assign({}, s.pub, { [k]: !on }) }) }; }),
+      written: W.map(([hotel, src, st]) => ({ hotel, src, st, sc: SC[st] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

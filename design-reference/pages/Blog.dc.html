@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terraa Hotels — Travel Inspiration</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F0E8}
+a{color:#A8262C}a:hover{color:#8A1E23}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;letter-spacing:-0.01em}
+.lbl{margin:0 0 12px;font:700 11px/1 Manrope,sans-serif;letter-spacing:.24em;color:#7A6334}
+.img{display:block;width:100%;height:100%;object-fit:cover}
+.lift img{transition:transform .8s ease}.lift:hover img{transform:scale(1.04)}
+@media (max-width: 1080px){.desk-nav{display:none !important}.menu-btn{display:flex !important}}
+@media (max-width: 640px){.pad{padding-left:20px !important;padding-right:20px !important}}
+.hide-md{}
+@media (max-width: 980px){.hide-md{display:none !important}.menu-link{font-size:40px !important}}
+</style>
+</helmet>
+<div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%">
+<dc-import name="SiteHeader" active="Journal" solid="{{ true }}" hint-size="100%,88px"></dc-import>
+
+<section class="pad" style="max-width: 1360px; margin: 0 auto; padding: 56px 40px 40px; text-align: center">
+<p style="margin: 0 0 18px; font-size: 13px; color: #6B6B63"><a href="Main.dc.html" style="color: inherit; text-decoration: none">Home</a> / Travel Inspiration</p>
+<p class="lbl">THE TERRAA JOURNAL</p>
+<h1 class="serif" style="margin: 0 0 14px; font-size: 64px; line-height: 1">Travel Inspiration</h1>
+<p style="margin: 0 auto; max-width: 560px; font-size: 16px; line-height: 1.7; color: #4A4B44">Stories, guides and food from the Himalayan valleys where Terraa hotels stand.</p>
+</section>
+
+<nav class="pad" aria-label="Blog categories" style="max-width: 1360px; margin: 0 auto; padding: 0 40px; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #E2DBCD">
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="6"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 0; background: none; padding: 14px 16px; min-height: 48px; font: 600 14px Manrope, sans-serif; color: {{ c.fg }}; border-bottom: {{ c.bb }}; cursor: pointer">{{ c.name }}</button></sc-for>
+</nav>
+
+<section class="pad" style="max-width: 1360px; margin: 0 auto; padding: 48px 40px 0">
+<a class="lift" href="BlogPost.dc.html" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); background: #FFFFFF; border: 1px solid #E6E0D4; text-decoration: none; color: #24251F">
+<div style="min-height: 440px; overflow: hidden"><img class="img" src="../images/mood-blog-monsoon-coorg.jpg" alt="Misty Himalayan forest"></div>
+<div style="padding: 56px 52px; display: flex; flex-direction: column; justify-content: center">
+<p class="lbl">FEATURED · DESTINATION GUIDE</p>
+<h2 class="serif" style="margin: 0 0 16px; font-size: 44px; line-height: 1.1">[Featured article title]</h2>
+<p style="margin: 0 0 24px; font-size: 16px; line-height: 1.75; color: #4A4B44">[Excerpt — two or three sentences pulled from the post's excerpt field in the Blog Manager.]</p>
+<p style="margin: 0 0 28px; font-size: 13px; color: #6B6B63">[Author] · [Date] · [N] min read</p>
+<span style="align-self: flex-start; background: #A8262C; color: #F4F0E8; padding: 14px 26px; font-size: 13px; font-weight: 700; letter-spacing: .08em">READ ARTICLE</span>
+</div></a>
+</section>
+
+<section class="pad" style="max-width: 1360px; margin: 0 auto; padding: 56px 40px 40px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 28px"><h2 class="serif" style="margin: 0; font-size: 36px">Latest articles</h2><span style="font-size: 14px; color: #6B6B63">{{ count }} articles</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 40px 32px">
+<sc-for list="{{ posts }}" as="b" hint-placeholder-count="6">
+<a class="lift" href="BlogPost.dc.html" style="display: block; text-decoration: none; color: #24251F">
+<div style="height: 250px; overflow: hidden; margin-bottom: 18px"><img class="img" src="{{ b.img }}" alt=""></div>
+<p class="lbl" style="margin-bottom: 10px">{{ b.cat }}</p>
+<h3 class="serif" style="margin: 0 0 10px; font-size: 27px; line-height: 1.2">[Blog post title]</h3>
+<p style="margin: 0 0 14px; font-size: 14px; line-height: 1.65; color: #4A4B44">[Short description from the excerpt field.]</p>
+<p style="margin: 0; font-size: 12px; color: #6B6B63">[Date] · [N] min read</p>
+</a>
+</sc-for>
+</div>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 48px 0; text-align: center; color: #6B6B63">No articles in this category yet.</p></sc-if>
+<nav aria-label="Pagination" style="display: flex; justify-content: center; gap: 6px; margin-top: 56px">
+<a href="#" aria-current="page" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: #A8262C; color: #F4F0E8; text-decoration: none; font-weight: 700">1</a>
+<a href="#" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid #DAD3C4; text-decoration: none; font-weight: 600">2</a>
+<a href="#" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid #DAD3C4; text-decoration: none; font-weight: 600">3</a>
+<a href="#" style="padding: 0 18px; height: 44px; display: flex; align-items: center; border: 1px solid #DAD3C4; text-decoration: none; font-weight: 600">Next →</a>
+</nav>
+</section>
+
+<dc-import name="SiteFooter" hint-size="100%,640px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'All' }; }
+  renderVals() {
+    const B = '../images/';
+    const P = [
+      { cat: 'DESTINATION GUIDES', img: '../images/mood-hero-manali-peaks.jpg' },
+      { cat: 'FOOD & CULTURE', img: '../images/mood-blog-culinary-india.jpg' },
+      { cat: 'TRAVEL TIPS', img: '../images/hotel-rudraksh.jpg' },
+      { cat: 'WELLNESS', img: '../images/mood-hotel-coorg-estate.jpg' },
+      { cat: 'ADVENTURE', img: '../images/hotel-rajas-palace.jpg' },
+      { cat: 'DESTINATION GUIDES', img: '../images/hotel-jade-mountain.jpg' }
+    ];
+    const names = ['All', 'Destination Guides', 'Food & Culture', 'Travel Tips', 'Wellness', 'Adventure'];
+    const c = this.state.cat;
+    const posts = P.filter((p) => c === 'All' || p.cat === c.toUpperCase());
+    return {
+      cats: names.map((n) => ({ name: n, on: n === c, fg: n === c ? '#14232E' : '#6B6B63', bb: n === c ? '2px solid #A8262C' : '2px solid transparent', pick: () => this.setState({ cat: n }) })),
+      posts, count: posts.length, empty: posts.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>
