@@ -10,6 +10,12 @@ async function buildServer() {
     target: 'node20',
     format: 'cjs',
     sourcemap: false,
+    // The bundle is the production server. Hosts such as Hostinger don't always set NODE_ENV, and running in
+    // development mode would start the Vite dev server, whose WebSocket then answers every request with
+    // "Upgrade Required". Force production unless the test runner says otherwise.
+    banner: {
+      js: "if (process.env.NODE_ENV !== 'test') process.env.NODE_ENV = 'production';",
+    },
     loader: {
       '.css': 'empty',
     },

@@ -52,6 +52,7 @@ Configure the build settings in the Hostinger Node.js configuration screen:
 | **Start Command** | `npm start` *(executes `node server.js`)* |
 | **Entry File** | `server.js` *(the default; it starts the built bundle `dist/server/index.cjs`, which also works as the entry file)* |
 
+- The built server always runs in production mode, even if `NODE_ENV` isn't set in hPanel. (Before this fix, a missing `NODE_ENV` started the Vite dev server and the site answered "Upgrade Required".)
 - `server.js` exits with a clear message if `dist/server/index.cjs` is missing, which means the build step didn't run.
 - The server automatically reads `process.env.PORT` injected by Hostinger and binds to `0.0.0.0`.
 

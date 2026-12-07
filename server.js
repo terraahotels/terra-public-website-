@@ -1,5 +1,8 @@
 // Entry file for hosts that expect `server.js` in the project root (e.g. Hostinger Node.js apps).
 // `npm run build` bundles the real server to dist/server/index.cjs; this file just starts it.
+// Always production here: development mode would start the Vite dev server (see scripts/build-server.cjs).
+process.env.NODE_ENV = 'production';
+
 const fs = require('fs');
 const path = require('path');
 
