@@ -1,15 +1,269 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
 import { BookingWidget } from '../components/BookingWidget';
-import { HotelCard, formatInr } from '../components/SharedWidgets';
+import { formatInr } from '../components/SharedWidgets';
 import { VideoReviewsSlider } from '../components/VideoReviewsSlider';
 import { WrittenReviews } from '../components/WrittenReviews';
 import { useSiteData } from '../context/SiteDataContext';
 
-const GALLERY_TABS = ['ALL', 'EXTERIOR', 'ROOMS', 'DINING', 'VIEWS', 'SURROUNDINGS', 'WELLNESS'] as const;
+/**
+ * Hotel detail — design-reference/pages/HotelDetail.dc.html.
+ * Every value shown comes from the hotel record; empty fields hide their block.
+ */
 
+const CATEGORY_ORDER = ['EXTERIOR', 'ROOMS', 'DINING', 'VIEWS', 'SURROUNDINGS', 'WELLNESS'] as const;
+const CATEGORY_LABEL: Record<string, string> = {
+  ALL: 'All',
+  EXTERIOR: 'Exterior',
+  ROOMS: 'Rooms',
+  DINING: 'Dining',
+  VIEWS: 'Views',
+  SURROUNDINGS: 'Surroundings',
+  WELLNESS: 'Wellness',
+};
+
+const SECTION_TABS = [
+  { id: 'overview', name: 'OVERVIEW' },
+  { id: 'gallery', name: 'GALLERY' },
+  { id: 'rooms', name: 'ROOMS' },
+  { id: 'amenities', name: 'AMENITIES' },
+  { id: 'dining', name: 'DINING' },
+  { id: 'location', name: 'LOCATION' },
+  { id: 'reviews', name: 'REVIEWS' },
+  { id: 'policies', name: 'POLICIES' },
+];
+
+const AMENITY_GROUPS: Array<{ title: string; test: RegExp }> = [
+  { title: 'ESSENTIALS', test: /wi-?fi|parking|power|heating|hot water|lift|elevator|air/i },
+  { title: 'FOOD & DRINK', test: /restaurant|dining|room service|breakfast|kitchen|cafe|bar|bonfire|campfire/i },
+  { title: 'SERVICES', test: /desk|cab|travel|laundry|concierge|transfer|doctor|housekeeping/i },
+  { title: 'OUTDOORS & VIEWS', test: /view|river|garden|terrace|lawn|camp|trek|balcony|pet/i },
+];
+
+const HIGHLIGHT_ICONS = {
+  pin: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  key: 'M3 21l7-7M14 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM6 18l2 2',
+  bed: 'M3 18V8M3 14h18v4M21 18v-6a3 3 0 0 0-3-3h-7v5',
+  chat: 'M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.7z',
+};
+
+function shortName(name: string): string {
+  return String(name || '').replace(/\s+by Terraa Hotels$/i, '');
+}
+
+function splitDisplayName(name: string): { lead: string; last: string } {
+  const s = shortName(name).trim();
+  const idx = s.lastIndexOf(' ');
+  if (idx <= 0) return { lead: '', last: s };
+  return { lead: s.slice(0, idx), last: s.slice(idx + 1) };
+}
+
+function groupAmenities(list: string[]) {
+  const used = new Set<string>();
+  const groups = AMENITY_GROUPS.map((g) => {
+    const items = list.filter((a) => !used.has(a) && g.test.test(a));
+    items.forEach((i) => used.add(i));
+    return { title: g.title, items };
+  });
+  const rest = list.filter((a) => !used.has(a));
+  if (rest.length) groups.push({ title: 'MORE', items: rest });
+  return groups.filter((g) => g.items.length > 0);
+}
+
+type GalleryImage = { imageUrl: string; altText?: string; caption?: string; category?: string };
+
+// ---------------------------------------------------------------------------
+// Full-screen lightbox: single + grid view, counter, captions, thumbnails,
+// ← → keys, swipe, Escape, focus trap, category filter
+// ---------------------------------------------------------------------------
+function Lightbox({
+  title,
+  images,
+  startIndex,
+  startCategory,
+  onClose,
+}: {
+  title: string;
+  images: GalleryImage[];
+  startIndex: number;
+  startCategory: string;
+  onClose: () => void;
+}) {
+  const [cat, setCat] = useState(startCategory);
+  const [idx, setIdx] = useState(startIndex);
+  const [grid, setGrid] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const touchX = useRef<number | null>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+
+  const cats = useMemo(() => {
+    const present = new Set(images.map((i) => i.category || 'EXTERIOR'));
+    return ['ALL', ...CATEGORY_ORDER.filter((c) => present.has(c))];
+  }, [images]);
+  const list = useMemo(
+    () => (cat === 'ALL' ? images : images.filter((i) => (i.category || 'EXTERIOR') === cat)),
+    [images, cat]
+  );
+  const safeIdx = list.length ? Math.min(idx, list.length - 1) : 0;
+  const cur = list[safeIdx];
+
+  const prev = useCallback(() => setIdx((i) => (list.length ? (i - 1 + list.length) % list.length : 0)), [list.length]);
+  const next = useCallback(() => setIdx((i) => (list.length ? (i + 1) % list.length : 0)), [list.length]);
+
+  useEffect(() => {
+    returnFocus.current = document.activeElement as HTMLElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    boxRef.current?.focus();
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      returnFocus.current?.focus?.();
+    };
+  }, []);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'ArrowRight' && !grid) {
+      next();
+    } else if (e.key === 'ArrowLeft' && !grid) {
+      prev();
+    } else if (e.key === 'Tab' && boxRef.current) {
+      const f = Array.from(boxRef.current.querySelectorAll<HTMLElement>('button:not([disabled])'));
+      if (!f.length) return;
+      if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === boxRef.current)) {
+        e.preventDefault();
+        f[f.length - 1].focus();
+      } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) {
+        e.preventDefault();
+        f[0].focus();
+      }
+    }
+  };
+
+  return (
+    <div
+      ref={boxRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${title} photo gallery`}
+      tabIndex={-1}
+      className="hd-lb"
+      onKeyDown={onKeyDown}
+      onTouchStart={(e) => {
+        touchX.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        if (touchX.current === null || grid) return;
+        const dx = (e.changedTouches[0]?.clientX ?? 0) - touchX.current;
+        if (Math.abs(dx) > 40) (dx < 0 ? next : prev)();
+        touchX.current = null;
+      }}
+    >
+      <div className="hd-lb__top">
+        <span className="serif hd-lb__title">{title}</span>
+        {cats.length > 2 && (
+          <div role="group" aria-label="Photo categories" className="hd-lb__cats">
+            {cats.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={cat === c}
+                className={cat === c ? 'is-on' : ''}
+                onClick={() => {
+                  setCat(c);
+                  setIdx(0);
+                }}
+              >
+                {CATEGORY_LABEL[c].toUpperCase()}
+              </button>
+            ))}
+          </div>
+        )}
+        <button type="button" className="hd-lb__tool" aria-pressed={grid} onClick={() => setGrid((g) => !g)}>
+          {grid ? 'SINGLE VIEW' : 'GRID VIEW'}
+        </button>
+        <button type="button" className="hd-lb__tool" aria-label="Close gallery" onClick={onClose}>
+          CLOSE
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6BE55" strokeWidth="1.4" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
+        </button>
+      </div>
+
+      {!grid && cur && (
+        <>
+          <div className="hd-lb__stage">
+            <img src={cur.imageUrl} alt={cur.altText || cur.caption || title} />
+            {list.length > 1 && (
+              <>
+                <button type="button" className="hd-lb__nav hd-lb__nav--prev" aria-label="Previous photo" onClick={prev}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                    <path d="M15 6l-6 6 6 6" />
+                  </svg>
+                </button>
+                <button type="button" className="hd-lb__nav hd-lb__nav--next" aria-label="Next photo" onClick={next}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                    <path d="M9 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </>
+            )}
+          </div>
+          <div className="hd-lb__meta">
+            <span className="hd-lb__count" aria-live="polite">
+              {safeIdx + 1} / {list.length}
+            </span>
+            <span className="hd-lb__cap">{cur.caption || cur.altText}</span>
+            <span className="hd-lb__hint hide-md">← → keys · swipe on mobile</span>
+          </div>
+          {list.length > 1 && (
+            <div className="hd-lb__thumbs">
+              {list.map((p, i) => (
+                <button
+                  key={`${p.imageUrl}-${i}`}
+                  type="button"
+                  aria-label={`Show photo ${i + 1}`}
+                  aria-current={i === safeIdx ? 'true' : undefined}
+                  className={i === safeIdx ? 'is-on' : ''}
+                  onClick={() => setIdx(i)}
+                >
+                  <img className="img" src={p.imageUrl} alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {grid && (
+        <div className="hd-lb__grid">
+          {list.map((p, i) => (
+            <button
+              key={`${p.imageUrl}-${i}`}
+              type="button"
+              onClick={() => {
+                setIdx(i);
+                setGrid(false);
+              }}
+            >
+              <img className="img" src={p.imageUrl} alt={p.altText || ''} loading="lazy" />
+              {(p.caption || p.altText) && <span>{p.caption || p.altText}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
 export function HotelDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
@@ -23,95 +277,97 @@ export function HotelDetailPage() {
   const [loading, setLoading] = useState(!preloaded);
   const [notFound, setNotFound] = useState(false);
 
-  const [activeCategory, setActiveCategory] = useState<string>('ALL');
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [galleryCat, setGalleryCat] = useState('ALL');
+  const [lightbox, setLightbox] = useState<{ index: number; category: string } | null>(null);
+  const [moreAbout, setMoreAbout] = useState(false);
+  const [allAmenities, setAllAmenities] = useState(false);
+  const [openRoom, setOpenRoom] = useState<string | null>(null);
+  const [pickedRoom, setPickedRoom] = useState<string>('');
+  const [way, setWay] = useState<string>('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
     if (preloaded && !isPreviewQuery) {
       setHotel(preloaded);
+      setVideoReviews(preloaded.videoReviews || []);
       setLoading(false);
       return;
     }
-    let active = true;
+    let alive = true;
     setLoading(true);
     setNotFound(false);
-
     fetch(`/api/v1/hotels/${encodeURIComponent(slug || '')}${isPreviewQuery ? '?preview=true' : ''}`)
       .then((r) => {
         if (r.status === 404) {
-          if (active) setNotFound(true);
+          if (alive) setNotFound(true);
           return null;
         }
         return r.json();
       })
       .then((res) => {
-        if (!active || !res) return;
+        if (!alive || !res) return;
         if (res.success && res.data) {
           setHotel(res.data);
-          if (Array.isArray(res.data.videoReviews)) {
-            setVideoReviews(res.data.videoReviews);
-          }
+          if (Array.isArray(res.data.videoReviews)) setVideoReviews(res.data.videoReviews);
         }
       })
+      .catch(() => {
+        if (alive) setNotFound(true);
+      })
       .finally(() => {
-        if (active) setLoading(false);
+        if (alive) setLoading(false);
       });
-
     fetch(`/api/v1/video-reviews?hotelSlug=${encodeURIComponent(slug || '')}`)
       .then((r) => r.json())
       .then((res) => {
-        if (active && res.success && Array.isArray(res.data)) {
-          setVideoReviews(res.data);
-        }
+        if (alive && res.success && Array.isArray(res.data)) setVideoReviews(res.data);
       })
       .catch(() => {});
-
     return () => {
-      active = false;
+      alive = false;
     };
-  }, [slug, isPreviewQuery]);
+  }, [slug, isPreviewQuery]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const allImages: Array<{ imageUrl: string; altText?: string; caption?: string; category?: string }> =
-    useMemo(() => {
-      if (!hotel) return [];
-      const imgs = Array.isArray(hotel.images) ? hotel.images : [];
-      if (imgs.length > 0) return imgs;
-      return [{ imageUrl: hotel.heroImage || '/images/hotel-tree-valley.jpg', altText: hotel.name, category: 'EXTERIOR' }];
-    }, [hotel]);
+  const images: GalleryImage[] = useMemo(() => {
+    if (!hotel) return [];
+    const imgs = Array.isArray(hotel.images) ? hotel.images : [];
+    if (imgs.length > 0) return imgs;
+    return [{ imageUrl: hotel.heroImage || '/images/hotel-tree-valley.jpg', altText: hotel.name, category: 'EXTERIOR' }];
+  }, [hotel]);
 
-  const availableCategories = useMemo(() => {
-    const present = new Set(allImages.map((i) => i.category || 'EXTERIOR'));
-    return GALLERY_TABS.filter((tab) => tab === 'ALL' || present.has(tab));
-  }, [allImages]);
+  const galleryCats = useMemo(() => {
+    const counts = new Map<string, number>();
+    images.forEach((i) => counts.set(i.category || 'EXTERIOR', (counts.get(i.category || 'EXTERIOR') || 0) + 1));
+    return [
+      { key: 'ALL', n: images.length },
+      ...CATEGORY_ORDER.filter((c) => counts.has(c)).map((c) => ({ key: c, n: counts.get(c) || 0 })),
+    ];
+  }, [images]);
 
-  const visibleImages = useMemo(() => {
-    if (activeCategory === 'ALL') return allImages;
-    return allImages.filter((i) => (i.category || 'EXTERIOR') === activeCategory);
-  }, [allImages, activeCategory]);
+  const galleryList = galleryCat === 'ALL' ? images : images.filter((i) => (i.category || 'EXTERIOR') === galleryCat);
 
+  // Highlight the section currently in view
   useEffect(() => {
-    if (lightboxIdx === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxIdx(null);
-      if (e.key === 'ArrowRight') setLightboxIdx((i) => (i === null ? 0 : (i + 1) % visibleImages.length));
-      if (e.key === 'ArrowLeft')
-        setLightboxIdx((i) => (i === null ? 0 : (i - 1 + visibleImages.length) % visibleImages.length));
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [lightboxIdx, visibleImages.length]);
+    if (!hotel || typeof IntersectionObserver === 'undefined') return;
+    const els = SECTION_TABS.map((t) => document.getElementById(t.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (vis[0]) setActiveTab(vis[0].target.id);
+      },
+      { rootMargin: '-140px 0px -60% 0px' }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [hotel]);
 
   if (loading) {
     return (
-      <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
+      <div className="hd">
         <SiteHeader />
-        <div className="container-terraa" style={{ padding: '100px 40px', textAlign: 'center', color: '#6B6B63' }}>
-          Loading property details...
+        <div className="hd-sec" style={{ textAlign: 'center', color: '#6B6B63', paddingBottom: '112px' }}>
+          Loading hotel details…
         </div>
         <SiteFooter />
       </div>
@@ -120,15 +376,15 @@ export function HotelDetailPage() {
 
   if (notFound || !hotel) {
     return (
-      <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
+      <div className="hd">
         <SiteHeader />
-        <div className="container-terraa" style={{ padding: '110px 40px', textAlign: 'center' }}>
-          <p className="eyebrow">PROPERTY NOT FOUND</p>
-          <h1 className="serif" style={{ margin: '0 0 16px', fontSize: '46px', color: '#0E1A22' }}>
-            We could not find this property
+        <div className="hd-sec" style={{ textAlign: 'center', paddingBottom: '112px' }}>
+          <p className="lbl">HOTEL NOT FOUND</p>
+          <h1 className="serif hd-h2" style={{ marginBottom: '24px' }}>
+            We could not find this hotel.
           </h1>
           <Link to="/hotels" className="btn-crimson">
-            Browse All Terraa Hotels
+            Browse all Terraa hotels
           </Link>
         </div>
         <SiteFooter />
@@ -138,551 +394,641 @@ export function HotelDetailPage() {
 
   const isComingSoon = hotel.status === 'COMING_SOON';
   const amenities: string[] = Array.isArray(hotel.amenities) ? hotel.amenities : [];
+  const amenityGroups = groupAmenities(allAmenities ? amenities : amenities.slice(0, 12));
   const rooms: any[] = Array.isArray(hotel.rooms) ? hotel.rooms : [];
   const dining: any[] = Array.isArray(hotel.dining) ? hotel.dining : [];
+  const experiences: any[] = Array.isArray(hotel.experiences) ? hotel.experiences : [];
   const faqs: any[] = Array.isArray(hotel.faqs) ? hotel.faqs : [];
   const reviews: any[] = Array.isArray(hotel.reviews) ? hotel.reviews : [];
-  const similarHotels: any[] = Array.isArray(hotel.similarHotels) ? hotel.similarHotels : [];
+  const similar: any[] = Array.isArray(hotel.similarHotels) ? hotel.similarHotels : [];
   const policies = hotel.policies || {};
-  const gettingThere = hotel.gettingThere || null;
-  const nearby = Array.isArray(hotel.nearby) ? hotel.nearby : [];
+  const gettingThere = hotel.gettingThere && typeof hotel.gettingThere === 'object' ? hotel.gettingThere : null;
+  const ways = gettingThere
+    ? (['air', 'road', 'rail'] as const).filter((k) => gettingThere[k]).map((k) => ({ key: k, name: k === 'air' ? 'BY AIR' : k === 'road' ? 'BY ROAD' : 'BY RAIL', text: String(gettingThere[k]) }))
+    : [];
+  const activeWay = ways.find((w) => w.key === way) || ways[0];
+  const nearby: any[] = Array.isArray(hotel.nearby) ? hotel.nearby : [];
+  const destName = hotel.destination?.name || hotel.city;
+  const place = [destName, hotel.state].filter(Boolean).join(' · ').toUpperCase();
+  const { lead, last } = splitDisplayName(hotel.h1Title || hotel.name);
+  const rating = hotel.verifiedRating ? Number(hotel.verifiedRating) : null;
+  const reviewCount = Number(hotel.verifiedReviewCount || 0);
+  const ratingDist = [5, 4, 3, 2, 1].map((s) => ({ s, n: reviews.filter((r) => Math.round(Number(r.rating)) === s).length }));
+  const paragraphs = String(hotel.fullDescription || '').split(/\n{2,}|\r?\n/).filter((p) => p.trim());
+  const hasOwnFilm = videoReviews.some((v) => v.hotel?.slug === hotel.slug || v.hotelId === hotel.id);
+  const lat = hotel.latitude != null && hotel.latitude !== '' ? Number(hotel.latitude) : null;
+  const lng = hotel.longitude != null && hotel.longitude !== '' ? Number(hotel.longitude) : null;
+  const mapQuery = lat !== null && lng !== null ? `${lat},${lng}` : `${shortName(hotel.name)}, ${hotel.city}, ${hotel.state}`;
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`;
+
+  const facts = [
+    { k: 'CHECK-IN', v: hotel.checkInTime },
+    { k: 'CHECK-OUT', v: hotel.checkOutTime },
+    { k: 'DESTINATION', v: destName },
+    { k: 'TYPE', v: hotel.category },
+    { k: 'ROOM TYPES', v: rooms.length ? String(rooms.length) : '' },
+    { k: 'FROM', v: hotel.startingPrice && !isComingSoon ? `${formatInr(hotel.startingPrice)} / night` : '' },
+  ].filter((f) => f.v);
+
+  const highlights = [
+    { icon: HIGHLIGHT_ICONS.pin, t: destName, s: hotel.state },
+    hotel.checkInTime ? { icon: HIGHLIGHT_ICONS.clock, t: `Check-in ${hotel.checkInTime}`, s: hotel.checkOutTime ? `Check-out ${hotel.checkOutTime}` : '' } : null,
+    rooms.length ? { icon: HIGHLIGHT_ICONS.bed, t: `${rooms.length} room ${rooms.length === 1 ? 'type' : 'types'}`, s: 'Choose below' } : null,
+    { icon: HIGHLIGHT_ICONS.chat, t: 'Book direct', s: 'Confirmed by our team' },
+  ].filter(Boolean) as Array<{ icon: string; t: string; s: string }>;
+
+  const policyRows = [
+    { k: 'Check-in', v: hotel.checkInTime },
+    { k: 'Check-out', v: hotel.checkOutTime },
+    { k: 'Cancellation', v: policies.cancellation },
+    { k: 'Children', v: policies.childPolicy },
+    { k: 'Pets', v: policies.petPolicy },
+    { k: 'ID proof', v: policies.idRequirement },
+  ].filter((p) => p.v);
+
+  const openGallery = (index = 0, category = 'ALL') => setLightbox({ index, category });
+
+  const bookRoom = (roomName?: string) =>
+    openBookingDrawer({
+      hotelSlug: hotel.slug,
+      hotelId: hotel.id,
+      hotelName: hotel.name,
+      roomName,
+      sourcePage: 'HOTEL_DETAIL',
+      prefillMessage: roomName ? `Room preference: ${roomName}` : undefined,
+    });
+
+  const visibleTabs = SECTION_TABS.filter((t) => {
+    if (t.id === 'rooms') return rooms.length > 0;
+    if (t.id === 'amenities') return amenities.length > 0;
+    if (t.id === 'dining') return dining.length > 0 || experiences.length > 0;
+    if (t.id === 'reviews') return reviews.length > 0 || videoReviews.length > 0;
+    if (t.id === 'policies') return policyRows.length > 0 || faqs.length > 0;
+    return true;
+  });
+
+  const mosaic = galleryList.slice(0, 5);
 
   return (
-    <div style={{ background: '#F4F0E8', minHeight: '100vh', paddingBottom: '64px' }}>
-      <SiteHeader />
+    <div className="hd">
+      <SiteHeader solid={false} />
 
-      {/* HERO GALLERY BANNER */}
-      <section style={{ background: '#0E1A22', color: '#F4F0E8' }}>
-        <div style={{ position: 'relative', height: '480px', overflow: 'hidden' }}>
-          <img
-            src={allImages[0]?.imageUrl || '/images/hotel-tree-valley.jpg'}
-            alt={allImages[0]?.altText || hotel.name}
-            className="img"
-            style={{ opacity: 0.68 }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background:
-                'linear-gradient(180deg, rgba(14,26,34,0.35) 0%, rgba(14,26,34,0.4) 45%, rgba(14,26,34,0.92) 100%)',
-            }}
-          />
-
-          <div
-            className="container-terraa"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'flex-end',
-              paddingBottom: '44px',
-            }}
-          >
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-              <Link to="/hotels" style={{ color: '#E6BE55', textDecoration: 'none', fontSize: '12px', fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase' }}>
-                ← All Properties
-              </Link>
-              <span style={{ color: 'rgba(244,240,232,0.4)' }}>/</span>
-              <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#F4F0E8' }}>
-                {hotel.city}, {hotel.state}
-              </span>
-              {hotel.category && <span className="badge-dark">{hotel.category}</span>}
-              {isComingSoon && (
-                <span style={{ background: '#E6BE55', color: '#0E1A22', padding: '4px 10px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase' }}>
-                  Opening Soon
-                </span>
-              )}
-            </div>
-
-            <h1 className="serif hero-title" style={{ margin: '0 0 12px', fontSize: '56px', lineHeight: 1.05, color: '#F4F0E8' }}>
-              {hotel.h1Title || hotel.name}
+      {/* HERO */}
+      <section className="hd-hero" aria-label={hotel.name}>
+        <button type="button" className="hd-zoom hd-hero__bg" aria-label="Open photo gallery" onClick={() => openGallery(0)}>
+          <img className="img" src={images[0]?.imageUrl} alt={images[0]?.altText || hotel.name} {...{ fetchpriority: 'high' }} />
+        </button>
+        <div className="hd-hero__shade" />
+        <div className="hd-hero__txt pad">
+          <div>
+            <p className="hd-crumbs">
+              <Link to="/">Home</Link> / <Link to="/hotels">Hotels</Link> / {shortName(hotel.name)}
+            </p>
+            <p className="hd-hero__place">{place}</p>
+            <h1 className="serif hd-hero__h1">
+              {lead ? `${lead} ` : ''}
+              <em>{last}</em>
             </h1>
-            <p style={{ margin: 0, maxWidth: '720px', fontSize: '16px', color: 'rgba(244,240,232,0.85)', lineHeight: 1.6 }}>
-              {hotel.shortDescription}
+            <p className="hd-hero__by">
+              BY TERRAA HOTELS
+              {rating && reviewCount > 0 ? ` · ★ ${rating.toFixed(1)} · ${reviewCount} VERIFIED ${reviewCount === 1 ? 'REVIEW' : 'REVIEWS'}` : ''}
+              {isComingSoon ? ' · OPENING SOON' : ''}
             </p>
           </div>
+          <div className="hd-hero__btns">
+            <button type="button" onClick={() => openGallery(0)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+              </svg>
+              VIEW ALL {images.length} {images.length === 1 ? 'PHOTO' : 'PHOTOS'}
+            </button>
+            {hasOwnFilm && (
+              <a href="#guest-films">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 4l14 8-14 8z" fill="currentColor" />
+                </svg>
+                WATCH FILM
+              </a>
+            )}
+          </div>
         </div>
-
-        {/* Categorized Photo Strip */}
-        {allImages.length > 1 && (
-          <div style={{ borderTop: '1px solid rgba(244,240,232,0.12)', background: '#14232E', padding: '18px 0' }}>
-            <div className="container-terraa">
-              {availableCategories.length > 2 && (
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
-                  {availableCategories.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setActiveCategory(cat)}
-                      style={{
-                        padding: '6px 12px',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        letterSpacing: '0.14em',
-                        textTransform: 'uppercase',
-                        cursor: 'pointer',
-                        border: activeCategory === cat ? '1px solid #E6BE55' : '1px solid rgba(244,240,232,0.2)',
-                        background: activeCategory === cat ? '#E6BE55' : 'transparent',
-                        color: activeCategory === cat ? '#0E1A22' : '#F4F0E8',
-                      }}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '4px' }}>
-                {visibleImages.map((img, idx) => (
-                  <button
-                    key={`${img.imageUrl}-${idx}`}
-                    type="button"
-                    onClick={() => setLightboxIdx(idx)}
-                    style={{
-                      flex: '0 0 156px',
-                      height: '98px',
-                      padding: 0,
-                      border: '1px solid rgba(244,240,232,0.18)',
-                      overflow: 'hidden',
-                      cursor: 'pointer',
-                      background: '#0E1A22',
-                    }}
-                  >
-                    <img src={img.imageUrl} alt={img.altText || hotel.name} className="img" loading="lazy" />
-                  </button>
-                ))}
-              </div>
-            </div>
+        {!isComingSoon && (
+          <div className="hd-hero__bar hide-md">
+            <BookingWidget layout="bar" tone="dark" drop="up" sourcePage="HOTEL_DETAIL" defaultHotelSlug={hotel.slug} defaultHotelId={hotel.id} />
           </div>
         )}
       </section>
 
-      {/* MAIN 2-COLUMN EDITORIAL CONTENT + STICKY BOOKING CARD */}
-      <section style={{ padding: '56px 0' }}>
-        <div
-          className="container-terraa grid-2-mobile-1"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) 390px',
-            gap: '44px',
-            alignItems: 'start',
-          }}
-        >
-          {/* LEFT COLUMN */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '48px' }}>
-            {/* Quick Facts Strip */}
-            <div
-              className="card-terraa"
-              style={{
-                padding: '22px 24px',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                gap: '16px',
-              }}
-            >
-              <div>
-                <div className="eyebrow" style={{ marginBottom: '4px' }}>Check-in</div>
-                <div style={{ fontWeight: 700, color: '#0E1A22' }}>{hotel.checkInTime || '14:00'}</div>
-              </div>
-              <div>
-                <div className="eyebrow" style={{ marginBottom: '4px' }}>Check-out</div>
-                <div style={{ fontWeight: 700, color: '#0E1A22' }}>{hotel.checkOutTime || '11:00'}</div>
-              </div>
-              <div>
-                <div className="eyebrow" style={{ marginBottom: '4px' }}>Location</div>
-                <div style={{ fontWeight: 700, color: '#0E1A22' }}>{hotel.city}, {hotel.state}</div>
-              </div>
-              {hotel.startingPrice && !isComingSoon && (
-                <div>
-                  <div className="eyebrow" style={{ marginBottom: '4px' }}>Indicative Rate</div>
-                  <div className="tabular" style={{ fontWeight: 700, color: '#0E1A22' }}>
-                    {formatInr(hotel.startingPrice)} / night
+      {/* STICKY IN-PAGE NAV */}
+      <nav aria-label="On this page" className="hd-tabs">
+        <div className="pad hd-tabs__in">
+          {visibleTabs.map((t) => (
+            <a key={t.id} href={`#${t.id}`} aria-current={activeTab === t.id ? 'true' : undefined} className={activeTab === t.id ? 'is-on' : ''}>
+              {t.name}
+            </a>
+          ))}
+          {!isComingSoon && (
+            <button type="button" className="hd-tabs__book hide-md" onClick={() => bookRoom()}>
+              BOOK NOW
+            </button>
+          )}
+        </div>
+      </nav>
+
+      {/* OVERVIEW */}
+      <section id="overview" className="hd-sec">
+        <div className="hd-hl">
+          {highlights.map((h) => (
+            <div key={h.t} className="hd-hl__item">
+              <span className="hd-hl__icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8262C" strokeWidth="1.3" aria-hidden="true">
+                  <path d={h.icon} />
+                </svg>
+              </span>
+              <span>
+                <span className="hd-hl__t">{h.t}</span>
+                {h.s && <span className="hd-hl__s">{h.s}</span>}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="hd-over">
+          <div>
+            <p className="lbl">THE HOTEL</p>
+            <h2 className="serif hd-h2">
+              {hotel.shortDescription ? hotel.shortDescription.replace(/\.$/, '') : shortName(hotel.name)}
+              <em>.</em>
+            </h2>
+            {paragraphs.slice(0, 1).map((p, i) => (
+              <p key={i} className="hd-p">
+                {p}
+              </p>
+            ))}
+            {moreAbout &&
+              paragraphs.slice(1).map((p, i) => (
+                <p key={i} className="hd-p">
+                  {p}
+                </p>
+              ))}
+            {paragraphs.length > 1 && (
+              <button type="button" className="ul hd-btnlink" onClick={() => setMoreAbout((v) => !v)} aria-expanded={moreAbout}>
+                {moreAbout ? 'READ LESS' : 'READ MORE'}
+              </button>
+            )}
+          </div>
+          {facts.length > 0 && (
+            <div>
+              <p className="lbl">AT A GLANCE</p>
+              <dl className="hd-facts">
+                {facts.map((f) => (
+                  <div key={f.k}>
+                    <dt>{f.k}</dt>
+                    <dd className="serif">{f.v}</dd>
                   </div>
-                </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* GALLERY */}
+      <section id="gallery" className="hd-sec">
+        <div className="hd-head">
+          <div>
+            <p className="lbl">GALLERY</p>
+            <h2 className="serif hd-h2">
+              See it <em>before you arrive.</em>
+            </h2>
+          </div>
+          {galleryCats.length > 2 && (
+            <div role="group" aria-label="Photo categories" className="hd-chips">
+              {galleryCats.map((c) => (
+                <button key={c.key} type="button" aria-pressed={galleryCat === c.key} className={galleryCat === c.key ? 'is-on' : ''} onClick={() => setGalleryCat(c.key)}>
+                  {CATEGORY_LABEL[c.key].toUpperCase()} <span>{c.n}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className={`hd-mos hd-mos--${Math.min(mosaic.length, 5)}`}>
+          {mosaic.map((m, i) => (
+            <div key={`${m.imageUrl}-${i}`} className="hd-mos__cell">
+              <button type="button" className="hd-zoom" aria-label={`Open photo: ${m.altText || hotel.name}`} onClick={() => openGallery(i, galleryCat)}>
+                <img className="img" src={m.imageUrl} alt={m.altText || hotel.name} loading="lazy" decoding="async" />
+              </button>
+              {i === mosaic.length - 1 && galleryList.length > mosaic.length && (
+                <button type="button" className="hd-mos__more" onClick={() => openGallery(i, galleryCat)}>
+                  + {galleryList.length - mosaic.length} MORE PHOTOS
+                </button>
               )}
             </div>
+          ))}
+        </div>
+      </section>
 
-            {/* Overview */}
-            <div>
-              <p className="eyebrow">THE PROPERTY</p>
-              <h2 className="serif" style={{ margin: '0 0 14px', fontSize: '36px', color: '#0E1A22' }}>
-                About {hotel.name}
-              </h2>
-              <p style={{ margin: 0, fontSize: '15.5px', lineHeight: 1.8, color: '#24251F', whiteSpace: 'pre-line' }}>
-                {hotel.fullDescription}
-              </p>
-            </div>
-
-            {/* Amenities */}
-            {amenities.length > 0 && (
+      {/* ROOMS */}
+      {rooms.length > 0 && (
+        <section id="rooms" className="hd-rooms">
+          <div className="pad hd-wrap">
+            <div className="hd-head">
               <div>
-                <p className="eyebrow">AMENITIES</p>
-                <h2 className="serif" style={{ margin: '0 0 18px', fontSize: '34px', color: '#0E1A22' }}>
-                  What to Expect
+                <p className="hd-k">ROOMS &amp; SUITES</p>
+                <h2 className="serif hd-h2 hd-h2--light">
+                  Choose your <em>room.</em>
                 </h2>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-                    gap: '12px',
-                  }}
-                >
-                  {amenities.map((am) => (
-                    <div
-                      key={am}
-                      className="card-terraa"
-                      style={{ padding: '12px 16px', fontSize: '13.5px', fontWeight: 600, color: '#0E1A22' }}
-                    >
-                      · {am}
-                    </div>
-                  ))}
-                </div>
               </div>
-            )}
-
-            {/* Rooms & Suites */}
-            {rooms.length > 0 && (
-              <div>
-                <p className="eyebrow">ACCOMMODATION</p>
-                <h2 className="serif" style={{ margin: '0 0 20px', fontSize: '36px', color: '#0E1A22' }}>
-                  Rooms &amp; Stay Categories
-                </h2>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  {rooms.map((room) => (
-                    <article
-                      key={room.id}
-                      className="card-terraa grid-2-mobile-1"
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: '240px 1fr',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      <div style={{ minHeight: '200px', background: '#0E1A22' }}>
-                        <img
-                          className="img"
-                          loading="lazy"
-                          src={room.images?.[0]?.imageUrl || allImages[0]?.imageUrl}
-                          alt={room.name}
-                        />
+              {pickedRoom && (
+                <p className="hd-rooms__picked">
+                  Selected: <strong>{pickedRoom}</strong>
+                </p>
+              )}
+            </div>
+            <div className="hd-rooms__list">
+              {rooms.map((r, i) => {
+                const open = openRoom === r.id;
+                const roomImgs: GalleryImage[] = (r.images || []).map((x: any) => ({ ...x, category: 'ROOMS' }));
+                const meal = Array.isArray(r.mealPlans) && r.mealPlans.length ? r.mealPlans.join(' / ') : '';
+                return (
+                  <article key={r.id} className="hd-room">
+                    <div className="hd-room__row">
+                      <div className="hd-room__img">
+                        <button
+                          type="button"
+                          className="hd-zoom"
+                          aria-label={`Open ${r.name} photos`}
+                          onClick={() => {
+                            const at = images.findIndex((im) => im.imageUrl === roomImgs[0]?.imageUrl);
+                            openGallery(at >= 0 ? at : 0, at >= 0 ? 'ALL' : 'ROOMS');
+                          }}
+                        >
+                          <img className="img" src={roomImgs[0]?.imageUrl || images.find((im) => im.category === 'ROOMS')?.imageUrl || images[0]?.imageUrl} alt={r.name} loading="lazy" />
+                        </button>
                       </div>
-                      <div style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                        <div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
-                            <h3 className="serif" style={{ margin: '0 0 6px', fontSize: '26px', color: '#0E1A22' }}>
-                              {room.name}
-                            </h3>
-                            {room.baseRate && !isComingSoon && (
-                              <span className="tabular" style={{ fontSize: '16px', fontWeight: 700, color: '#0E1A22' }}>
-                                From {formatInr(room.baseRate)} / night
-                              </span>
-                            )}
-                          </div>
-                          <p style={{ margin: '0 0 10px', fontSize: '12px', color: '#7A6334', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                            {room.roomSize} · {room.bedType} · Up to {room.maxOccupancy} guests
-                          </p>
-                          <p style={{ margin: '0 0 16px', fontSize: '14px', lineHeight: 1.65, color: '#4A4B44' }}>
-                            {room.description}
-                          </p>
+                      <div className="hd-room__body">
+                        <p className="hd-room__n">{String(i + 1).padStart(2, '0')}</p>
+                        <h3 className="serif">{r.name}</h3>
+                        <div className="hd-room__facts">
+                          {r.roomSize && <span>⌂ {r.roomSize}</span>}
+                          {r.bedType && <span>☾ {r.bedType}</span>}
+                          {r.maxOccupancy && <span>✦ Sleeps {r.maxOccupancy}</span>}
                         </div>
-                        {!isComingSoon && (
-                          <div>
+                        {(meal || r.cancellationPolicy) && <p className="hd-room__meal">{[meal, r.cancellationPolicy].filter(Boolean).join(' · ')}</p>}
+                        {(Array.isArray(r.amenities) && r.amenities.length > 0) || r.description ? (
+                          <button type="button" className="hd-room__toggle" aria-expanded={open} onClick={() => setOpenRoom(open ? null : r.id)}>
+                            {open ? 'HIDE ROOM DETAILS −' : 'ROOM DETAILS & AMENITIES +'}
+                          </button>
+                        ) : null}
+                        <div className="hd-room__foot">
+                          {r.baseRate && Number(r.baseRate) > 0 && !isComingSoon ? (
+                            <span className="serif hd-room__rate">
+                              {formatInr(r.baseRate)} <span>/ night + taxes</span>
+                            </span>
+                          ) : (
+                            <span className="hd-room__ask">Rate confirmed by our team</span>
+                          )}
+                          {!isComingSoon && (
                             <button
                               type="button"
-                              onClick={() =>
-                                openBookingDrawer({
-                                  hotelSlug: hotel.slug,
-                                  hotelId: hotel.id,
-                                  hotelName: hotel.name,
-                                  roomName: room.name,
-                                  sourcePage: 'HOTEL_DETAIL',
-                                })
-                              }
-                              className="btn-crimson"
-                              style={{ padding: '10px 18px', fontSize: '11px' }}
+                              className={`hd-room__pick ${pickedRoom === r.name ? 'is-on' : ''}`}
+                              onClick={() => {
+                                setPickedRoom(r.name);
+                                bookRoom(r.name);
+                              }}
                             >
-                              Request This Room
+                              {pickedRoom === r.name ? 'SELECTED ✓' : 'SELECT ROOM'}
                             </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    {open && (
+                      <div className="hd-room__more">
+                        {r.description && (
+                          <div>
+                            <p className="hd-k">ABOUT THE ROOM</p>
+                            <div>{r.description}</div>
                           </div>
                         )}
+                        {Array.isArray(r.amenities) && r.amenities.length > 0 && (
+                          <div>
+                            <p className="hd-k">IN THE ROOM</p>
+                            <div>{r.amenities.join(' · ')}</div>
+                          </div>
+                        )}
+                        <div>
+                          <p className="hd-k">GOOD TO KNOW</p>
+                          <div>Up to {r.maxAdults} adults{r.maxChildren ? ` and ${r.maxChildren} children` : ''}.</div>
+                        </div>
                       </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Dining */}
-            {dining.length > 0 && (
-              <div>
-                <p className="eyebrow">DINING</p>
-                <h2 className="serif" style={{ margin: '0 0 18px', fontSize: '34px', color: '#0E1A22' }}>
-                  Kitchen &amp; Tables
-                </h2>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '18px' }}>
-                  {dining.map((d, idx) => (
-                    <div key={idx} className="card-terraa" style={{ padding: '22px' }}>
-                      <h3 className="serif" style={{ margin: '0 0 6px', fontSize: '24px', color: '#0E1A22' }}>{d.name}</h3>
-                      {(d.cuisine || d.timings) && (
-                        <p style={{ margin: '0 0 10px', fontSize: '12px', color: '#7A6334', fontWeight: 700 }}>
-                          {[d.cuisine, d.timings].filter(Boolean).join(' · ')}
-                        </p>
-                      )}
-                      <p style={{ margin: 0, fontSize: '14px', color: '#4A4B44', lineHeight: 1.6 }}>{d.description}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Getting There & Nearby */}
-            {(gettingThere || nearby.length > 0 || hotel.address) && (
-              <div className="card-terraa" style={{ padding: '28px' }}>
-                <p className="eyebrow">LOCATION &amp; ACCESS</p>
-                <h2 className="serif" style={{ margin: '0 0 14px', fontSize: '32px', color: '#0E1A22' }}>
-                  Getting Here
-                </h2>
-                {hotel.address && (
-                  <p style={{ margin: '0 0 14px', fontSize: '14px', color: '#24251F' }}>
-                    <strong>Address:</strong> {hotel.address}, {hotel.city}, {hotel.state}
-                  </p>
-                )}
-                {typeof gettingThere === 'string' && (
-                  <p style={{ margin: '0 0 14px', fontSize: '14px', color: '#4A4B44', lineHeight: 1.65 }}>
-                    {gettingThere}
-                  </p>
-                )}
-                {gettingThere && typeof gettingThere === 'object' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '14px' }}>
-                    {Object.entries(gettingThere).map(([k, v]) => (
-                      <div key={k} style={{ fontSize: '13.5px', color: '#4A4B44' }}>
-                        <strong style={{ color: '#0E1A22', textTransform: 'capitalize' }}>{k.replace(/([A-Z])/g, ' $1')}:</strong>{' '}
-                        {String(v)}
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {nearby.length > 0 && (
-                  <div style={{ borderTop: '1px solid #E6E0D4', paddingTop: '14px' }}>
-                    <div className="eyebrow" style={{ marginBottom: '8px' }}>Nearby Highlights</div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                      {nearby.map((n: any, idx: number) => (
-                        <span key={idx} className="badge-terraa">
-                          {typeof n === 'string' ? n : `${n.name}${n.distance ? ` (${n.distance})` : ''}`}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Policies & FAQs */}
-            {(Object.keys(policies).length > 0 || faqs.length > 0) && (
-              <div>
-                <p className="eyebrow">HOUSE POLICIES &amp; FAQS</p>
-                <h2 className="serif" style={{ margin: '0 0 18px', fontSize: '34px', color: '#0E1A22' }}>
-                  Good to Know
-                </h2>
-                {Object.keys(policies).length > 0 && (
-                  <div className="card-terraa" style={{ padding: '22px', marginBottom: '20px', display: 'grid', gap: '10px', fontSize: '14px' }}>
-                    {policies.cancellation && <div><strong>Cancellation:</strong> {policies.cancellation}</div>}
-                    {policies.childPolicy && <div><strong>Children:</strong> {policies.childPolicy}</div>}
-                    {policies.petPolicy && <div><strong>Pets:</strong> {policies.petPolicy}</div>}
-                    {policies.idRequirement && <div><strong>ID Proof:</strong> {policies.idRequirement}</div>}
-                  </div>
-                )}
-
-                {faqs.map((f: any, idx: number) => (
-                  <div key={idx} style={{ borderBottom: '1px solid #DAD3C4', padding: '14px 0' }}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                      style={{
-                        width: '100%',
-                        border: 0,
-                        background: 'none',
-                        padding: 0,
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        textAlign: 'left',
-                        fontSize: '15px',
-                        fontWeight: 700,
-                        color: '#0E1A22',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <span>{f.question}</span>
-                      <span style={{ color: '#7A6334', fontSize: '18px' }}>{openFaq === idx ? '−' : '+'}</span>
-                    </button>
-                    {openFaq === idx && (
-                      <p style={{ margin: '10px 0 0', fontSize: '14px', color: '#4A4B44', lineHeight: 1.65 }}>
-                        {f.answer}
-                      </p>
                     )}
+                  </article>
+                );
+              })}
+            </div>
+            {!isComingSoon && (
+              <div className="hd-rooms__cta">
+                <button type="button" onClick={() => bookRoom(pickedRoom || undefined)}>
+                  CONTINUE TO BOOK →
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* AMENITIES */}
+      {amenities.length > 0 && (
+        <section id="amenities" className="hd-sec">
+          <div className="hd-head">
+            <div>
+              <p className="lbl">AMENITIES</p>
+              <h2 className="serif hd-h2">
+                Everything <em>you'll need.</em>
+              </h2>
+            </div>
+            {amenities.length > 12 && (
+              <button type="button" className="ul hd-btnlink" onClick={() => setAllAmenities((v) => !v)} aria-expanded={allAmenities}>
+                {allAmenities ? 'SHOW FEWER' : `SHOW ALL ${amenities.length}`}
+              </button>
+            )}
+          </div>
+          <div className="hd-amen">
+            {amenityGroups.map((g) => (
+              <div key={g.title}>
+                <p className="hd-k hd-k--dark">{g.title}</p>
+                {g.items.map((a) => (
+                  <div key={a} className="hd-chk">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8262C" strokeWidth="2" aria-hidden="true">
+                      <path d="M5 12l4.5 4.5L19 7" />
+                    </svg>
+                    {a}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* DINING & EXPERIENCES */}
+      {(dining.length > 0 || experiences.length > 0) && (
+        <section id="dining" className="hd-sec">
+          <div className="hd-dine">
+            {dining.slice(0, experiences.length ? 1 : 2).map((d, i) => (
+              <article key={`d-${i}`} className="hd-dine__card">
+                <div className="hd-dine__img">
+                  <img className="img" src={d.image || images.find((im) => im.category === 'DINING')?.imageUrl || images[0]?.imageUrl} alt={d.name} loading="lazy" />
+                </div>
+                <div className="hd-dine__body">
+                  <p className="lbl">DINING</p>
+                  <h3 className="serif">{d.name}</h3>
+                  {d.description && <p className="hd-p">{d.description}</p>}
+                  {(d.cuisine || d.timings) && <p className="hd-dine__meta">{[d.cuisine, d.timings].filter(Boolean).join(' · ')}</p>}
+                </div>
+              </article>
+            ))}
+            {experiences.slice(0, dining.length ? 1 : 2).map((e) => (
+              <article key={e.id} className="hd-dine__card">
+                <div className="hd-dine__img">
+                  <img className="img" src={e.image || images.find((im) => im.category === 'VIEWS')?.imageUrl || images[0]?.imageUrl} alt={e.imageAlt || e.title} loading="lazy" />
+                </div>
+                <div className="hd-dine__body">
+                  <p className="lbl">EXPERIENCES</p>
+                  <h3 className="serif">{e.title}</h3>
+                  {e.shortDescription && <p className="hd-p">{e.shortDescription}</p>}
+                  <Link className="ul" to="/experiences">
+                    ALL EXPERIENCES
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* LOCATION */}
+      <section id="location" className="hd-sec">
+        <div className="hd-loc">
+          <div className="hd-loc__map">
+            <iframe
+              title={`Map showing ${shortName(hotel.name)}, ${hotel.city}`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+          <div>
+            <p className="lbl">LOCATION</p>
+            <h2 className="serif hd-h2">
+              In the heart <em>of {hotel.city}.</em>
+            </h2>
+            <p className="hd-p">
+              {[hotel.address, hotel.postalCode].filter(Boolean).join(' ')} ·{' '}
+              <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
+                Get directions
+              </a>
+            </p>
+            {ways.length > 0 && (
+              <>
+                <div role="tablist" aria-label="Getting there" className="hd-ways">
+                  {ways.map((w) => (
+                    <button
+                      key={w.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeWay?.key === w.key}
+                      className={activeWay?.key === w.key ? 'is-on' : ''}
+                      onClick={() => setWay(w.key)}
+                    >
+                      {w.name}
+                    </button>
+                  ))}
+                </div>
+                <p className="hd-p" role="tabpanel">
+                  {activeWay?.text}
+                </p>
+              </>
+            )}
+            {nearby.length > 0 && (
+              <>
+                <p className="hd-k hd-k--dark">NEARBY</p>
+                <ul className="hd-near">
+                  {nearby.map((n: any, i: number) => (
+                    <li key={i}>
+                      <span>{typeof n === 'string' ? n : n.name}</span>
+                      {typeof n === 'object' && n.distance && <span className="hd-near__d">{n.distance}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* REVIEWS */}
+      <div id="reviews">
+        {rating && reviewCount > 0 && (
+          <section className="hd-sec">
+            <div className="hd-rate">
+              <div className="hd-rate__big">
+                <p className="lbl">GUEST RATING</p>
+                <p className="serif hd-rate__n">{rating.toFixed(1)}</p>
+                <p className="hd-rate__c">
+                  From {reviewCount} verified {reviewCount === 1 ? 'review' : 'reviews'}
+                </p>
+              </div>
+              <div className="hd-rate__bars">
+                {ratingDist.map((d) => (
+                  <div key={d.s}>
+                    <div className="hd-rate__row">
+                      <span>{d.s} ★</span>
+                      <span>{d.n}</span>
+                    </div>
+                    <div className="hd-rate__track">
+                      <span style={{ width: reviews.length ? `${(d.n / reviews.length) * 100}%` : '0%' }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+        <div id="guest-films">
+          <VideoReviewsSlider videos={videoReviews} />
+        </div>
+        <WrittenReviews reviews={reviews} showExternalBadges={false} />
+      </div>
+
+      {/* WHY BOOK DIRECT */}
+      <section className="hd-direct">
+        <div className="pad hd-wrap">
+          <p className="lbl">WHY BOOK DIRECT WITH TERRAA</p>
+          <div className="hd-direct__grid">
+            <div>
+              <p className="serif">Talk to the hotel</p>
+              <p>Your request goes straight to our team on WhatsApp — no call centre.</p>
+            </div>
+            <div>
+              <p className="serif">Requests noted</p>
+              <p>Early arrival, room preference or celebrations — written on your booking.</p>
+            </div>
+            <div>
+              <p className="serif">Direct offers</p>
+              <p>Seasonal and long-stay offers for guests who book with us.</p>
+            </div>
+            <div>
+              <p className="serif">Nothing to pay yet</p>
+              <p>Send a request in seconds; we confirm availability before any payment.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* POLICIES + FAQ */}
+      {(policyRows.length > 0 || faqs.length > 0) && (
+        <section id="policies" className="hd-sec">
+          <div className="hd-pol">
+            {policyRows.length > 0 && (
+              <div>
+                <p className="lbl">HOUSE RULES &amp; POLICIES</p>
+                <dl className="hd-pol__dl">
+                  {policyRows.map((p) => (
+                    <React.Fragment key={p.k}>
+                      <dt>{p.k}</dt>
+                      <dd>{p.v}</dd>
+                    </React.Fragment>
+                  ))}
+                </dl>
+              </div>
+            )}
+            {faqs.length > 0 && (
+              <div>
+                <p className="lbl">FREQUENTLY ASKED</p>
+                {faqs.map((f: any, i: number) => (
+                  <div key={i} className="hd-faq">
+                    <button type="button" aria-expanded={openFaq === i} onClick={() => setOpenFaq(openFaq === i ? null : i)}>
+                      {f.question}
+                      <span aria-hidden="true">{openFaq === i ? '−' : '+'}</span>
+                    </button>
+                    {openFaq === i && <p>{f.answer}</p>}
                   </div>
                 ))}
               </div>
             )}
           </div>
+        </section>
+      )}
 
-          {/* RIGHT STICKY BOOKING CARD */}
-          <aside style={{ position: 'sticky', top: '96px' }}>
-            <div className="card-terraa" style={{ borderTop: '3px solid #A8262C' }}>
-              <div style={{ background: '#0E1A22', color: '#F4F0E8', padding: '22px 24px' }}>
-                <p className="eyebrow-light" style={{ marginBottom: '6px' }}>
-                  {isComingSoon ? 'REGISTER INTEREST' : 'DIRECT RESERVATION REQUEST'}
-                </p>
-                <h2 className="serif" style={{ margin: 0, fontSize: '28px', color: '#F4F0E8' }}>
-                  {hotel.name}
-                </h2>
-                {hotel.startingPrice && !isComingSoon && (
-                  <p className="tabular" style={{ margin: '6px 0 0', fontSize: '13px', color: '#E6BE55' }}>
-                    Indicative tariffs from {formatInr(hotel.startingPrice)} / night
-                  </p>
-                )}
-              </div>
-              <div style={{ padding: '22px 24px' }}>
-                <BookingWidget
-                  variant="card"
-                  sourcePage="HOTEL_DETAIL"
-                  defaultHotelSlug={hotel.slug}
-                  defaultHotelId={hotel.id}
-                  lockHotel
-                />
-              </div>
+      {/* ALSO IN {DESTINATION} */}
+      {similar.length > 0 && (
+        <section className="hd-sec hd-also">
+          <div className="hd-head">
+            <div>
+              <p className="lbl">{hotel.alsoInSameDestination !== false ? `ALSO IN ${String(destName).toUpperCase()}` : 'MORE TERRAA STAYS'}</p>
+              <h2 className="serif hd-h2">
+                You may <em>also love.</em>
+              </h2>
             </div>
-          </aside>
-        </div>
-      </section>
-
-      {/* HOTEL VIDEO REVIEWS (falls back to all published videos if < 3 for this hotel) */}
-      <VideoReviewsSlider
-        videos={videoReviews}
-        eyebrow="GUEST STORIES"
-        heading={`Moments from ${hotel.name} & Terraa`}
-      />
-
-      {/* WRITTEN REVIEWS */}
-      <WrittenReviews reviews={reviews} showExternalBadges={false} />
-
-      {/* SIMILAR PROPERTIES */}
-      {similarHotels.length > 0 && (
-        <section style={{ padding: '72px 0', background: '#FFFFFF', borderTop: '1px solid #E6E0D4' }}>
-          <div className="container-terraa">
-            <p className="eyebrow">MORE IN HIMACHAL PRADESH</p>
-            <h2 className="serif" style={{ margin: '0 0 28px', fontSize: '38px', color: '#0E1A22' }}>
-              Explore Other Terraa Stays
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
-              {similarHotels.map((sh) => (
-                <HotelCard key={sh.id} hotel={sh} />
-              ))}
-            </div>
+            <Link className="ul" to="/hotels">
+              ALL HOTELS
+            </Link>
+          </div>
+          <div className="hd-also__grid">
+            {similar.map((s) => (
+              <Link key={s.id} to={`/hotels/${s.slug}`} className="hm-tile lift">
+                <img className="img" src={s.images?.[0]?.imageUrl || s.heroImage} alt={s.images?.[0]?.altText || s.name} loading="lazy" />
+                <span className="hm-tile__shade" />
+                <span className="hm-tile__txt">
+                  <span className="hm-tile__place">{String(s.destination?.name || s.city || '').toUpperCase()}</span>
+                  <span className="hm-tile__name serif">{shortName(s.name)}</span>
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
       )}
 
-      {/* MOBILE STICKY CTA */}
-      <div className="mobile-sticky-cta">
-        <div>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: '#F4F0E8' }}>{hotel.name}</div>
-          <div style={{ fontSize: '11px', color: '#E6BE55' }}>
-            {hotel.startingPrice && !isComingSoon ? `From ${formatInr(hotel.startingPrice)} / night` : `${hotel.city}, ${hotel.state}`}
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() =>
-            openBookingDrawer({
-              hotelSlug: hotel.slug,
-              hotelId: hotel.id,
-              hotelName: hotel.name,
-              sourcePage: 'HOTEL_DETAIL',
-            })
-          }
-          className="btn-crimson"
-          style={{ padding: '11px 16px', fontSize: '11px' }}
-        >
-          Request Stay
-        </button>
-      </div>
+      <div className="hd-spacer" />
+      <SiteFooter />
 
-      {/* FULLSCREEN PHOTO LIGHTBOX */}
-      {lightboxIdx !== null && visibleImages[lightboxIdx] && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Property photo lightbox"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setLightboxIdx(null);
-          }}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 75,
-            background: 'rgba(14, 26, 34, 0.94)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '24px',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxIdx(null)}
-            aria-label="Close lightbox"
-            style={{
-              position: 'absolute',
-              top: '20px',
-              right: '24px',
-              width: '44px',
-              height: '44px',
-              border: '1px solid rgba(244,240,232,0.35)',
-              background: '#0E1A22',
-              color: '#F4F0E8',
-              fontSize: '22px',
-              cursor: 'pointer',
-            }}
-          >
-            ×
+      {/* STICKY MOBILE BOOK NOW */}
+      {!isComingSoon && (
+        <div className="hd-mbar">
+          <div>
+            {hotel.startingPrice ? (
+              <>
+                <p className="hd-mbar__k">FROM</p>
+                <p className="serif hd-mbar__p">
+                  {formatInr(hotel.startingPrice)} <span>/ night</span>
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="hd-mbar__k">{String(destName).toUpperCase()}</p>
+                <p className="serif hd-mbar__p">{shortName(hotel.name)}</p>
+              </>
+            )}
+          </div>
+          <button type="button" onClick={() => bookRoom()}>
+            BOOK NOW
           </button>
-
-          <img
-            src={visibleImages[lightboxIdx].imageUrl}
-            alt={visibleImages[lightboxIdx].altText || hotel.name}
-            style={{ maxWidth: '92vw', maxHeight: '78vh', objectFit: 'contain' }}
-          />
-
-          <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '18px', color: '#F4F0E8' }}>
-            <button
-              type="button"
-              onClick={() => setLightboxIdx((lightboxIdx - 1 + visibleImages.length) % visibleImages.length)}
-              className="btn-outline-light"
-              style={{ padding: '8px 14px' }}
-            >
-              ← Prev
-            </button>
-            <span className="tabular" style={{ fontSize: '13px', color: '#E6BE55' }}>
-              {lightboxIdx + 1} / {visibleImages.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => setLightboxIdx((lightboxIdx + 1) % visibleImages.length)}
-              className="btn-outline-light"
-              style={{ padding: '8px 14px' }}
-            >
-              Next →
-            </button>
-          </div>
         </div>
       )}
 
-      <SiteFooter />
+      {lightbox && (
+        <Lightbox
+          title={shortName(hotel.name)}
+          images={images}
+          startIndex={lightbox.index}
+          startCategory={lightbox.category}
+          onClose={() => setLightbox(null)}
+        />
+      )}
     </div>
   );
 }

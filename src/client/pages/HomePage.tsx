@@ -1,40 +1,41 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
-import { BookingWidget } from '../components/BookingWidget';
-import { HotelCard } from '../components/SharedWidgets';
 import { VideoReviewsSlider } from '../components/VideoReviewsSlider';
 import { WrittenReviews } from '../components/WrittenReviews';
 import { useSiteData } from '../context/SiteDataContext';
 
-const PILLARS = [
-  {
-    num: '01',
-    title: 'Direct Mountain Reservations',
-    desc: 'Speak directly with our Himachal Pradesh reservations team on WhatsApp and email — no aggregator markups.',
-  },
-  {
-    num: '02',
-    title: 'Eight Distinct Settings',
-    desc: 'From cedar-lined slopes in Manali and apple orchards in Kullu to riverside stays in Kasol, Jibhi, and Sissu.',
-  },
-  {
-    num: '03',
-    title: 'Warm Himachali Kitchens',
-    desc: 'Seasonal local produce, wood-fired evenings, and unhurried breakfasts looking out onto snow-dusted ridges.',
-  },
-  {
-    num: '04',
-    title: 'Flexible Stay Planning',
-    desc: 'No online advance payment required to request availability — confirm rooms, transfers, and meals directly.',
-  },
-];
+/**
+ * Home — Variation 4 "Destination Index" (design-reference/pages/Main.dc.html).
+ * All hotels, destinations, counts, reviews and posts come from the database (SSR preload or API).
+ */
+
+const AUTO_ADVANCE_MS = 6500;
+
+function shortHotelName(name: string): string {
+  return String(name || '').replace(/\s+by Terraa Hotels$/i, '');
+}
+
+function hotelImage(h: any): string {
+  return h?.images?.[0]?.imageUrl || h?.heroImage || '/images/hotel-tree-valley.jpg';
+}
+
+function stayCountLabel(items: any[]): string {
+  const n = items.length;
+  if (!n) return '';
+  const allCamps = items.every((h) => /camp/i.test(h.category || ''));
+  if (allCamps) return `${n} ${n === 1 ? 'CAMP' : 'CAMPS'}`;
+  return `${n} ${n === 1 ? 'HOTEL' : 'HOTELS'}`;
+}
 
 export function HomePage() {
-  const { initialData, bootstrap, openBookingDrawer } = useSiteData();
+  const { initialData, openBookingDrawer, bookingDrawer } = useSiteData();
   const [homeData, setHomeData] = useState<any>(initialData?.homeData || null);
-  const [selectedDest, setSelectedDest] = useState<string>('ALL');
+  const [active, setActive] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [filter, setFilter] = useState<string>('ALL');
+  const touchedRef = useRef(false);
 
   useEffect(() => {
     if (homeData) return;
@@ -48,8 +49,10 @@ export function HomePage() {
       fetch('/api/v1/blogs?limit=3').then((r) => r.json()),
     ])
       .then(([h, d, o, e, r, vr, b]) => {
+        const all = h.data || [];
         setHomeData({
-          hotels: h.data || [],
+          hotels: all.filter((x: any) => x.status !== 'COMING_SOON'),
+          comingSoonHotels: all.filter((x: any) => x.status === 'COMING_SOON'),
           destinations: d.data || [],
           offers: o.data || [],
           experiences: e.data || [],
@@ -61,283 +64,277 @@ export function HomePage() {
       .catch(() => {});
   }, [homeData]);
 
-  const cms = bootstrap?.homeCms || {};
-  const hotels: any[] = homeData?.hotels || [];
-  const destinations: any[] = homeData?.destinations || [];
+  const hotels: any[] = useMemo(
+    () => (homeData?.hotels || []).filter((h: any) => h.status !== 'COMING_SOON'),
+    [homeData]
+  );
+  const comingSoon: any[] = homeData?.comingSoonHotels || [];
   const offers: any[] = homeData?.offers || [];
   const experiences: any[] = homeData?.experiences || [];
   const reviews: any[] = homeData?.reviews || [];
   const videoReviews: any[] = homeData?.videoReviews || [];
   const blogs: any[] = homeData?.blogs || [];
 
-  const destFilters = useMemo(() => {
-    const map = new Map<string, string>();
+  // Destinations that actually have published stays, in hotel order
+  const destinations = useMemo(() => {
+    const raw: any[] = (homeData?.destinations || []).filter((d: any) => !d.status || d.status === 'PUBLISHED');
+    const order = new Map<string, number>();
+    hotels.forEach((h, i) => {
+      const s = h.destination?.slug;
+      if (s && !order.has(s)) order.set(s, i);
+    });
+    return raw
+      .map((d) => {
+        const stays = hotels.filter((h) => h.destination?.slug === d.slug);
+        return { ...d, stays };
+      })
+      .filter((d) => d.stays.length > 0 || raw.length <= 5)
+      .sort((a, b) => (order.get(a.slug) ?? 99) - (order.get(b.slug) ?? 99))
+      .slice(0, 5);
+  }, [homeData, hotels]);
+
+  const destCount = destinations.length;
+  const current = destinations[active] || null;
+
+  // Auto-advance every 6.5s until the visitor interacts; paused while the drawer is open
+  useEffect(() => {
+    if (!auto || destCount < 2 || bookingDrawer.open) return;
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const t = window.setInterval(() => setActive((i) => (i + 1) % destCount), AUTO_ADVANCE_MS);
+    return () => window.clearInterval(t);
+  }, [auto, destCount, bookingDrawer.open]);
+
+  const pick = (i: number) => {
+    if (!touchedRef.current) touchedRef.current = true;
+    setAuto(false);
+    setActive(i);
+  };
+
+  const filterTabs = useMemo(() => {
+    const seen = new Map<string, string>();
     for (const h of hotels) {
-      if (h.destination?.slug && h.destination?.name) {
-        map.set(h.destination.slug, h.destination.name);
-      } else if (h.city) {
-        map.set(h.city.toLowerCase(), h.city);
-      }
+      if (h.destination?.slug) seen.set(h.destination.slug, h.destination.name);
     }
-    return Array.from(map.entries()).map(([slug, name]) => ({ slug, name }));
+    return [{ slug: 'ALL', name: 'All' }, ...Array.from(seen.entries()).map(([slug, name]) => ({ slug, name }))];
   }, [hotels]);
 
-  const filteredHotels = useMemo(() => {
-    if (selectedDest === 'ALL') return hotels;
-    return hotels.filter(
-      (h) =>
-        h.destination?.slug === selectedDest ||
-        (h.city && h.city.toLowerCase() === selectedDest)
-    );
-  }, [hotels, selectedDest]);
+  const visibleHotels = filter === 'ALL' ? hotels : hotels.filter((h) => h.destination?.slug === filter);
+
+  const checkRates = () =>
+    openBookingDrawer({
+      sourcePage: 'HOME_DRAWER',
+      hotelSlug: current?.stays?.length === 1 ? current.stays[0].slug : undefined,
+      destination: current?.name,
+    });
+
+  const experienceTiles =
+    experiences.length > 0
+      ? experiences.slice(0, 3).map((e) => ({
+          key: e.id,
+          img: e.image || hotelImage(e.hotel),
+          alt: e.imageAlt || e.title,
+          kicker: (e.hotel?.city || e.category || 'Himachal').toUpperCase(),
+          title: e.title,
+        }))
+      : hotels
+          .filter((h) => /camp|riverside/i.test(h.category || '') || h.destination?.slug === 'manali')
+          .slice(0, 3)
+          .map((h) => ({
+            key: h.id,
+            img: hotelImage(h),
+            alt: h.images?.[0]?.altText || h.name,
+            kicker: (h.destination?.name || h.city || '').toUpperCase(),
+            title: shortHotelName(h.name),
+          }));
 
   return (
-    <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
-      <SiteHeader />
+    <div className="hm">
+      <SiteHeader solid={false} />
 
-      {/* 1. FULL-BLEED HIMALAYAN HERO + DOCKED BOOKING BAR */}
-      <section
-        style={{
-          position: 'relative',
-          background: '#0E1A22',
-          color: '#F4F0E8',
-          overflow: 'visible',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: `url('${cms?.hero?.image || '/images/hero-himalayas.jpg'}')`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            opacity: 0.44,
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'linear-gradient(180deg, rgba(14,26,34,0.55) 0%, rgba(14,26,34,0.62) 55%, rgba(14,26,34,0.92) 100%)',
-          }}
-        />
+      {/* 1. DESTINATION INDEX HERO */}
+      <section className="hm-hero" aria-label="Terraa destinations">
+        {destinations.map((d, i) => (
+          <img
+            key={d.slug}
+            className={`hm-hero__img ${i === active ? 'is-on' : ''}`}
+            src={d.heroImage || hotelImage(d.stays?.[0])}
+            alt={i === active ? d.heroImageAlt || d.name : ''}
+            aria-hidden={i === active ? undefined : true}
+            {...(i === 0 ? { fetchpriority: 'high', loading: 'eager' as const } : { loading: 'eager' as const })}
+            decoding="async"
+          />
+        ))}
+        <div className="hm-hero__shade" />
 
-        <div
-          className="container-terraa"
-          style={{
-            position: 'relative',
-            zIndex: 2,
-            paddingTop: '96px',
-            paddingBottom: '64px',
-          }}
-        >
-          <div style={{ maxWidth: '780px', marginBottom: '48px' }}>
-            <p className="eyebrow-light">
-              {cms?.hero?.eyebrow || 'HIMACHAL PRADESH · MANALI · KULLU · KASOL · JIBHI · SISSU'}
-            </p>
-            <h1
-              className="serif hero-title"
-              style={{
-                margin: '0 0 20px',
-                fontSize: '64px',
-                lineHeight: 1.04,
-                fontWeight: 500,
-                color: '#F4F0E8',
-              }}
-            >
-              {cms?.hero?.title || 'Mountain stays shaped by pine valleys, riverbanks, and quiet warmth.'}
-            </h1>
-            <p
-              style={{
-                margin: 0,
-                fontSize: '17px',
-                lineHeight: 1.65,
-                color: 'rgba(244, 240, 232, 0.85)',
-                maxWidth: '600px',
-              }}
-            >
-              {cms?.hero?.subtitle ||
-                'Eight boutique hotels, riverside retreats, and high-altitude camps across Himachal Pradesh. Request your dates directly with our team.'}
-            </p>
-          </div>
-
-          <BookingWidget variant="bar" sourcePage="HOME_HERO" />
-        </div>
-      </section>
-
-      {/* 2. EDITORIAL BRAND PILLARS */}
-      <section style={{ background: '#FFFFFF', borderBottom: '1px solid #E6E0D4' }}>
-        <div
-          className="container-terraa"
-          style={{
-            paddingTop: '56px',
-            paddingBottom: '56px',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-            gap: '30px',
-          }}
-        >
-          {PILLARS.map((p) => (
-            <div key={p.num} style={{ borderTop: '1px solid #DAD3C4', paddingTop: '18px' }}>
-              <span className="tabular" style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.2em', color: '#7A6334' }}>
-                {p.num}
-              </span>
-              <h2 className="serif" style={{ margin: '8px 0 8px', fontSize: '24px', color: '#0E1A22' }}>
-                {p.title}
-              </h2>
-              <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.65, color: '#6B6B63' }}>
-                {p.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. OUR HOTELS COLLECTION (ALL 8 PROPERTIES WITH DESTINATION FILTER) */}
-      <section style={{ padding: '80px 0', background: '#F4F0E8' }}>
-        <div className="container-terraa">
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-end',
-              gap: '20px',
-              flexWrap: 'wrap',
-              marginBottom: '28px',
-            }}
-          >
-            <div>
-              <p className="eyebrow">THE COLLECTION</p>
-              <h2 className="serif" style={{ margin: 0, fontSize: '46px', lineHeight: 1.08, color: '#0E1A22' }}>
-                Our Hotels &amp; Mountain Stays
-              </h2>
-            </div>
-            <Link to="/hotels" className="btn-outline">
-              Explore All Properties
-            </Link>
-          </div>
-
-          {destFilters.length > 0 && (
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '30px' }}>
-              <button
-                type="button"
-                onClick={() => setSelectedDest('ALL')}
-                style={filterPillStyle(selectedDest === 'ALL')}
-              >
-                All ({hotels.length})
-              </button>
-              {destFilters.map((d) => (
+        <div className="hm-hero__index pad">
+          <p className="hm-hero__k">MULTIPLE DESTINATIONS. ONE TRUSTED STAY.</p>
+          <p className="hm-hero__lead serif">Choose where you wake up in the Himalaya —</p>
+          <h1 className="sr-only">Terraa Hotels — stays across Himachal Pradesh</h1>
+          <ul className="hm-hero__list" aria-label="Destinations">
+            {destinations.map((d, i) => (
+              <li key={d.slug}>
                 <button
-                  key={d.slug}
                   type="button"
-                  onClick={() => setSelectedDest(d.slug)}
-                  style={filterPillStyle(selectedDest === d.slug)}
+                  className={`hm-hero__dest ${i === active ? 'is-on' : ''}`}
+                  aria-current={i === active ? 'true' : undefined}
+                  onMouseEnter={() => pick(i)}
+                  onFocus={() => pick(i)}
+                  onClick={() => pick(i)}
                 >
-                  {d.name}
+                  <span className="hm-hero__n">{`0${i + 1}`}</span>
+                  <span className="hm-hero__name serif">{d.name}</span>
+                  <span className="hm-hero__count hide-md">{stayCountLabel(d.stays)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="hm-hero__mobile-cta" onClick={checkRates}>
+            CHECK RATES
+          </button>
+        </div>
+
+        {current && (
+          <div className="hm-hero__card hide-md" aria-live="polite">
+            {current.state && <p className="hm-hero__region">{String(current.state).toUpperCase()}</p>}
+            <p className="hm-hero__cname serif">{current.name}</p>
+            {current.shortDescription && <p className="hm-hero__line">{current.shortDescription}</p>}
+            {current.stays?.length > 0 && (
+              <p className="hm-hero__stays">{current.stays.map((h: any) => shortHotelName(h.name)).join(' · ')}</p>
+            )}
+            <div className="hm-hero__links">
+              <Link to={`/destinations/${current.slug}`}>EXPLORE {String(current.name).toUpperCase()}</Link>
+              <button type="button" onClick={checkRates}>
+                CHECK RATES
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="hm-hero__prog" aria-hidden="true">
+          <span style={{ width: destCount ? `${((active + 1) / destCount) * 100}%` : '0%' }} />
+        </div>
+        <a href="#hotels" className="hm-hero__scroll hide-md">
+          <span />
+          SCROLL TO DISCOVER
+        </a>
+      </section>
+
+      {/* 2. INTRO + STATS (counts from the database) */}
+      <section className="hm-intro pad">
+        <p className="lbl">TERRAA HOTELS</p>
+        <p className="hm-intro__text serif">
+          {hotels.length > 0
+            ? `${hotels.length} stays across ${destCount} Himalayan destinations — from riverside camps in Kasol to cedar-lined lanes in Dalhousie — run with one standard of care.`
+            : 'Stays across Himachal Pradesh, run with one standard of care.'}
+        </p>
+        {hotels.length > 0 && (
+          <div className="hm-stats">
+            <div>
+              <p className="serif">{hotels.length}</p>
+              <p>HOTELS &amp; CAMPS</p>
+            </div>
+            <div>
+              <p className="serif">{destCount}</p>
+              <p>DESTINATIONS</p>
+            </div>
+            <div>
+              <p className="serif">1</p>
+              <p>TRUSTED STANDARD</p>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 3. HOTEL GRID + DESTINATION FILTER + COMING SOON */}
+      <section id="hotels" className="hm-hotels pad">
+        <div className="hm-head">
+          <div>
+            <p className="lbl">OUR HOTELS</p>
+            <h2 className="serif hm-h2">
+              Terraa <em>accommodations.</em>
+            </h2>
+          </div>
+          {filterTabs.length > 2 && (
+            <div role="group" aria-label="Filter hotels" className="hm-tabs">
+              {filterTabs.map((t) => (
+                <button
+                  key={t.slug}
+                  type="button"
+                  aria-pressed={filter === t.slug}
+                  className={filter === t.slug ? 'is-on' : ''}
+                  onClick={() => setFilter(t.slug)}
+                >
+                  {t.name.toUpperCase()}
                 </button>
               ))}
             </div>
           )}
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))',
-              gap: '24px',
-            }}
-          >
-            {filteredHotels.map((hotel) => (
-              <HotelCard key={hotel.id} hotel={hotel} />
+        </div>
+        <div className="hm-grid">
+          {visibleHotels.map((h) => (
+            <Link key={h.id} to={`/hotels/${h.slug}`} className="hm-tile lift">
+              <img className="img" src={hotelImage(h)} alt={h.images?.[0]?.altText || h.name} loading="lazy" decoding="async" />
+              <span className="hm-tile__shade" />
+              {h.category && <span className="hm-tile__type">{String(h.category).toUpperCase()}</span>}
+              <span className="hm-tile__txt">
+                <span className="hm-tile__place">{String(h.destination?.name || h.city || '').toUpperCase()}</span>
+                <span className="hm-tile__name serif">{shortHotelName(h.name)}</span>
+                <span className="hm-tile__by">BY TERRAA HOTELS</span>
+              </span>
+            </Link>
+          ))}
+          {filter === 'ALL' &&
+            (comingSoon.length > 0 ? comingSoon : [null]).map((h: any, i: number) => (
+              <div key={h?.id || `soon-${i}`} className="hm-soon">
+                <img src="/logo/mark.png" alt="" width={96} height={96} />
+                <p className="lbl">COMING SOON</p>
+                <p className="serif hm-soon__t">
+                  {h ? (
+                    <>
+                      {shortHotelName(h.name)}
+                      <br />
+                      <em>{h.destination?.name || h.city}</em>
+                    </>
+                  ) : (
+                    <>
+                      A new Terraa stay
+                      <br />
+                      <em>is on its way.</em>
+                    </>
+                  )}
+                </p>
+              </div>
             ))}
-          </div>
+        </div>
+        <div className="hm-center">
+          <Link className="ul" to="/hotels">
+            VIEW ALL HOTELS
+          </Link>
         </div>
       </section>
 
-      {/* 4. DESTINATIONS ACROSS HIMACHAL */}
-      {destinations.length > 0 && (
-        <section style={{ padding: '80px 0', background: '#0E1A22', color: '#F4F0E8' }}>
-          <div className="container-terraa">
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-end',
-                gap: '20px',
-                flexWrap: 'wrap',
-                marginBottom: '36px',
-              }}
-            >
-              <div>
-                <p className="eyebrow-light">VALLEYS &amp; PASSES</p>
-                <h2 className="serif" style={{ margin: 0, fontSize: '44px', lineHeight: 1.1, color: '#F4F0E8' }}>
-                  Destinations Across Himachal Pradesh
-                </h2>
-              </div>
-              <Link to="/destinations" className="btn-outline-light">
-                All Destinations
-              </Link>
+      {/* 4. EXPERIENCES */}
+      {experienceTiles.length > 0 && (
+        <section className="hm-exp">
+          <div className="pad hm-wrap">
+            <div className="hm-exp__head">
+              <h2 className="serif hm-h2">
+                Mountain days,
+                <br />
+                <em>riverside nights.</em>
+              </h2>
+              <p>Experiences arranged by our teams in each valley — only what the property genuinely offers.</p>
             </div>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                gap: '20px',
-              }}
-            >
-              {destinations.map((dest) => (
-                <Link
-                  key={dest.id}
-                  to={`/destinations/${dest.slug}`}
-                  className="lift"
-                  style={{
-                    position: 'relative',
-                    display: 'block',
-                    height: '330px',
-                    overflow: 'hidden',
-                    textDecoration: 'none',
-                    border: '1px solid rgba(244,240,232,0.12)',
-                  }}
-                >
-                  <img
-                    className="img"
-                    loading="lazy"
-                    src={dest.heroImage || '/images/hotel-tree-valley.jpg'}
-                    alt={dest.heroImageAlt || dest.name}
-                  />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background:
-                        'linear-gradient(180deg, rgba(14,26,34,0.12) 0%, rgba(14,26,34,0.88) 100%)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'flex-end',
-                      padding: '22px',
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: '10px',
-                        letterSpacing: '0.2em',
-                        textTransform: 'uppercase',
-                        color: '#E6BE55',
-                        fontWeight: 700,
-                      }}
-                    >
-                      {dest.hotelCount ? `${dest.hotelCount} Stay${dest.hotelCount > 1 ? 's' : ''}` : 'Himachal Pradesh'}
-                    </span>
-                    <h3 className="serif" style={{ margin: '6px 0 4px', fontSize: '30px', color: '#F4F0E8' }}>
-                      {dest.name}
-                    </h3>
-                    {dest.shortDescription && (
-                      <p style={{ margin: 0, fontSize: '13px', color: 'rgba(244,240,232,0.8)', lineHeight: 1.5 }}>
-                        {dest.shortDescription.slice(0, 95)}
-                      </p>
-                    )}
-                  </div>
+            <div className="hm-exp__grid">
+              {experienceTiles.map((t, i) => (
+                <Link key={t.key} to="/experiences" className={`hm-exp__tile lift ${i === 0 ? 'is-wide' : ''}`}>
+                  <img className="img" src={t.img} alt={t.alt} loading="lazy" decoding="async" />
+                  <span className="hm-tile__shade" />
+                  <span className="hm-exp__txt">
+                    <span className="hm-tile__place">{t.kicker}</span>
+                    <span className="serif">{t.title}</span>
+                  </span>
                 </Link>
               ))}
             </div>
@@ -345,224 +342,60 @@ export function HomePage() {
         </section>
       )}
 
-      {/* 5. VIDEO GUEST STORIES */}
+      {/* 5. OFFERS BANNER */}
+      <section className="hm-offer">
+        <img className="img" src={hotelImage(hotels.find((h) => /mountain-nest/.test(h.slug)) || hotels[0])} alt="" loading="lazy" decoding="async" />
+        <div className="hm-offer__shade" />
+        <div className="hm-offer__txt pad">
+          <p className="hm-hero__k">EXCLUSIVE OFFERS</p>
+          <h2 className="serif hm-h2 hm-h2--light">
+            Special stays,
+            <br />
+            <em>greater value.</em>
+          </h2>
+          <p>
+            {offers.length > 0
+              ? 'Book direct for weekend escapes, early-booking savings and long-stay rates across Terraa hotels.'
+              : 'Book direct with our reservations team for the best available rate at every Terraa hotel.'}
+          </p>
+          <Link to="/offers" className="hm-offer__btn">
+            EXPLORE OFFERS
+          </Link>
+        </div>
+      </section>
+
+      {/* 6. VIDEO REVIEWS (published rows only) */}
       <VideoReviewsSlider videos={videoReviews} />
 
-      {/* 6. CURATED EXPERIENCES */}
-      {experiences.length > 0 && (
-        <section style={{ padding: '80px 0', background: '#FFFFFF' }}>
-          <div className="container-terraa">
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-end',
-                gap: '20px',
-                flexWrap: 'wrap',
-                marginBottom: '36px',
-              }}
-            >
-              <div>
-                <p className="eyebrow">BEYOND THE ROOM</p>
-                <h2 className="serif" style={{ margin: 0, fontSize: '44px', lineHeight: 1.1, color: '#0E1A22' }}>
-                  Himalayan Experiences
-                </h2>
-              </div>
-              <Link to="/experiences" className="btn-outline">
-                All Experiences
-              </Link>
-            </div>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                gap: '24px',
-              }}
-            >
-              {experiences.slice(0, 3).map((exp) => (
-                <article key={exp.id} className="card-terraa lift" style={{ display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ height: '220px', overflow: 'hidden', background: '#0E1A22' }}>
-                    <img
-                      className="img"
-                      loading="lazy"
-                      src={exp.image || '/images/hotel-tree-valley.jpg'}
-                      alt={exp.imageAlt || exp.title}
-                    />
-                  </div>
-                  <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                    <p className="eyebrow" style={{ marginBottom: '8px' }}>
-                      {exp.category}
-                      {exp.duration ? ` · ${exp.duration}` : ''}
-                    </p>
-                    <h3 className="serif" style={{ margin: '0 0 10px', fontSize: '26px', color: '#0E1A22' }}>
-                      {exp.title}
-                    </h3>
-                    <p style={{ margin: '0 0 20px', fontSize: '14px', lineHeight: 1.65, color: '#4A4B44', flex: 1 }}>
-                      {exp.shortDescription}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openBookingDrawer({
-                          hotelId: exp.hotel?.id,
-                          hotelSlug: exp.hotel?.slug,
-                          hotelName: exp.hotel?.name,
-                          enquiryType: 'EXPERIENCE',
-                          sourcePage: 'EXPERIENCES',
-                          prefillMessage: `Interested in experience: ${exp.title}`,
-                        })
-                      }
-                      className="btn-outline"
-                      style={{ alignSelf: 'flex-start', padding: '10px 16px', fontSize: '11px' }}
-                    >
-                      {exp.ctaText || 'Plan This Experience'}
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 7. SEASONAL DIRECT OFFERS */}
-      {offers.length > 0 && (
-        <section style={{ padding: '72px 0', background: '#14232E', color: '#F4F0E8' }}>
-          <div className="container-terraa">
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-end',
-                gap: '20px',
-                flexWrap: 'wrap',
-                marginBottom: '32px',
-              }}
-            >
-              <div>
-                <p className="eyebrow-light">DIRECT PRIVILEGES</p>
-                <h2 className="serif" style={{ margin: 0, fontSize: '42px', color: '#F4F0E8' }}>
-                  Seasonal Stay Offers
-                </h2>
-              </div>
-              <Link to="/offers" className="btn-outline-light">
-                View All Offers
-              </Link>
-            </div>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                gap: '22px',
-              }}
-            >
-              {offers.slice(0, 3).map((offer) => (
-                <article
-                  key={offer.id}
-                  style={{
-                    background: '#0E1A22',
-                    border: '1px solid rgba(230, 190, 85, 0.25)',
-                    padding: '28px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div>
-                    {offer.promoCode && (
-                      <span className="badge-dark" style={{ marginBottom: '12px' }}>
-                        CODE: {offer.promoCode}
-                      </span>
-                    )}
-                    <h3 className="serif" style={{ margin: '0 0 10px', fontSize: '28px', color: '#F4F0E8' }}>
-                      {offer.title}
-                    </h3>
-                    <p style={{ margin: '0 0 20px', fontSize: '14px', lineHeight: 1.65, color: 'rgba(244,240,232,0.78)' }}>
-                      {offer.description}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openBookingDrawer({
-                        promoCode: offer.promoCode || '',
-                        sourcePage: 'OFFERS',
-                        prefillMessage: `Requesting offer: ${offer.title}`,
-                      })
-                    }
-                    className="btn-gold"
-                    style={{ alignSelf: 'flex-start', padding: '11px 18px', fontSize: '11px' }}
-                  >
-                    Request With This Offer
-                  </button>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 8. WRITTEN GUEST REVIEWS */}
+      {/* 7. WRITTEN REVIEWS (published + verified rows only) */}
       <WrittenReviews reviews={reviews} />
 
-      {/* 9. TRAVEL JOURNAL PREVIEW */}
+      {/* 8. JOURNAL */}
       {blogs.length > 0 && (
-        <section style={{ padding: '76px 0', background: '#FFFFFF', borderTop: '1px solid #E6E0D4' }}>
-          <div className="container-terraa">
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-end',
-                gap: '20px',
-                flexWrap: 'wrap',
-                marginBottom: '34px',
-              }}
-            >
+        <section className="hm-journal">
+          <div className="pad hm-wrap">
+            <div className="hm-head">
               <div>
-                <p className="eyebrow">THE TERRAA JOURNAL</p>
-                <h2 className="serif" style={{ margin: 0, fontSize: '42px', color: '#0E1A22' }}>
-                  Travel Notes &amp; Mountain Guides
+                <p className="lbl">THE TERRAA JOURNAL</p>
+                <h2 className="serif hm-h2">
+                  Travel <em>inspiration.</em>
                 </h2>
               </div>
-              <Link to="/blogs" className="btn-outline">
-                Read All Stories
+              <Link className="ul" to="/blogs">
+                ALL STORIES
               </Link>
             </div>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                gap: '24px',
-              }}
-            >
+            <div className="hm-journal__grid">
               {blogs.slice(0, 3).map((post) => (
-                <article key={post.id} className="card-terraa lift" style={{ display: 'flex', flexDirection: 'column' }}>
-                  <Link to={`/blogs/${post.slug}`} style={{ display: 'block', height: '210px', overflow: 'hidden' }}>
-                    <img
-                      className="img"
-                      loading="lazy"
-                      src={post.featuredImage || '/images/hotel-tree-valley.jpg'}
-                      alt={post.featuredImageAlt || post.title}
-                    />
-                  </Link>
-                  <div style={{ padding: '22px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                    <p className="eyebrow" style={{ marginBottom: '8px' }}>
-                      {post.category?.name || 'Journal'} · {post.readingTimeMinutes || 5} min read
-                    </p>
-                    <h3 className="serif" style={{ margin: '0 0 10px', fontSize: '25px', lineHeight: 1.2 }}>
-                      <Link to={`/blogs/${post.slug}`} style={{ color: '#0E1A22', textDecoration: 'none' }}>
-                        {post.title}
-                      </Link>
-                    </h3>
-                    <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: '#6B6B63', flex: 1 }}>
-                      {post.excerpt}
-                    </p>
+                <Link key={post.id} to={`/blogs/${post.slug}`} className="hm-post lift">
+                  <div className="hm-post__img">
+                    <img className="img" src={post.featuredImage || '/images/himalayan-mist.jpg'} alt={post.featuredImageAlt || ''} loading="lazy" decoding="async" />
                   </div>
-                </article>
+                  <p className="lbl">{String(post.category?.name || 'Journal').toUpperCase()}</p>
+                  <h3 className="serif">{post.title}</h3>
+                  {post.excerpt && <p className="hm-post__ex">{post.excerpt}</p>}
+                  <span className="ul">READ MORE</span>
+                </Link>
               ))}
             </div>
           </div>
@@ -572,18 +405,4 @@ export function HomePage() {
       <SiteFooter />
     </div>
   );
-}
-
-function filterPillStyle(active: boolean): React.CSSProperties {
-  return {
-    padding: '9px 16px',
-    fontSize: '12px',
-    fontWeight: 700,
-    letterSpacing: '0.1em',
-    textTransform: 'uppercase',
-    cursor: 'pointer',
-    border: active ? '1px solid #0E1A22' : '1px solid #DAD3C4',
-    background: active ? '#0E1A22' : '#FFFFFF',
-    color: active ? '#E6BE55' : '#24251F',
-  };
 }

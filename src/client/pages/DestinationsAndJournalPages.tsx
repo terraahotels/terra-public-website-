@@ -45,7 +45,7 @@ export function DestinationsPage() {
         {loading ? (
           <p style={{ textAlign: 'center', padding: '48px 0' }}>Loading destinations...</p>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '32px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(360px, 100%), 1fr))', gap: '32px' }}>
             {destinations.map((d) => (
               <Link
                 key={d.id}
@@ -168,7 +168,7 @@ export function DestinationDetailPage() {
 
       {/* Introduction & Travel Information */}
       <section className="container-terraa" style={{ paddingTop: '64px', paddingBottom: '56px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '48px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '48px' }}>
           <div>
             <p className="lbl">DESTINATION OVERVIEW</p>
             <h2 className="serif" style={{ margin: '0 0 16px', fontSize: '38px' }}>
@@ -198,7 +198,7 @@ export function DestinationDetailPage() {
         <h2 className="serif" style={{ margin: '0 0 28px', fontSize: '42px' }}>
           Terraa Hotels in {dest.name}
         </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))', gap: '28px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(330px, 100%), 1fr))', gap: '28px' }}>
           {(dest.hotels || []).map((h: any) => (
             <HotelCard key={h.id} hotel={h} />
           ))}
@@ -231,7 +231,7 @@ export function DestinationDetailPage() {
             <div style={{ marginBottom: faqs.length > 0 ? '48px' : 0 }}>
               <p className="lbl">FROM THE JOURNAL</p>
               <h2 className="serif" style={{ margin: '0 0 24px', fontSize: '36px' }}>Stories From {dest.name}</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '28px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '28px' }}>
                 {blogs.map((b: any) => (
                   <Link key={b.id} to={`/blogs/${b.slug}`} className="card-terraa lift" style={{ padding: '24px', textDecoration: 'none', color: '#24251F' }}>
                     <p className="lbl">{b.category?.name || 'JOURNAL'}</p>
@@ -383,7 +383,7 @@ export function BlogsPage() {
             to={`/blogs/${featuredPost.slug}`}
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))',
               background: '#FFFFFF',
               border: '1px solid #E6E0D4',
               textDecoration: 'none',
@@ -438,7 +438,7 @@ export function BlogsPage() {
           </span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '40px 32px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))', gap: '40px 32px' }}>
           {posts.map((b: any) => (
             <Link
               key={b.id}

@@ -146,7 +146,6 @@ export async function createApp(options: { enableViteDev?: boolean } = {}) {
   app.use('/api/v1', bookingsRoutes);
   app.use('/api/v1', leadsRoutes);
   app.use('/api/v1', reportsRoutes);
-  app.use('/api/v1', bookingRequestsRoutes);
 
   // Unknown API 404 guard
   app.use('/api/*', (_req, res) => {

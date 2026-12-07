@@ -74,7 +74,7 @@ export function HotelsPage() {
           <p style={{ margin: '0 0 32px', maxWidth: '640px', color: 'rgba(244,240,232,0.8)', fontSize: '16px' }}>
             Explore boutique mountain hotels, riverside retreats, and Himalayan camps across Manali, Kullu, Kasol, Jibhi, and Sissu.
           </p>
-          <BookingWidget variant="bar" sourcePage="HOTELS_LIST" />
+          <BookingWidget layout="bar" tone="light" sourcePage="HOTELS_LIST" />
         </div>
       </section>
 
@@ -183,7 +183,7 @@ export function HotelsPage() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))',
                 gap: '26px',
               }}
             >

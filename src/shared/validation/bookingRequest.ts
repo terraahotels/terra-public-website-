@@ -68,13 +68,15 @@ export interface BookingValidationOptions {
   allowPastDatesForTest?: boolean;
 }
 
-export function createBookingRequestSchema(options: BookingValidationOptions = {}) {
+/**
+ * Base object shared by the server (full request) and the BookingWidget (step 2 guest details).
+ * Keeping one definition guarantees the client and the API apply the same rules and messages.
+ */
+function buildBookingRequestObject(options: BookingValidationOptions = {}) {
   const maxRooms = options.maxRooms ?? 10;
-  const maxNights = options.maxNights ?? 30;
   const requireEmail = options.requireEmail ?? true;
 
-  return z
-    .object({
+  return z.object({
       hotelSlug: z.string().max(120).optional().nullable(),
       hotelId: z.string().max(120).optional().nullable(),
       destination: z.string().max(120).optional().nullable(),
@@ -108,7 +110,26 @@ export function createBookingRequestSchema(options: BookingValidationOptions = {
       utmCampaign: z.string().max(100).optional(),
       company: z.string().max(200).optional(), // Honeypot field — must remain empty
       turnstileToken: z.string().max(2048).optional(),
-    })
+  });
+}
+
+/** Step 2 of the BookingWidget: guest details, validated with the exact server rules. */
+export function createGuestDetailsSchema(options: BookingValidationOptions = {}) {
+  return buildBookingRequestObject(options).pick({
+    fullName: true,
+    phone: true,
+    email: true,
+    specialRequest: true,
+    company: true,
+  });
+}
+
+export type GuestDetailsInput = z.infer<ReturnType<typeof createGuestDetailsSchema>>;
+
+export function createBookingRequestSchema(options: BookingValidationOptions = {}) {
+  const maxNights = options.maxNights ?? 30;
+
+  return buildBookingRequestObject(options)
     .superRefine((data, ctx) => {
       const today = getTodayIsoDate();
       if (!options.allowPastDatesForTest && data.checkIn < today) {

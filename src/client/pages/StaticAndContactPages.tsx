@@ -42,7 +42,7 @@ export function OffersPage() {
           <article
             key={o.id}
             className="card-terraa lift"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))' }}
           >
             <div style={{ minHeight: '300px', overflow: 'hidden' }}>
               <img className="img" src={o.image} alt={o.imageAlt || o.title} />
@@ -133,7 +133,7 @@ export function ExperiencesPage() {
         </p>
       </section>
 
-      <section className="container-terraa" style={{ paddingBottom: '84px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '32px' }}>
+      <section className="container-terraa" style={{ paddingBottom: '84px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))', gap: '32px' }}>
         {experiences.map((exp) => (
           <article key={exp.id} className="card-terraa lift" style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ height: '250px', overflow: 'hidden' }}>
@@ -260,7 +260,7 @@ export function ContactPage() {
         </p>
       </section>
 
-      <section className="container-terraa" style={{ paddingBottom: '68px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '40px' }}>
+      <section className="container-terraa" style={{ paddingBottom: '68px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: '40px' }}>
         {/* Corporate Details */}
         <div style={{ display: 'grid', gap: '24px', alignContent: 'start' }}>
           <div className="card-terraa" style={{ padding: '32px' }}>

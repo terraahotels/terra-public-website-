@@ -21,7 +21,8 @@ export function BookingSearchBar({
 }) {
   return (
     <BookingWidget
-      variant="bar"
+      layout="bar"
+      tone="light"
       sourcePage="HOME_HERO"
       defaultDestination={defaultDestination}
       defaultHotelId={defaultHotelId}

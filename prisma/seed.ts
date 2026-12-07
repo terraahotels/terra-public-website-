@@ -140,6 +140,42 @@ async function main() {
 
   // 4. Corporate Contact Settings (neutral values until admin updates them — no fake numbers)
   const existingContact = await prisma.contactSetting.findFirst();
+  // Replace the pre-V4 sample contact (invented Delhi address and phone numbers) with neutral values.
+  const LEGACY_SAMPLE_MARKERS = ['Pavilion Chambers', '+91 11 4180', '+91 11 4999', '+91 98110 77000'];
+  const isLegacySample =
+    existingContact &&
+    [existingContact.address, existingContact.corporatePhone, existingContact.supportPhone, existingContact.whatsapp].some(
+      (v) => typeof v === 'string' && LEGACY_SAMPLE_MARKERS.some((m) => v.includes(m))
+    );
+  if (existingContact && isLegacySample) {
+    await prisma.contactSetting.update({
+      where: { id: existingContact.id },
+      data: {
+        companyName: 'Terraa Hotels',
+        corporatePhone: '',
+        supportPhone: '',
+        whatsapp: '',
+        email: 'reservations@terraahotels.com',
+        reservationsEmail: 'reservations@terraahotels.com',
+        address: 'Himachal Pradesh, India',
+        city: 'Manali',
+        state: 'Himachal Pradesh',
+        postalCode: null,
+        country: 'India',
+        officeTimings: 'Daily, 9:00 AM – 9:00 PM IST',
+        googleMapsUrl: null,
+        googleMapsEmbed: null,
+      },
+    });
+  }
+  // Remove temporary E2E test hotels left behind by older test runs
+  const fixtureHotels = await prisma.hotel.findMany({ where: { slug: { startsWith: 'terraa-jaipur-bagh-' } }, select: { id: true } });
+  for (const fh of fixtureHotels) {
+    await prisma.hotelImage.deleteMany({ where: { hotelId: fh.id } });
+    await prisma.hotel.delete({ where: { id: fh.id } }).catch(() =>
+      prisma.hotel.update({ where: { id: fh.id }, data: { status: 'ARCHIVED' } })
+    );
+  }
   if (!existingContact) {
     await prisma.contactSetting.create({
       data: {

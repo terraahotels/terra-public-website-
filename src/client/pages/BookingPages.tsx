@@ -46,7 +46,8 @@ export function BookingCheckoutPage() {
         >
           <div className="card-terraa" style={{ padding: '32px', borderTop: '3px solid #A8262C' }}>
             <BookingWidget
-              variant="page"
+              layout="stack"
+              tone="light"
               sourcePage="BOOK_PAGE"
               defaultHotelSlug={hotelSlug}
               defaultHotelId={hotelId}
