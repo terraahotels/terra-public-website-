@@ -54,6 +54,7 @@ Configure the build settings in the Hostinger Node.js configuration screen:
 
 - **Automatic database setup:** on every start, `server.js` applies pending migrations (`prisma migrate deploy`) and, on the first start only (no hotels yet), runs the seed. It also regenerates the Prisma client if it was built for a different database type than `DATABASE_URL`. No SSH or extra build steps are needed. Set `AUTO_DB_SETUP=false` to turn this off.
 - On a live (MySQL) database the seed never creates the demo staff logins and never uses the public default admin password: set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` before the first start, or read the generated password from the runtime log.
+- **Forgot the admin password?** Add the environment variable `ADMIN_RESET_PASSWORD` (10+ characters) and restart. The Super Admin account `SEED_ADMIN_EMAIL` (default `admin@terraahotels.com`) is created or updated with that password and re-activated. Log in, then delete the variable.
 - The built server always runs in production mode, even if `NODE_ENV` isn't set in hPanel. (Before this fix, a missing `NODE_ENV` started the Vite dev server and the site answered "Upgrade Required".)
 - `server.js` exits with a clear message if `dist/server/index.cjs` is missing, which means the build step didn't run.
 - The server automatically reads `process.env.PORT` injected by Hostinger and binds to `0.0.0.0`.

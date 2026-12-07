@@ -43,6 +43,40 @@ function clientProvider() {
   }
 }
 
+// ADMIN_RESET_PASSWORD (hPanel → Environment variables) sets the Super Admin login on the next start:
+// the account SEED_ADMIN_EMAIL (default admin@terraahotels.com) is created or updated with this password and
+// re-activated. Remove the variable after logging in, so a later restart can't reset a changed password.
+async function resetAdminFromEnv() {
+  const password = process.env.ADMIN_RESET_PASSWORD || '';
+  if (!password) return;
+  const email = (process.env.SEED_ADMIN_EMAIL || 'admin@terraahotels.com').trim().toLowerCase();
+  if (password.length < 10) {
+    console.error('[server.js] ADMIN_RESET_PASSWORD must be at least 10 characters. Admin login not changed.');
+    return;
+  }
+  try {
+    const bcrypt = require('bcryptjs');
+    const { PrismaClient } = require('@prisma/client');
+    const prisma = new PrismaClient();
+    const role = await prisma.role.findFirst({ where: { name: 'Super Admin' } });
+    if (!role) {
+      console.error('[server.js] Super Admin role not found yet (database not seeded). Admin login not changed.');
+      await prisma.$disconnect();
+      return;
+    }
+    const passwordHash = await bcrypt.hash(password, 12);
+    await prisma.user.upsert({
+      where: { email },
+      update: { passwordHash, roleId: role.id, status: 'ACTIVE' },
+      create: { name: 'Terraa Admin', email, phone: '', passwordHash, roleId: role.id, status: 'ACTIVE' },
+    });
+    await prisma.$disconnect();
+    console.log(`[server.js] Admin login set for ${email} from ADMIN_RESET_PASSWORD. Remove that variable after logging in.`);
+  } catch (err) {
+    console.error('[server.js] Admin reset failed:', err && err.message);
+  }
+}
+
 async function prepareDatabase() {
   if (process.env.AUTO_DB_SETUP === 'false') return;
   const url = process.env.DATABASE_URL || '';
@@ -87,6 +121,8 @@ async function prepareDatabase() {
     if (fs.existsSync(tsxCli)) run('Seeding the database (first start)', [tsxCli, 'prisma/seed.ts'], 300000);
     else console.error('[server.js] tsx not installed; run `npm run db:seed` manually.');
   }
+
+  await resetAdminFromEnv();
 }
 
 prepareDatabase()
