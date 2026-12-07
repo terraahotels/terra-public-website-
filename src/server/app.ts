@@ -63,6 +63,7 @@ export async function createApp(options: { enableViteDev?: boolean } = {}) {
             'https://www.youtube.com',
             'https://www.youtube-nocookie.com',
             'https://www.instagram.com',
+            'https://player.vimeo.com',
             'https://www.google.com',
             'https://maps.google.com',
             'https://challenges.cloudflare.com',

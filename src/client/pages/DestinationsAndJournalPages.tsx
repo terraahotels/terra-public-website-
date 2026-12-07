@@ -328,7 +328,7 @@ export function BlogsPage() {
           Travel Inspiration
         </h1>
         <p style={{ margin: '0 auto', maxWidth: '560px', fontSize: '16px', lineHeight: 1.7, color: '#4A4B44' }}>
-          Destination guides, food and culture, and ideas for your next journey across India.
+          Destination guides, food and culture, and ideas for your next journey in Himachal Pradesh.
         </p>
       </section>
 

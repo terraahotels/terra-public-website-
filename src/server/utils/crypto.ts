@@ -75,8 +75,52 @@ export function normalizeWhatsAppDigits(raw: string | null | undefined): string 
   return digits;
 }
 
+export type VideoSource = 'UPLOAD' | 'YOUTUBE' | 'INSTAGRAM' | 'VIMEO';
+
+/** Extracts the numeric id and the private-link hash (unlisted videos) from any common Vimeo URL. */
+export function parseVimeoUrl(rawUrl: string): { id: string; hash: string | null } | null {
+  const url = (rawUrl || '').trim();
+  const m = url.match(/vimeo\.com\/(?:video\/|channels\/[\w-]+\/|groups\/[\w-]+\/videos\/)?(\d{6,})(?:\/([0-9a-f]{6,}))?/i);
+  if (!m) return null;
+  const hashParam = url.match(/[?&]h=([0-9a-f]{6,})/i);
+  return { id: m[1], hash: m[2] || (hashParam ? hashParam[1] : null) };
+}
+
+/** Returns an error message when the URL does not match the chosen video source, otherwise null. */
+export function videoUrlProblem(sourceType: VideoSource, rawUrl: string): string | null {
+  if (sourceType === 'YOUTUBE' && !/youtube\.com|youtu\.be/i.test(rawUrl)) return 'Please enter a valid YouTube or YouTube Shorts URL.';
+  if (sourceType === 'INSTAGRAM' && !/instagram\.com/i.test(rawUrl)) return 'Please enter a valid Instagram Reel URL.';
+  if (sourceType === 'VIMEO' && !parseVimeoUrl(rawUrl)) return 'Please enter a valid Vimeo video URL (for example https://vimeo.com/123456789).';
+  return null;
+}
+
+/**
+ * Looks up a Vimeo video's thumbnail and duration through Vimeo's public oEmbed endpoint.
+ * Best effort: returns nulls when Vimeo can't be reached, and the review is saved without them.
+ */
+export async function fetchVimeoMeta(rawUrl: string): Promise<{ posterUrl: string | null; durationSec: number | null }> {
+  const v = parseVimeoUrl(rawUrl);
+  if (!v) return { posterUrl: null, durationSec: null };
+  const pageUrl = `https://vimeo.com/${v.id}${v.hash ? `/${v.hash}` : ''}`;
+  try {
+    const res = await fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(pageUrl)}`, {
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return { posterUrl: null, durationSec: null };
+    const data = (await res.json()) as { thumbnail_url?: string; duration?: number };
+    const thumb = typeof data.thumbnail_url === 'string' ? data.thumbnail_url.replace(/-d_\d+x\d+/, '-d_640') : null;
+    const duration = Number(data.duration);
+    return {
+      posterUrl: thumb && thumb.startsWith('https://') ? thumb : null,
+      durationSec: Number.isFinite(duration) && duration > 0 && duration <= 600 ? Math.round(duration) : null,
+    };
+  } catch {
+    return { posterUrl: null, durationSec: null };
+  }
+}
+
 export function normalizeVideoEmbedUrl(
-  sourceType: 'UPLOAD' | 'YOUTUBE' | 'INSTAGRAM',
+  sourceType: VideoSource,
   rawUrl: string
 ): string {
   const url = (rawUrl || '').trim();
@@ -95,6 +139,18 @@ export function normalizeVideoEmbedUrl(
 
     if (url.includes('youtube.com/embed/')) return url;
     return url;
+  }
+
+  if (sourceType === 'VIMEO') {
+    const v = parseVimeoUrl(url);
+    if (!v) return url;
+    const params = new URLSearchParams();
+    if (v.hash) params.set('h', v.hash);
+    params.set('title', '0');
+    params.set('byline', '0');
+    params.set('portrait', '0');
+    params.set('dnt', '1');
+    return `https://player.vimeo.com/video/${v.id}?${params.toString()}`;
   }
 
   if (sourceType === 'INSTAGRAM') {

@@ -360,7 +360,7 @@ export const videoReviewSchema = z.object({
   guestName: z.string().trim().min(2).max(150),
   stayPeriod: z.string().max(80).optional().nullable(),
   quote: z.string().trim().min(3).max(300),
-  sourceType: z.enum(['UPLOAD', 'YOUTUBE', 'INSTAGRAM']).default('UPLOAD'),
+  sourceType: z.enum(['UPLOAD', 'YOUTUBE', 'INSTAGRAM', 'VIMEO']).default('UPLOAD'),
   videoUrl: z.string().trim().min(3).max(500),
   posterUrl: z.string().trim().max(500).optional().nullable(),
   durationSec: z.coerce.number().int().min(1).max(600).optional().nullable(),

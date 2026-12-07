@@ -136,7 +136,7 @@ function VideoReviews({ hotels, notify }: { hotels: Array<{ id: string; name: st
               >
                 <div className="adm-video-poster">
                   {poster ? <img src={poster} alt="" loading="lazy" /> : <span>{v.sourceType}</span>}
-                  <span className="adm-tag">{v.sourceType === 'UPLOAD' ? 'Upload' : v.sourceType === 'YOUTUBE' ? 'YouTube' : 'Instagram'}</span>
+                  <span className="adm-tag">{({ UPLOAD: 'Upload', YOUTUBE: 'YouTube', VIMEO: 'Vimeo', INSTAGRAM: 'Instagram' } as Record<string, string>)[v.sourceType] || v.sourceType}</span>
                 </div>
                 <div className="adm-video-body">
                   <strong>{v.guestName}</strong>
@@ -257,6 +257,7 @@ function VideoModal({
         <Field label="Source">
           <select className="adm-input" value={f.sourceType} onChange={(e) => set('sourceType', e.target.value)}>
             <option value="YOUTUBE">YouTube link</option>
+            <option value="VIMEO">Vimeo link</option>
             <option value="INSTAGRAM">Instagram reel link</option>
             <option value="UPLOAD">Upload a video file</option>
           </select>
@@ -271,7 +272,13 @@ function VideoModal({
               className="adm-input"
               required
               type="url"
-              placeholder={f.sourceType === 'YOUTUBE' ? 'https://youtube.com/shorts/…' : 'https://www.instagram.com/reel/…'}
+              placeholder={
+                f.sourceType === 'YOUTUBE'
+                  ? 'https://youtube.com/shorts/…'
+                  : f.sourceType === 'VIMEO'
+                    ? 'https://vimeo.com/123456789/abcdef1234'
+                    : 'https://www.instagram.com/reel/…'
+              }
               value={f.videoUrl}
               onChange={(e) => set('videoUrl', e.target.value)}
             />
@@ -293,7 +300,7 @@ function VideoModal({
             ))}
           </select>
         </Field>
-        <Field label="Cover image (optional)" hint={f.posterUrl ? 'Cover uploaded' : 'YouTube videos use their own thumbnail if left blank.'}>
+        <Field label="Cover image (optional)" hint={f.posterUrl ? 'Cover uploaded' : 'YouTube and Vimeo videos use their own thumbnail if left blank.'}>
           <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0], 'poster')} disabled={busy === 'poster'} />
         </Field>
         <Field label="Pull quote" full hint={`${f.quote.length}/300 · the guest's own words`}>

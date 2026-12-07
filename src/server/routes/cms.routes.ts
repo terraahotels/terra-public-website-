@@ -185,7 +185,8 @@ router.get(
     }
 
     const [categories, featuredPost, total, posts] = await Promise.all([
-      prisma.blogCategory.findMany({ orderBy: { sortOrder: 'asc' } }),
+      // Only categories with at least one published post become tabs on the public listing.
+      prisma.blogCategory.findMany({ where: { posts: { some: { status: 'PUBLISHED' } } }, orderBy: { sortOrder: 'asc' } }),
       prisma.blogPost.findFirst({
         where: { status: 'PUBLISHED', featured: true },
         include: { category: true },

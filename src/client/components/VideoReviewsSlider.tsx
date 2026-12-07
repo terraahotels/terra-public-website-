@@ -5,11 +5,26 @@ export interface VideoReviewItem {
   guestName: string;
   stayPeriod?: string | null;
   quote: string;
-  sourceType: 'UPLOAD' | 'YOUTUBE' | 'INSTAGRAM';
+  sourceType: 'UPLOAD' | 'YOUTUBE' | 'INSTAGRAM' | 'VIMEO';
   videoUrl: string;
   posterUrl?: string | null;
   durationSec?: number | null;
   hotel?: { id: string; name: string; slug: string; city?: string } | null;
+}
+
+const SOURCE_LABEL: Record<VideoReviewItem['sourceType'], string> = {
+  UPLOAD: 'GUEST REEL',
+  YOUTUBE: 'YOUTUBE',
+  INSTAGRAM: 'INSTAGRAM',
+  VIMEO: 'VIMEO',
+};
+
+/** Starts playback as soon as the lightbox opens (the guest has just clicked play). */
+function playerSrc(v: VideoReviewItem): string {
+  if (v.sourceType === 'VIMEO' || v.sourceType === 'YOUTUBE') {
+    return `${v.videoUrl}${v.videoUrl.includes('?') ? '&' : '?'}autoplay=1`;
+  }
+  return v.videoUrl;
 }
 
 function formatDuration(sec?: number | null): string {
@@ -23,7 +38,7 @@ export function VideoReviewsSlider({
   videos,
   heading = 'Guest Stories in Motion',
   eyebrow = 'VIDEO REVIEWS',
-  subtitle = 'Unscripted moments shared by guests across our Himachal Pradesh properties.',
+  subtitle = 'Moments from our Himachal Pradesh stays, shared by guests and by our team.',
   dark = false,
 }: {
   videos: VideoReviewItem[];
@@ -184,7 +199,7 @@ export function VideoReviewsSlider({
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span className="badge-dark">{v.sourceType === 'UPLOAD' ? 'GUEST REEL' : v.sourceType}</span>
+                    <span className="badge-dark">{SOURCE_LABEL[v.sourceType] || v.sourceType}</span>
                     {v.durationSec ? (
                       <span
                         className="tabular"
@@ -321,9 +336,9 @@ export function VideoReviewsSlider({
                 />
               ) : (
                 <iframe
-                  src={activeVideo.videoUrl}
+                  src={playerSrc(activeVideo)}
                   title={`Video review by ${activeVideo.guestName}`}
-                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                   allowFullScreen
                   style={{ width: '100%', height: '100%', border: 0 }}
                 />

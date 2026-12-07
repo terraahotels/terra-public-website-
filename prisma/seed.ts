@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { seedJournal } from './seed-journal';
 import { Prisma, PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { ALL_PERMISSIONS, PERMISSIONS } from '../src/shared/constants/index';
@@ -883,6 +884,35 @@ async function main() {
   await prisma.blogPost.deleteMany({
     where: { OR: [{ slug: { startsWith: 'winter-in-mewar-' } }, { slug: { startsWith: 'test-fixture-' } }] },
   });
+
+  // 13. Terraa Journal: destination guides, food and travel planning posts (created once; admin edits are kept).
+  const journalCreated = await seedJournal(prisma);
+  if (journalCreated) console.log(`Journal: ${journalCreated} post(s) added.`);
+
+  // 14. TEMPORARY test video: Terraa's own Royal Nest reel on Vimeo, used to check the video player end to end.
+  //     It is the hotel's own footage, so it is labelled as such rather than as a guest review.
+  //     Replace it with real guest reviews in Admin → Reviews, then hide or delete this one.
+  const TEST_REEL_URL = 'https://player.vimeo.com/video/1253182252?h=3c6ea7f579&title=0&byline=0&portrait=0&dnt=1';
+  const existingReel = await prisma.videoReview.findFirst({ where: { videoUrl: { startsWith: 'https://player.vimeo.com/video/1253182252' } } });
+  if (!existingReel) {
+    const royalNest = await prisma.hotel.findUnique({ where: { slug: 'royal-nest-manali' }, select: { id: true } });
+    await prisma.videoReview.create({
+      data: {
+        hotelId: royalNest?.id ?? null,
+        guestName: 'Terraa Hotels',
+        quote: 'A first look at Royal Nest, Manali.',
+        sourceType: 'VIMEO',
+        videoUrl: TEST_REEL_URL,
+        posterUrl:
+          'https://i.vimeocdn.com/video/2234535574-c6d7923b383054d5295d02256a0d500476975d162df4782ad88f36b273c59036-d_640?region=us',
+        durationSec: 41,
+        sortOrder: 99,
+        status: 'PUBLISHED',
+        // Own footage: no third-party guest consent is involved.
+        consentConfirmed: true,
+      },
+    });
+  }
 
   console.log('Terraa Hotels V4 database seeded cleanly (5 destinations, 8 properties, settings & templates).');
   console.log('Primary admin:', adminUser.email);

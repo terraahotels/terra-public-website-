@@ -44,7 +44,7 @@ function NotFoundPage() {
           We Could Not Find That Page
         </h1>
         <p style={{ margin: '0 0 28px', color: '#4A4B44' }}>
-          Explore our sanctuaries across India or return to the homepage.
+          Explore our stays across Himachal Pradesh or return to the homepage.
         </p>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
           <Link to="/" className="btn-primary">Homepage</Link>

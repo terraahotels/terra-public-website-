@@ -45,6 +45,7 @@ enum VideoSourceType {
   UPLOAD
   YOUTUBE
   INSTAGRAM
+  VIMEO
 }
 
 enum VideoReviewStatus {

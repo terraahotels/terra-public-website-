@@ -12,7 +12,7 @@ import {
 import { leadUpdateSchema, videoReviewSchema } from '../../shared/validation/index';
 import { requirePermission, type AuthUserContext } from '../middleware/auth';
 import { AppError, asyncHandler } from '../middleware/error';
-import { hashIp, normalizeVideoEmbedUrl } from '../utils/crypto';
+import { fetchVimeoMeta, hashIp, normalizeVideoEmbedUrl, videoUrlProblem } from '../utils/crypto';
 import { recordAuditLog } from '../utils/audit';
 import { settingsService } from '../services/settings.service';
 import {
@@ -1370,13 +1370,14 @@ router.post(
       throw new AppError('Guest consent must be confirmed before publishing a video review.', 422);
     }
 
+    const urlProblem = videoUrlProblem(parsed.sourceType, parsed.videoUrl);
+    if (urlProblem) throw new AppError(urlProblem, 422);
     const normalizedUrl = normalizeVideoEmbedUrl(parsed.sourceType, parsed.videoUrl);
-    if (parsed.sourceType === 'YOUTUBE' && !/youtube\.com|youtu\.be/i.test(parsed.videoUrl)) {
-      throw new AppError('Please enter a valid YouTube or YouTube Shorts URL.', 422);
-    }
-    if (parsed.sourceType === 'INSTAGRAM' && !/instagram\.com/i.test(parsed.videoUrl)) {
-      throw new AppError('Please enter a valid Instagram Reel URL.', 422);
-    }
+    // Vimeo has no predictable thumbnail URL, so look the cover image and length up once when saving.
+    const vimeo =
+      parsed.sourceType === 'VIMEO' && (!parsed.posterUrl || !parsed.durationSec)
+        ? await fetchVimeoMeta(parsed.videoUrl)
+        : { posterUrl: null, durationSec: null };
 
     const created = await prisma.videoReview.create({
       data: {
@@ -1386,8 +1387,8 @@ router.post(
         quote: parsed.quote,
         sourceType: parsed.sourceType,
         videoUrl: normalizedUrl,
-        posterUrl: parsed.posterUrl || null,
-        durationSec: parsed.durationSec ?? null,
+        posterUrl: parsed.posterUrl || vimeo.posterUrl || null,
+        durationSec: parsed.durationSec ?? vimeo.durationSec ?? null,
         sortOrder: parsed.sortOrder,
         status: parsed.status,
         consentConfirmed: parsed.consentConfirmed,
@@ -1440,9 +1441,19 @@ router.patch(
     }
 
     const nextSource = parsed.sourceType ?? existing.sourceType;
+    if (parsed.videoUrl) {
+      const urlProblem = videoUrlProblem(nextSource, parsed.videoUrl);
+      if (urlProblem) throw new AppError(urlProblem, 422);
+    }
     const nextUrl = parsed.videoUrl
       ? normalizeVideoEmbedUrl(nextSource, parsed.videoUrl)
       : existing.videoUrl;
+    const urlChanged = Boolean(parsed.videoUrl) && nextUrl !== existing.videoUrl;
+    const keepsPoster = parsed.posterUrl !== undefined ? Boolean(parsed.posterUrl) : Boolean(existing.posterUrl) && !urlChanged;
+    const vimeo =
+      nextSource === 'VIMEO' && (!keepsPoster || urlChanged)
+        ? await fetchVimeoMeta(parsed.videoUrl || existing.videoUrl)
+        : { posterUrl: null, durationSec: null };
 
     const updated = await prisma.videoReview.update({
       where: { id: existing.id },
@@ -1453,8 +1464,20 @@ router.patch(
         ...(parsed.quote !== undefined ? { quote: parsed.quote } : {}),
         ...(parsed.sourceType !== undefined ? { sourceType: parsed.sourceType } : {}),
         videoUrl: nextUrl,
-        ...(parsed.posterUrl !== undefined ? { posterUrl: parsed.posterUrl || null } : {}),
-        ...(parsed.durationSec !== undefined ? { durationSec: parsed.durationSec ?? null } : {}),
+        ...(parsed.posterUrl
+          ? { posterUrl: parsed.posterUrl }
+          : vimeo.posterUrl
+            ? { posterUrl: vimeo.posterUrl }
+            : parsed.posterUrl !== undefined
+              ? { posterUrl: null }
+              : {}),
+        ...(parsed.durationSec !== undefined && parsed.durationSec !== null
+          ? { durationSec: parsed.durationSec }
+          : vimeo.durationSec
+            ? { durationSec: vimeo.durationSec }
+            : parsed.durationSec !== undefined
+              ? { durationSec: null }
+              : {}),
         ...(parsed.sortOrder !== undefined ? { sortOrder: parsed.sortOrder } : {}),
         status: nextStatus,
         consentConfirmed: nextConsent,

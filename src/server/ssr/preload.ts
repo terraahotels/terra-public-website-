@@ -590,7 +590,8 @@ export async function preloadPublicRouteData(
   // 6. Blogs Listing (/blogs) & Blog Detail (/blogs/:slug)
   if (urlPath === '/blogs') {
     const [categories, featuredPost, posts] = await Promise.all([
-      prisma.blogCategory.findMany({ orderBy: { sortOrder: 'asc' } }),
+      // Only categories with at least one published post become tabs on the public listing.
+      prisma.blogCategory.findMany({ where: { posts: { some: { status: 'PUBLISHED' } } }, orderBy: { sortOrder: 'asc' } }),
       prisma.blogPost.findFirst({
         where: { status: 'PUBLISHED', featured: true },
         include: { category: true, destination: { select: { name: true, slug: true } } },
