@@ -95,22 +95,70 @@ export async function createApp(options: { enableViteDev?: boolean } = {}) {
     app.use(express.static(publicDir, { maxAge: '7d' }));
   }
 
-  // Health Check Endpoint (Section 26 Step 3)
+  // Health Check Endpoint (Section 26 Step 3).
+  // Reports which part of the database setup is failing, with a fix hint, so a fresh deployment can be diagnosed
+  // from the browser. It never returns the connection string, host, user or password.
   app.get('/api/health', async (_req, res) => {
+    const base = {
+      service: 'terraa-hotels-platform',
+      environment: env.NODE_ENV,
+      timestamp: new Date().toISOString(),
+    };
+    const scheme = (process.env.DATABASE_URL || '').split(':')[0] || 'missing';
+    if (scheme !== 'mysql' && env.NODE_ENV === 'production') {
+      return res.status(503).json({
+        ...base,
+        status: 'degraded',
+        database: 'misconfigured',
+        hint: `DATABASE_URL must start with mysql:// (found: ${scheme}). Set it in hPanel → Environment variables, then rebuild.`,
+      });
+    }
+
+    const describe = (err: unknown) => {
+      const e = err as { code?: string; errorCode?: string; message?: string };
+      const code = e?.code || e?.errorCode || 'UNKNOWN';
+      const msg = String(e?.message || '');
+      const hints: Record<string, string> = {
+        P1000: 'Database login failed. Check the user and password in DATABASE_URL. Special characters in the password (@ # % / : ?) must be URL-encoded, e.g. @ → %40.',
+        P1001: 'Database server not reachable. On Hostinger the host is usually localhost (or the MySQL host shown in hPanel → Databases).',
+        P1003: 'The database name in DATABASE_URL does not exist. Use the exact name shown in hPanel → Databases (it includes the u123456789_ prefix).',
+        P1010: 'This database user has no access to the database. Assign the user to the database in hPanel → Databases.',
+        P1013: 'DATABASE_URL is not a valid URL. Format: mysql://USER:PASSWORD@HOST:3306/DATABASE, with special characters in the password URL-encoded.',
+        P2021: 'Connected, but the tables do not exist yet. Run `npm run db:migrate` (or add it to the build command), then `npm run db:seed`.',
+        P2022: 'Connected, but the tables are out of date. Run `npm run db:migrate`.',
+      };
+      let hint = hints[code];
+      if (!hint && /URL must start with the protocol/i.test(msg)) {
+        hint = 'The database client was built for a different database type than DATABASE_URL. Make sure DATABASE_URL (mysql://...) is set before the build runs, then rebuild.';
+      }
+      if (!hint && /query engine|libssl|openssl/i.test(msg)) {
+        hint = 'The Prisma database engine could not load on this server. Make sure the build command runs on the server (npm run build) so the engine matches the server.';
+      }
+      return { code, hint: hint || 'See the runtime log in hPanel for the full error.' };
+    };
+
     try {
       await prisma.$queryRaw`SELECT 1`;
-      res.json({
-        status: 'healthy',
-        service: 'terraa-hotels-platform',
-        environment: env.NODE_ENV,
+    } catch (err) {
+      console.error('[health] database connection failed:', err);
+      return res.status(503).json({ ...base, status: 'degraded', database: 'unreachable', ...describe(err) });
+    }
+
+    try {
+      const hotels = await prisma.hotel.count({ where: { status: 'PUBLISHED' } });
+      const admins = await prisma.user.count();
+      return res.json({
+        ...base,
+        status: hotels > 0 && admins > 0 ? 'healthy' : 'needs-seed',
+        database: 'connected',
+        schema: 'ready',
+        publishedHotels: hotels,
+        ...(hotels > 0 && admins > 0 ? {} : { hint: 'Tables exist but have no content. Run `npm run db:seed`.' }),
         inventoryMode: env.BOOKING_INVENTORY_MODE,
-        timestamp: new Date().toISOString(),
       });
-    } catch {
-      res.status(503).json({
-        status: 'degraded',
-        error: 'Database connectivity check failed',
-      });
+    } catch (err) {
+      console.error('[health] schema check failed:', err);
+      return res.status(503).json({ ...base, status: 'degraded', database: 'connected', schema: 'missing', ...describe(err) });
     }
   });
 
