@@ -99,6 +99,13 @@ SMTP_USER=reservations@terraahotels.com
 SMTP_PASSWORD=YOUR_EMAIL_PASSWORD
 NOTIFICATION_FROM_EMAIL=Terraa Hotels <reservations@terraahotels.com>
 NOTIFICATION_ADMIN_EMAIL=crm@terraahotels.com
+
+# V4 booking requests
+SETTINGS_ENCRYPTION_KEY=GENERATE_ONCE_AND_KEEP   # required; see section 9
+PUBLIC_SITE_URL=https://www.terraahotels.com
+WHATSAPP_DEFAULT_NUMBER=91XXXXXXXXXX             # fallback; admin setting wins
+IP_HASH_SALT=GENERATE_A_RANDOM_STRING
+TURNSTILE_SECRET_KEY=                            # optional
 ```
 
 > [!TIP]
@@ -136,15 +143,60 @@ Hostinger Git redeployments replace the build container directory on each deploy
 
 ---
 
-## 9. Production Verification Checklist
-1. Open `https://www.terraahotels.com/api/health` → confirm `"status": "healthy"`.
-2. Right-click `https://www.terraahotels.com/` and `https://www.terraahotels.com/hotels` → **View Page Source** → confirm full SSR hotel HTML, `<link rel="canonical">`, and `application/ld+json` schemas are present in raw HTML.
-3. Open `https://www.terraahotels.com/sitemap.xml` and `/robots.txt`.
-4. Submit a test enquiry on `/contact` → sign in to `/admin` → confirm the lead appears in **Leads & Enquiries** and notification log.
+## 9. Booking-Request Email (SMTP) & WhatsApp
+
+Every booking request is saved first, then two emails are queued (guest acknowledgement + team alert) and the guest is sent to WhatsApp. A failed email never loses the request; it shows as **Failed** in **Admin → Booking requests** with a **Resend emails** button.
+
+### 9.1 Create the mailbox
+1. **hPanel → Emails → Email Accounts**: create `reservations@terraahotels.com` (or the address you want guests to see).
+2. Note the password. Hostinger SMTP is `smtp.hostinger.com`, port `465` (SSL) or `587` (STARTTLS).
+
+### 9.2 Set the encryption key (once)
+The SMTP password is stored encrypted in the database. Generate a key on any machine and add it to the Node.js app environment as `SETTINGS_ENCRYPTION_KEY`:
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+The server will not start in production without it. Keep it stable: if you ever change it, re-enter the SMTP password in admin.
+
+### 9.3 Configure SMTP in the admin (Super Admin only)
+1. Sign in at `/admin` → **Settings → Email (SMTP)**.
+2. Enter host, port, username (the full mailbox address), password, *From name*, *From email* (must be the same mailbox or an alias on your domain), and the **Team recipients** (comma-separated) who should get every new request.
+3. Turn **Sending on**, click **Save email settings**, then **Send test** to your own inbox. The result and time of the last test also show on the dashboard.
+4. Choose which emails are sent with the three toggles (guest email, team email, open WhatsApp after submit).
+
+Per-hotel routing: **Hotels & rooms → (hotel) → Contact & routing** sets that hotel's WhatsApp number, reservation email and CC addresses. When a hotel has a reservation email (or CCs), its team alerts go there; otherwise they go to the default **Team recipients**.
+
+### 9.4 SPF, DKIM and DMARC (so emails don't land in spam)
+In **hPanel → Emails → (domain) → DNS / Email authentication** Hostinger shows the exact records for your plan. Make sure all three exist in **DNS Zone Editor**:
+
+| Record | Type | Typical value (use the one hPanel shows) |
+| :--- | :--- | :--- |
+| `@` | TXT | `v=spf1 include:_spf.mail.hostinger.com ~all` (one SPF record only; merge `include:` entries if you already have one) |
+| DKIM (name shown in hPanel, ends in `._domainkey`) | CNAME or TXT | exactly as hPanel lists it |
+| `_dmarc` | TXT | `v=DMARC1; p=none; rua=mailto:dmarc@terraahotels.com` — move to `p=quarantine` after a few weeks of clean reports |
+
+Then send a test to a Gmail address and check *Show original*: SPF, DKIM and DMARC should all read **PASS**.
+
+### 9.5 The email worker
+There is no separate worker process. The Node app starts an in-process queue worker on boot that sends queued emails every 15 seconds and retries failures after 1 minute, 5 minutes and 30 minutes (3 attempts), then marks them **Failed**.
+- Run the app as a **single instance** (the default for a Hostinger Node.js app). Two instances would both poll the queue.
+- If the app restarts, queued emails are picked up again on the next boot; nothing is lost.
+
+### 9.6 WhatsApp
+**Settings → WhatsApp**: set the default number (digits with country code), choose per-hotel or default routing, auto-open vs button, and desktop behaviour (WhatsApp Web or a QR code). Edit the pre-filled message with the field chips; the preview shows what the guest will send.
 
 ---
 
-## 10. Safe Redeployment Workflow
+## 10. Production Verification Checklist
+1. Open `https://www.terraahotels.com/api/health` → confirm `"status": "healthy"`.
+2. Right-click `https://www.terraahotels.com/` and `https://www.terraahotels.com/hotels` → **View Page Source** → confirm full SSR hotel HTML, `<link rel="canonical">`, and `application/ld+json` schemas are present in raw HTML.
+3. Open `https://www.terraahotels.com/sitemap.xml` and `/robots.txt`.
+4. On any hotel page, send a booking request with your own phone and email. Confirm you get a `TH-REQ-…` reference, WhatsApp opens with the pre-filled message, and the request appears in **Admin → Booking requests** with guest/team email status **Sent**.
+5. In **Admin → Settings → Email (SMTP)** send a test email and confirm it arrives (check SPF/DKIM/DMARC pass).
+
+---
+
+## 11. Safe Redeployment Workflow
 1. Commit and push tested changes to `main` on GitHub.
 2. Hostinger's GitHub webhook (or **hPanel → Node.js → Redeploy**) pulls the new code, runs `npm run build`, and restarts the Node.js process.
 3. Because `prisma migrate deploy` applies only new forward migrations, **existing production hotels, leads, bookings, and payments are never deleted or overwritten**.

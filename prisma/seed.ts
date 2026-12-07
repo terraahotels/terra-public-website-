@@ -788,7 +788,7 @@ async function main() {
     .replace(/, ([^,]*)$/, ' and $1');
 
   const aboutPage = await prisma.cmsPage.findUnique({ where: { slug: 'about' } });
-  if (aboutPage && LEGACY_TEXT.test(JSON.stringify(aboutPage))) {
+  if (aboutPage && (LEGACY_TEXT.test(JSON.stringify(aboutPage)) || JSON.stringify(aboutPage).includes('its own on-site team'))) {
     await prisma.cmsPage.update({
       where: { slug: 'about' },
       data: {
@@ -796,7 +796,7 @@ async function main() {
         content: {
           eyebrow: 'OUR STORY',
           heading: 'About Terraa Hotels',
-          intro: `Terraa Hotels runs ${publishedHotelCount} stays across ${destList} in Himachal Pradesh — hotels, a riverside camp and mountain retreats, each looked after by its own on-site team.`,
+          intro: `Terraa Hotels runs ${publishedHotelCount} stays across ${destList} in Himachal Pradesh, from hotels in town to a riverside camp.`,
           sections: [
             {
               title: 'Book directly with our team',

@@ -650,7 +650,8 @@ function RoutingTab({ draft, set }: { draft: any; set: (k: string, v: any) => vo
     <div className="adm-form-grid">
       <p className="adm-hint adm-full">
         When WhatsApp routing is set to per-hotel (Settings → WhatsApp), requests for this hotel open a chat with the number
-        below. Team alert emails go to the reservation email plus any CC addresses, in addition to the default team recipients.
+        below. Team alert emails for this hotel go to the reservation email and CC addresses; if both are blank they go to the
+        default team recipients in Settings → Email.
       </p>
       <Field label="WhatsApp number for requests" hint="Digits only, with country code, e.g. 919876543210. Blank uses the default number.">
         <input className="adm-input mono" inputMode="numeric" value={draft.whatsappNumber || ''} onChange={(e) => set('whatsappNumber', e.target.value.replace(/[^\d]/g, ''))} />

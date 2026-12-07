@@ -88,6 +88,16 @@ if (parsed.data.NODE_ENV === 'production') {
   if (parsed.data.JWT_SECRET.includes('local_dev') || parsed.data.JWT_SECRET.length < 32) {
     console.warn('[SECURITY WARNING] Production JWT_SECRET should be a strong 32+ character random secret.');
   }
+  // The SMTP password is stored encrypted with this key. Without it the key would be derived from JWT_SECRET,
+  // and rotating JWT_SECRET would silently make the saved password unreadable.
+  const encKey = (parsed.data.SETTINGS_ENCRYPTION_KEY || '').trim();
+  if (!encKey || encKey.startsWith('replace_with')) {
+    console.error(
+      '[CONFIG ERROR] SETTINGS_ENCRYPTION_KEY is required in production. Generate one with: ' +
+        `  node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
+    );
+    process.exit(1);
+  }
 }
 
 export const env = parsed.data;

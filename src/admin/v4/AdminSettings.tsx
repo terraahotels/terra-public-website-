@@ -187,7 +187,7 @@ function SmtpSection({ user, notify }: { user: AdminUser; notify: Notify }) {
           <Field label="Reply-to (optional)">
             <input className="adm-input" type="email" value={data.replyTo} onChange={(e) => set('replyTo', e.target.value)} />
           </Field>
-          <Field label="Team recipients" hint="Comma-separated. Every new request alert goes here.">
+          <Field label="Team recipients" hint="Comma-separated. Used for requests without a hotel-specific reservation email.">
             <input className="adm-input" value={data.teamRecipients} onChange={(e) => set('teamRecipients', e.target.value)} />
           </Field>
         </div>
@@ -210,7 +210,7 @@ function SmtpSection({ user, notify }: { user: AdminUser; notify: Notify }) {
 
       <Card title="When a guest submits a request">
         <ToggleRow title="Email the guest a confirmation of their request" sub="Says the request was received, not that the room is booked." checked={data.guestEmailEnabled} onChange={(v) => set('guestEmailEnabled', v)} />
-        <ToggleRow title="Email the reservations team" sub="Sent to team recipients plus the hotel's reservation email." checked={data.teamEmailEnabled} onChange={(v) => set('teamEmailEnabled', v)} />
+        <ToggleRow title="Email the reservations team" sub="Goes to the hotel's reservation email when set, otherwise to the team recipients above." checked={data.teamEmailEnabled} onChange={(v) => set('teamEmailEnabled', v)} />
         <ToggleRow title="Open WhatsApp after submit" sub="The guest continues the conversation on WhatsApp with the request pre-filled." checked={data.whatsappRedirectEnabled} onChange={(v) => set('whatsappRedirectEnabled', v)} />
       </Card>
 

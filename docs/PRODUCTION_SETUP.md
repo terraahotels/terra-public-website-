@@ -1,5 +1,18 @@
 # Terraa Hotels — Production Setup & Integrations Guide
 
+## 0. Required before first start: `SETTINGS_ENCRYPTION_KEY`
+The admin-saved SMTP password is encrypted (AES-256-GCM) with `SETTINGS_ENCRYPTION_KEY`. In production the server exits at startup if the key is missing or still the placeholder.
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+Add the output to the Node.js app environment and keep it unchanged. If it is ever rotated, sign in as Super Admin and re-enter the SMTP password under **Settings → Email (SMTP)**. The password is never returned by any API (the admin only sees "a password is saved").
+
+## How guests book today
+The public site takes **booking requests**, not instant bookings. Every "Book" button opens the same booking widget; the guest picks dates and guests, enters name / mobile / email, gets a `TH-REQ-000123` reference and continues on WhatsApp. The reservations team confirms availability and price. Nothing on the site tells the guest their stay is confirmed. The sections below on payment gateways and PMS apply only if you later switch on instant booking.
+
+---
+
 ## 1. Switching From Development Booking Mode to Live Payment Gateway (Razorpay)
 By default, the platform runs in `PAYMENT_GATEWAY=development_sandbox` so no fake live transactions can occur prior to merchant onboarding.
 
@@ -37,11 +50,16 @@ To connect a live PMS:
 ---
 
 ## 3. Marketing Analytics & Consent Management
-1. Sign in to `/admin` → **17. Settings**.
+1. Sign in to `/admin` → **Operations → Analytics & site keys**.
 2. Enter your **GA4 Measurement ID**, **GTM Container ID**, **Google Ads Conversion ID**, and **Meta Pixel ID**.
-3. Leave **Require Cookie Consent Banner** enabled so tracking events (`search`, `hotel_view`, `room_view`, `booking_initiation`, `guest_info_submission`, `payment_initiation`, `confirmed_booking`, `lead_submission`) fire only after visitor consent and automatically strip PII (`email`, `phone`, `name`).
+3. Leave **Require Cookie Consent Banner** enabled so tracking events fire only after visitor consent. Booking-widget events are `booking_widget_open`, `booking_step1_complete`, `booking_request_submitted` (ref, hotel, nights) and `whatsapp_redirect`; PII keys (`email`, `phone`, `name`) are stripped before anything is sent.
 
 ---
 
-## 4. Email Notifications (Hostinger Titan / SMTP)
-Configure `SMTP_ENABLED=true`, `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_USER`, and `SMTP_PASSWORD` in hPanel. Notification subject lines and HTML templates can be customized centrally under `/admin` → **17. Settings**.
+## 4. Email Notifications (Hostinger / SMTP)
+Configure SMTP in **Admin → Settings → Email (SMTP)** (Super Admin only) and use **Send test** to confirm delivery. The `SMTP_*` environment variables are only first-run defaults; saved admin settings take precedence. Subjects and bodies of the guest and team emails are edited under **Settings → Email templates** (with a preview). DNS (SPF/DKIM/DMARC) and worker notes are in `docs/HOSTINGER_DEPLOYMENT.md` §9.
+
+## 5. Roles
+- **Super Admin**: everything, including SMTP and WhatsApp settings.
+- **Sales Manager** (or any role with `leads:assign`): sees and assigns all booking requests.
+- **Sales & CRM Executive**: sees only requests assigned to them. Note: databases seeded before V4 may have given this role `leads:assign`; remove it in **Users & roles** if executives should only see their own requests.
