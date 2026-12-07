@@ -171,7 +171,15 @@ router.post(
       maxNights: formCfg.maxNights,
       requireEmail: formCfg.emailRequired,
     });
-    const parsed = schema.parse(bodyNormalized);
+    const validation = schema.safeParse(bodyNormalized);
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        error: validation.error.issues[0]?.message || 'Please check the highlighted fields.',
+        details: validation.error.flatten().fieldErrors,
+      });
+    }
+    const parsed = validation.data;
 
     const clientIp =
       (typeof req.headers['x-forwarded-for'] === 'string'

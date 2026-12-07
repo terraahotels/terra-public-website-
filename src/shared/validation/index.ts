@@ -316,7 +316,8 @@ export const experienceSchema = z.object({
 
 export const contactSettingsSchema = z.object({
   companyName: z.string().trim().min(2).max(255),
-  corporatePhone: z.string().trim().min(6).max(60),
+  // Optional until the business has a published number: an empty value hides it on the site.
+  corporatePhone: z.string().trim().max(60).default(''),
   supportPhone: z.string().max(60).optional().nullable(),
   whatsapp: z.string().max(60).optional().nullable(),
   email: z.string().trim().email().max(191),

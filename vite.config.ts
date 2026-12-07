@@ -37,5 +37,7 @@ export default defineConfig({
     environment: 'node',
     testTimeout: 30000,
     hookTimeout: 30000,
+    // Server suites share one database and toggle settings, so run files one at a time.
+    fileParallelism: false,
   },
 });

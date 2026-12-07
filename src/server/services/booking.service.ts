@@ -262,7 +262,7 @@ export const bookingService = {
               state: hotel.state,
               category: hotel.category,
               shortDescription: hotel.shortDescription,
-              heroImage: hotel.images[0]?.imageUrl || '/images/hero-udaipur-palace.jpg',
+              heroImage: hotel.images[0]?.imageUrl || '/images/hotel-tree-valley.jpg',
               checkInTime: hotel.checkInTime,
               checkOutTime: hotel.checkOutTime,
             },

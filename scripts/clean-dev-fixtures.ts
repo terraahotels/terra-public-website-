@@ -13,6 +13,10 @@ async function main() {
     select: { id: true, slug: true },
   });
   for (const h of testHotels) {
+    const bookings = await prisma.booking.findMany({ where: { hotelId: h.id }, select: { id: true } });
+    await prisma.payment.deleteMany({ where: { bookingId: { in: bookings.map((b) => b.id) } } });
+    await prisma.booking.deleteMany({ where: { hotelId: h.id } });
+    await prisma.room.deleteMany({ where: { hotelId: h.id } });
     await prisma.hotelImage.deleteMany({ where: { hotelId: h.id } });
     await prisma.hotel.delete({ where: { id: h.id } }).catch(() =>
       prisma.hotel.update({ where: { id: h.id }, data: { status: 'ARCHIVED' } })

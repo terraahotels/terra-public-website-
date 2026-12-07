@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { ALL_PERMISSIONS, PERMISSIONS } from '../src/shared/constants/index';
 
@@ -141,7 +141,7 @@ async function main() {
   // 4. Corporate Contact Settings (neutral values until admin updates them — no fake numbers)
   const existingContact = await prisma.contactSetting.findFirst();
   // Replace the pre-V4 sample contact (invented Delhi address and phone numbers) with neutral values.
-  const LEGACY_SAMPLE_MARKERS = ['Pavilion Chambers', '+91 11 4180', '+91 11 4999', '+91 98110 77000'];
+  const LEGACY_SAMPLE_MARKERS = ['Pavilion Chambers', '+91 11 4180', '+91 11 4999', '+91 98110 77000', '+91 00000 12345'];
   const isLegacySample =
     existingContact &&
     [existingContact.address, existingContact.corporatePhone, existingContact.supportPhone, existingContact.whatsapp].some(
@@ -721,6 +721,168 @@ async function main() {
       create: c,
     });
   }
+
+  // 12. Retire legacy pre-V4 sample content (India-wide portfolio, sample offers, test posts).
+  //     Each step only touches records that still carry the old sample markers, so admin edits are kept.
+  const LEGACY_TEXT = /Udaipur|Mewar|South Goa|Coorg|Rajasthan|across India/i;
+
+  const navSetting = await prisma.websiteSetting.findUnique({ where: { settingKey: 'navigation' } });
+  if (navSetting && LEGACY_TEXT.test(JSON.stringify(navSetting.settingValue))) {
+    const nav = (navSetting.settingValue || {}) as Record<string, unknown>;
+    await prisma.websiteSetting.update({
+      where: { settingKey: 'navigation' },
+      data: {
+        settingValue: {
+          ...nav,
+          footerTagline: 'Mountain hotels, riverside stays and forest camps across Himachal Pradesh.',
+        },
+      },
+    });
+  }
+
+  const seoSetting = await prisma.websiteSetting.findUnique({ where: { settingKey: 'seo_defaults' } });
+  if (seoSetting && (LEGACY_TEXT.test(JSON.stringify(seoSetting.settingValue)) || /udaipur/i.test(JSON.stringify(seoSetting.settingValue)))) {
+    await prisma.websiteSetting.update({
+      where: { settingKey: 'seo_defaults' },
+      data: {
+        settingValue: {
+          siteName: 'Terraa Hotels',
+          defaultTitle: 'Terraa Hotels — Himalayan Stays Across Manali, Tirthan Valley, Kasol, Dharamshala & Dalhousie',
+          titleSuffix: ' | Terraa Hotels',
+          defaultDescription:
+            'Eight hotels, riverside stays and forest camps across five destinations in Himachal Pradesh. Request your stay directly with the Terraa Hotels reservations team.',
+          defaultOgImage: '/images/mood-hero-manali-peaks.jpg',
+          robotsAllowAll: true,
+        },
+      },
+    });
+  }
+
+  const homeCmsPage = await prisma.cmsPage.findUnique({ where: { slug: 'home' } });
+  if (homeCmsPage && LEGACY_TEXT.test(JSON.stringify(homeCmsPage))) {
+    // The V4 home page is built from hotels and destinations; only the footer newsletter block is read from here.
+    await prisma.cmsPage.update({
+      where: { slug: 'home' },
+      data: {
+        content: {
+          newsletter: {
+            heading: 'Stay in the Loop',
+            subtext: 'Occasional notes on new stays and seasons in the mountains. No spam.',
+          },
+        },
+        draftContent: Prisma.DbNull,
+        seoTitle: null,
+        seoDescription: null,
+      },
+    });
+  }
+
+  const publishedHotels = await prisma.hotel.findMany({
+    where: { status: 'PUBLISHED', destination: { status: 'PUBLISHED' } },
+    orderBy: { sortOrder: 'asc' },
+    select: { destination: { select: { name: true } } },
+  });
+  const publishedHotelCount = publishedHotels.length;
+  const destList = Array.from(new Set(publishedHotels.map((h) => h.destination!.name)))
+    .join(', ')
+    .replace(/, ([^,]*)$/, ' and $1');
+
+  const aboutPage = await prisma.cmsPage.findUnique({ where: { slug: 'about' } });
+  if (aboutPage && LEGACY_TEXT.test(JSON.stringify(aboutPage))) {
+    await prisma.cmsPage.update({
+      where: { slug: 'about' },
+      data: {
+        title: 'About Terraa Hotels',
+        content: {
+          eyebrow: 'OUR STORY',
+          heading: 'About Terraa Hotels',
+          intro: `Terraa Hotels runs ${publishedHotelCount} stays across ${destList} in Himachal Pradesh — hotels, a riverside camp and mountain retreats, each looked after by its own on-site team.`,
+          sections: [
+            {
+              title: 'Book directly with our team',
+              body: 'Send a stay request from any hotel page. Our reservations team checks availability and replies on WhatsApp or email with the best room and rate for your dates. Nothing is charged online.',
+            },
+            {
+              title: 'Where we are',
+              body: `Our properties are in ${destList}. Each hotel page lists its address, map, nearby places and how to get there by air, road and rail.`,
+            },
+          ],
+        },
+        draftContent: Prisma.DbNull,
+      },
+    });
+  }
+
+  const faqsPage = await prisma.cmsPage.findUnique({ where: { slug: 'faqs' } });
+  if (faqsPage && LEGACY_TEXT.test(JSON.stringify(faqsPage))) {
+    await prisma.cmsPage.update({
+      where: { slug: 'faqs' },
+      data: {
+        title: 'Frequently Asked Questions',
+        content: {
+          items: [
+            {
+              category: 'Booking',
+              question: 'Is my stay confirmed when I send a request?',
+              answer:
+                'No. Your request reaches our reservations team, who check availability and reply to confirm the room, rate and any payment details. Your stay is confirmed only when the team confirms it.',
+            },
+            {
+              category: 'Booking',
+              question: 'How quickly will you reply?',
+              answer:
+                'The team works through requests every day. If you continued on WhatsApp after submitting, you will get the reply in that chat; otherwise we reply by phone or email.',
+            },
+            {
+              category: 'Booking',
+              question: 'Do I pay anything on the website?',
+              answer: 'No. Requests are free to send. Payment terms are shared by the reservations team when they confirm your stay.',
+            },
+            {
+              category: 'Stay',
+              question: 'What are the check-in and check-out times?',
+              answer: 'Times are listed on each hotel page. Ask the team if you need an early check-in or late check-out and they will check for your dates.',
+            },
+            {
+              category: 'Stay',
+              question: 'What is the cancellation policy?',
+              answer: 'Policies vary by hotel and season. The policy for your booking is shared in writing when the team confirms your stay.',
+            },
+          ],
+        },
+        draftContent: Prisma.DbNull,
+      },
+    });
+  }
+
+  // Experiences that belong to archived (pre-V4) hotels.
+  await prisma.experience.updateMany({
+    where: { status: 'PUBLISHED', hotel: { status: 'ARCHIVED' } },
+    data: { status: 'ARCHIVED' },
+  });
+
+  // Sample promotions from the pre-V4 build were never real offers.
+  await prisma.offer.updateMany({
+    where: { slug: { in: ['linger-longer-fourth-night-complimentary', 'early-sojourn-direct-privilege'] } },
+    data: { status: 'ARCHIVED' },
+  });
+
+  // Journal posts about destinations Terraa does not operate in, and posts left behind by old test runs.
+  await prisma.blogPost.updateMany({
+    where: {
+      slug: {
+        in: [
+          'heirloom-kitchens-regional-indian-dining',
+          'monsoon-in-western-ghats-coorg',
+          'packing-planning-multi-climate-india-journeys',
+        ],
+      },
+    },
+    data: { status: 'ARCHIVED' },
+  });
+  await prisma.blogPost.deleteMany({
+    where: { OR: [{ slug: { startsWith: 'winter-in-mewar-' } }, { slug: { startsWith: 'test-fixture-' } }] },
+  });
 
   console.log('Terraa Hotels V4 database seeded cleanly (5 destinations, 8 properties, settings & templates).');
   console.log('Primary admin:', adminUser.email);
