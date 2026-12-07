@@ -461,7 +461,32 @@ router.get(
       }
     }
 
-    const smtpCfg = await settingsService.getSmtpConfig(false);
+    const fourteenDaysAgo = new Date(Date.now() - 14 * 86_400_000);
+    const [smtpCfg, notifyCfg, waCfg, requests7d, requestsPrev7d, opened7d, confirmedTotal, lastSmtpTest, pendingWritten, draftVideos] =
+      await Promise.all([
+        settingsService.getSmtpConfig(false),
+        settingsService.getNotifyConfig(),
+        settingsService.getWhatsAppConfig(),
+        prisma.lead.count({ where: { ...scopeWhere, createdAt: { gte: sevenDaysAgo } } }),
+        prisma.lead.count({ where: { ...scopeWhere, createdAt: { gte: fourteenDaysAgo, lt: sevenDaysAgo } } }),
+        prisma.lead.count({ where: { ...scopeWhere, createdAt: { gte: sevenDaysAgo }, whatsappRedirectedAt: { not: null } } }),
+        prisma.lead.count({ where: { ...scopeWhere, status: { in: ['CONFIRMED', 'CONVERTED'] } } }),
+        prisma.auditLog.findFirst({ where: { action: 'SMTP_TEST_SENT' }, orderBy: { createdAt: 'desc' } }),
+        prisma.review.findMany({
+          where: { status: 'PENDING' },
+          include: { hotel: { select: { name: true } } },
+          orderBy: { createdAt: 'desc' },
+          take: 3,
+        }),
+        prisma.videoReview.findMany({
+          where: { status: 'DRAFT' },
+          include: { hotel: { select: { name: true } } },
+          orderBy: { createdAt: 'desc' },
+          take: 3,
+        }),
+      ]);
+
+    const lastTestDetails = (lastSmtpTest?.details || null) as { ok?: boolean; error?: string } | null;
 
     res.json({
       success: true,
@@ -470,6 +495,13 @@ router.get(
           newToday,
           awaitingReply,
           confirmed7d,
+          confirmedTotal,
+          requests7d,
+          requestsPrev7d,
+          whatsappOpenedPct: requests7d > 0 ? Math.round((opened7d / requests7d) * 100) : null,
+          lastSmtpTest: lastSmtpTest
+            ? { at: lastSmtpTest.createdAt, ok: lastTestDetails?.ok !== false, error: lastTestDetails?.error || null }
+            : null,
           emailHealth: {
             sent7d: sentEmailsCount,
             failedLeads: failedEmailsCount,
@@ -488,6 +520,21 @@ router.get(
           publishedVideosCount,
           pendingWrittenReviewsCount,
         },
+        notifications: {
+          guestEmailEnabled: notifyCfg.guestEmailEnabled,
+          teamEmailEnabled: notifyCfg.teamEmailEnabled,
+          whatsappRedirectEnabled: notifyCfg.whatsappRedirectEnabled,
+          teamRecipientCount: String(smtpCfg.teamRecipients || '')
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean).length,
+          whatsappNumber: waCfg.defaultNumber || '',
+          smtpHost: smtpCfg.host || '',
+        },
+        reviewsToApprove: [
+          ...pendingWritten.map((r) => ({ id: r.id, kind: 'WRITTEN', label: r.hotel?.name || 'Any hotel', guestName: r.guestName })),
+          ...draftVideos.map((v) => ({ id: v.id, kind: 'VIDEO', label: v.hotel?.name || 'Any hotel', guestName: v.guestName })),
+        ].slice(0, 5),
       },
     });
   })
@@ -928,29 +975,10 @@ router.post(
         where: { hotelId: targetHotelId, status: 'ACTIVE' },
         orderBy: { sortOrder: 'asc' },
       });
-      if (firstRoom) {
-        roomId = firstRoom.id;
-      } else {
-        // Create a default room category for this property if none exists yet so staff conversion always succeeds
-        const createdRoom = await prisma.room.create({
-          data: {
-            hotelId: targetHotelId,
-            name: 'Standard Mountain Room',
-            slug: 'standard-mountain-room',
-            description: 'Comfortable guest room confirmed by reservations desk.',
-            roomSize: '280 sq ft',
-            bedType: 'King Bed',
-            maxAdults: 2,
-            maxChildren: 2,
-            maxOccupancy: 4,
-            baseRate: new Prisma.Decimal(Number(req.body?.totalAmount || 0)),
-            mealPlans: ['CP'],
-            amenities: ['Free Wi-Fi', 'Mountain views'],
-            cancellationPolicy: 'As confirmed by Terraa Hotels Reservations.',
-          },
-        });
-        roomId = createdRoom.id;
+      if (!firstRoom) {
+        throw new AppError('Add at least one active room to this hotel before converting a request to a booking.', 400);
       }
+      roomId = firstRoom.id;
     }
 
     const totalAmountNum = Math.max(0, Number(req.body?.totalAmount ?? lead.estimatedValue ?? 0));

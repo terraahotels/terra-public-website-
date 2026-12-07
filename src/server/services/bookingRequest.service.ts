@@ -139,7 +139,7 @@ export function buildTemplateVariables(params: {
     source_page: params.sourcePage || 'WEBSITE',
     sourcePage: params.sourcePage || 'WEBSITE',
     submitted_at: submittedStr,
-    adminUrl: params.leadId ? `${siteUrl}/admin?tab=requests&id=${params.leadId}` : `${siteUrl}/admin`,
+    adminUrl: params.leadId ? `${siteUrl}/admin/requests?id=${params.leadId}` : `${siteUrl}/admin`,
     thankYouUrl: `${siteUrl}/booking/thank-you?ref=${encodeURIComponent(params.ref)}`,
   };
 }

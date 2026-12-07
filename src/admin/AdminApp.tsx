@@ -1,229 +1,412 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { adminFetch } from './AdminApi';
+import { PERMISSIONS } from '../shared/constants';
+import { BookingsModule, LeadsCrmModule } from './modules/CoreOpsModules';
 import {
-  DashboardModule,
-  LeadsCrmModule,
-  BookingsModule,
-} from './modules/CoreOpsModules';
-import {
-  HotelsModule,
-  RoomsInventoryModule,
-  RateManagementModule,
   DestinationsModule,
   OffersExperiencesModule,
+  RateManagementModule,
+  RoomsInventoryModule,
 } from './modules/PropertyAndInventoryModules';
 import {
   BlogManagerModule,
-  PagesContentModule,
-  MediaLibraryModule,
   ContactDetailsModule,
-  ReviewsModule,
+  MediaLibraryModule,
+  PagesContentModule,
   ReportsAnalyticsModule,
-  UsersRolesModule,
   SeoManagerModule,
   SettingsModule,
+  UsersRolesModule,
 } from './modules/CmsAndSystemModules';
+import { AdminUser, hasPerm } from './v4/ui';
+import { AdminDashboard } from './v4/AdminDashboard';
+import { AdminRequests } from './v4/AdminRequests';
+import { AdminHotels } from './v4/AdminHotels';
+import { AdminReviews } from './v4/AdminReviews';
+import { AdminSettings } from './v4/AdminSettings';
 
-const SIDEBAR_MODULES = [
-  { key: 'dashboard', label: '1. Dashboard' },
-  { key: 'leads', label: '2. Leads & Enquiries' },
-  { key: 'bookings', label: '3. Bookings' },
-  { key: 'hotels', label: '4. Hotels & Properties' },
-  { key: 'rooms', label: '5. Rooms & Inventory' },
-  { key: 'rates', label: '6. Rate Management' },
-  { key: 'destinations', label: '7. Destinations' },
-  { key: 'offers', label: '8. Offers & Packages' },
-  { key: 'blogs', label: '9. Blog Manager' },
-  { key: 'cms', label: '10. Pages & Content' },
-  { key: 'media', label: '11. Media Library' },
-  { key: 'contacts', label: '12. Contact Details' },
-  { key: 'reviews', label: '13. Reviews' },
-  { key: 'reports', label: '14. Reports & Analytics' },
-  { key: 'users', label: '15. Users & Roles' },
-  { key: 'seo', label: '16. SEO Manager' },
-  { key: 'settings', label: '17. Settings' },
+interface NavItem {
+  key: string;
+  label: string;
+  perm?: string;
+  badge?: boolean;
+}
+
+const NAV: Array<{ group: string; items: NavItem[] }> = [
+  {
+    group: 'Overview',
+    items: [
+      { key: '', label: 'Dashboard', perm: PERMISSIONS.DASHBOARD_VIEW },
+      { key: 'requests', label: 'Booking requests', perm: PERMISSIONS.LEADS_VIEW, badge: true },
+      { key: 'reports', label: 'Reports', perm: PERMISSIONS.REPORTS_VIEW },
+    ],
+  },
+  {
+    group: 'Properties',
+    items: [
+      { key: 'hotels', label: 'Hotels & rooms', perm: PERMISSIONS.HOTELS_VIEW },
+      { key: 'destinations', label: 'Destinations', perm: PERMISSIONS.DESTINATIONS_MANAGE },
+      { key: 'offers', label: 'Offers', perm: PERMISSIONS.OFFERS_MANAGE },
+    ],
+  },
+  {
+    group: 'Content',
+    items: [
+      { key: 'reviews', label: 'Reviews', perm: PERMISSIONS.REVIEWS_MANAGE },
+      { key: 'journal', label: 'Journal', perm: PERMISSIONS.BLOGS_MANAGE },
+      { key: 'pages', label: 'Pages & homepage', perm: PERMISSIONS.CMS_MANAGE },
+      { key: 'media', label: 'Media library', perm: PERMISSIONS.MEDIA_MANAGE },
+    ],
+  },
+  {
+    group: 'System',
+    items: [
+      { key: 'settings', label: 'Settings', perm: PERMISSIONS.SETTINGS_MANAGE },
+      { key: 'users', label: 'Users & roles', perm: PERMISSIONS.USERS_MANAGE },
+      { key: 'seo', label: 'SEO', perm: PERMISSIONS.SEO_MANAGE },
+    ],
+  },
+  {
+    group: 'Operations',
+    items: [
+      { key: 'bookings', label: 'Bookings', perm: PERMISSIONS.BOOKINGS_VIEW },
+      { key: 'inventory', label: 'Room inventory', perm: PERMISSIONS.ROOMS_MANAGE },
+      { key: 'rates', label: 'Rates', perm: PERMISSIONS.RATES_MANAGE },
+      { key: 'leads', label: 'Enquiries (all types)', perm: PERMISSIONS.LEADS_VIEW },
+      { key: 'contact', label: 'Contact details', perm: PERMISSIONS.CONTACTS_MANAGE },
+      { key: 'site-settings', label: 'Analytics & site keys', perm: PERMISSIONS.SETTINGS_MANAGE },
+    ],
+  },
 ];
 
-export function AdminApp() {
-  const [user, setUser] = useState<any>(null);
-  const [checkingAuth, setCheckingAuth] = useState(true);
-  const [activeModule, setActiveModule] = useState('dashboard');
-  const [toast, setToast] = useState<string | null>(null);
+const ALL_ITEMS = NAV.flatMap((g) => g.items);
 
-  // Login state
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loginErr, setLoginErr] = useState<string | null>(null);
+function initials(name: string) {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase())
+      .join('') || 'T'
+  );
+}
+
+export function AdminApp() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [user, setUser] = useState<AdminUser | null>(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [toast, setToast] = useState<{ msg: string; tone: 'ok' | 'error' } | null>(null);
+  const [badge, setBadge] = useState(0);
+  const [search, setSearch] = useState('');
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
+
+  const segments = location.pathname.replace(/^\/admin\/?/, '').split('/').filter(Boolean);
+  const section = segments[0] || '';
+  const sub = segments[1];
 
   useEffect(() => {
-    adminFetch('/api/v1/auth/me')
+    adminFetch<{ user: AdminUser }>('/api/v1/auth/me')
       .then((res) => setUser(res.user))
       .catch(() => setUser(null))
       .finally(() => setCheckingAuth(false));
   }, []);
 
-  const notify = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3500);
-  };
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginErr(null);
-    try {
-      const res = await adminFetch('/api/v1/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      });
-      setUser(res.user);
-    } catch (err: any) {
-      setLoginErr(err.message);
+  // Old email links used /admin?tab=requests&id=… — forward them.
+  useEffect(() => {
+    const sp = new URLSearchParams(location.search);
+    if (section === '' && sp.get('tab') === 'requests') {
+      const id = sp.get('id');
+      navigate(`/admin/requests${id ? `?id=${encodeURIComponent(id)}` : ''}`, { replace: true });
     }
-  };
+  }, [location.search, section, navigate]);
 
-  const handleLogout = async () => {
-    await adminFetch('/api/v1/auth/logout', { method: 'POST' }).catch(() => {});
+  const notify = useCallback((msg: string, tone: 'ok' | 'error' = 'ok') => {
+    setToast({ msg, tone });
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), tone === 'error' ? 6000 : 3500);
+  }, []);
+  const legacyNotify = useCallback((msg: string) => notify(msg), [notify]);
+
+  const canSeeRequests = hasPerm(user, PERMISSIONS.LEADS_VIEW);
+  useEffect(() => {
+    if (!user || !canSeeRequests) return;
+    let alive = true;
+    const poll = () =>
+      adminFetch<{ count: number }>('/api/v1/admin/booking-requests/badge-count')
+        .then((r) => alive && setBadge(r.count))
+        .catch(() => undefined);
+    poll();
+    const t = setInterval(() => {
+      if (document.visibilityState === 'visible') poll();
+    }, 30_000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [user, canSeeRequests, location.pathname]);
+
+  const go = useCallback((path: string) => navigate(path), [navigate]);
+
+  const logout = async () => {
+    await adminFetch('/api/v1/auth/logout', { method: 'POST' }).catch(() => undefined);
     setUser(null);
+    navigate('/admin', { replace: true });
   };
 
   if (checkingAuth) {
     return (
-      <div style={{ minHeight: '100vh', background: '#172A20', color: '#F4F0E8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <p className="serif" style={{ fontSize: '28px' }}>Verifying Terraa Staff Session...</p>
+      <div className="adm-auth">
+        <p className="adm-auth-wait">Checking your session…</p>
       </div>
     );
   }
 
-  if (!user) {
-    return (
-      <div style={{ minHeight: '100vh', background: '#172A20', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-        <div className="card-terraa" style={{ maxWidth: '440px', width: '100%', padding: '44px', background: '#F4F0E8' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
-            <img src="/logo/mark.png" alt="Terraa Hotels" style={{ width: '44px', height: '44px' }} />
-            <div>
-              <p className="lbl" style={{ margin: 0 }}>STAFF PORTAL</p>
-              <strong className="serif" style={{ fontSize: '24px' }}>TERRAA HOTELS CRM</strong>
-            </div>
-          </div>
+  if (!user) return <LoginScreen onLogin={setUser} />;
 
-          <form onSubmit={handleLogin} style={{ display: 'grid', gap: '14px' }}>
-            <div>
-              <label className="lbl" style={{ display: 'block', marginBottom: '6px' }}>Work Email</label>
-              <input
-                type="email"
-                required
-                className="input-terraa"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@terraahotels.com"
-              />
-            </div>
-            <div>
-              <label className="lbl" style={{ display: 'block', marginBottom: '6px' }}>Password</label>
-              <input
-                type="password"
-                required
-                className="input-terraa"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-              />
-            </div>
-            {loginErr && <p style={{ margin: 0, color: '#9E2A2B', fontSize: '13px', fontWeight: 600 }}>{loginErr}</p>}
-            <button type="submit" className="btn-primary" style={{ marginTop: '6px' }}>
-              Sign In to Admin Panel
-            </button>
-          </form>
+  const visibleNav = NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.perm || hasPerm(user, i.perm)) })).filter(
+    (g) => g.items.length > 0
+  );
+  const current = ALL_ITEMS.find((i) => i.key === section);
+  const allowed = current ? !current.perm || hasPerm(user, current.perm) : false;
 
-          <div style={{ marginTop: '20px', fontSize: '13px' }}>
-            <Link to="/">← Back to Public Website</Link>
-          </div>
-        </div>
+  const onSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = search.trim();
+    navigate(`/admin/requests${q ? `?q=${encodeURIComponent(q)}` : ''}`);
+  };
+
+  let content: React.ReactNode;
+  if (!current) {
+    content = (
+      <div className="adm-card">
+        <p className="adm-empty">This page doesn't exist.</p>
+        <button type="button" className="adm-btn-o sm" onClick={() => go('/admin')}>
+          Back to dashboard
+        </button>
       </div>
     );
+  } else if (!allowed) {
+    content = <p className="adm-empty">Your role doesn't have access to {current.label}.</p>;
+  } else {
+    switch (section) {
+      case '':
+        content = <AdminDashboard user={user} go={go} />;
+        break;
+      case 'requests':
+        content = <AdminRequests user={user} notify={notify} />;
+        break;
+      case 'reports':
+        content = <ReportsAnalyticsModule />;
+        break;
+      case 'hotels':
+        content = <AdminHotels user={user} notify={notify} />;
+        break;
+      case 'destinations':
+        content = <DestinationsModule notify={legacyNotify} />;
+        break;
+      case 'offers':
+        content = <OffersExperiencesModule notify={legacyNotify} />;
+        break;
+      case 'reviews':
+        content = <AdminReviews notify={notify} />;
+        break;
+      case 'journal':
+        content = <BlogManagerModule notify={legacyNotify} />;
+        break;
+      case 'pages':
+        content = <PagesContentModule notify={legacyNotify} />;
+        break;
+      case 'media':
+        content = <MediaLibraryModule notify={legacyNotify} />;
+        break;
+      case 'settings':
+        content = <AdminSettings user={user} notify={notify} section={sub} go={go} />;
+        break;
+      case 'users':
+        content = <UsersRolesModule notify={legacyNotify} />;
+        break;
+      case 'seo':
+        content = <SeoManagerModule notify={legacyNotify} />;
+        break;
+      case 'bookings':
+        content = <BookingsModule notify={legacyNotify} />;
+        break;
+      case 'inventory':
+        content = <RoomsInventoryModule notify={legacyNotify} />;
+        break;
+      case 'rates':
+        content = <RateManagementModule notify={legacyNotify} />;
+        break;
+      case 'leads':
+        content = <LeadsCrmModule notify={legacyNotify} />;
+        break;
+      case 'contact':
+        content = <ContactDetailsModule notify={legacyNotify} />;
+        break;
+      case 'site-settings':
+        content = <SettingsModule notify={legacyNotify} />;
+        break;
+      default:
+        content = null;
+    }
   }
+
+  const isLegacy = ['reports', 'destinations', 'offers', 'journal', 'pages', 'media', 'users', 'seo', 'bookings', 'inventory', 'rates', 'leads', 'contact', 'site-settings'].includes(section);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'grid', gridTemplateColumns: '250px 1fr', background: '#F4F0E8' }} className="grid-2-mobile-1">
-      {/* 17-Item Admin Sidebar */}
-      <aside style={{ background: '#172A20', color: '#F4F0E8', padding: '20px 16px', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '0 8px 18px', borderBottom: '1px solid rgba(244,240,232,0.12)' }}>
-          <img src="/logo/mark.png" alt="Terraa" style={{ width: '36px', height: '36px' }} />
-          <div>
-            <div className="serif" style={{ fontSize: '19px', letterSpacing: '.05em' }}>TERRAA ADMIN</div>
-            <div style={{ fontSize: '11px', color: '#D9B779' }}>{user.roleName}</div>
-          </div>
-        </div>
-
-        <nav aria-label="Admin navigation" style={{ display: 'grid', gap: '3px', marginTop: '14px', flex: 1 }}>
-          {SIDEBAR_MODULES.map((m) => {
-            const active = activeModule === m.key;
-            return (
-              <button
-                key={m.key}
-                type="button"
-                onClick={() => setActiveModule(m.key)}
-                style={{
-                  textAlign: 'left',
-                  padding: '9px 12px',
-                  border: 0,
-                  background: active ? '#203B2A' : 'transparent',
-                  color: active ? '#D9B779' : 'rgba(244,240,232,0.85)',
-                  borderLeft: active ? '3px solid #D9B779' : '3px solid transparent',
-                  fontSize: '13px',
-                  fontWeight: active ? 700 : 500,
-                  cursor: 'pointer',
-                }}
-              >
-                {m.label}
-              </button>
-            );
-          })}
+    <div className="adm">
+      <aside className="adm-side">
+        <Link to="/admin" className="adm-brand">
+          <img src="/logo/mark.png" alt="" width={32} height={32} />
+          <span>
+            <strong>TERRAA</strong>
+            <small>Admin</small>
+          </span>
+        </Link>
+        <nav aria-label="Admin">
+          {visibleNav.map((g) => (
+            <div key={g.group} className="adm-nav-group">
+              <span className="adm-nav-k">{g.group}</span>
+              {g.items.map((i) => {
+                const active = section === i.key;
+                return (
+                  <Link
+                    key={i.key}
+                    to={i.key ? `/admin/${i.key}` : '/admin'}
+                    className={`adm-nav-item${active ? ' on' : ''}`}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <span>{i.label}</span>
+                    {i.badge && badge > 0 && (
+                      <span className="adm-badge" aria-label={`${badge} new`}>
+                        {badge > 99 ? '99+' : badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
-
-        <div style={{ borderTop: '1px solid rgba(244,240,232,0.12)', paddingTop: '14px', marginTop: '14px', fontSize: '12px' }}>
-          <div style={{ marginBottom: '8px' }}>Signed in as <strong>{user.name}</strong></div>
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <a href="/" target="_blank" rel="noreferrer" style={{ color: '#D9B779', textDecoration: 'none' }}>View Site ↗</a>
-            <button type="button" onClick={handleLogout} style={{ background: 'none', border: 0, color: '#F4F0E8', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>
-              Sign Out
-            </button>
-          </div>
+        <div className="adm-side-foot">
+          <span>{user.roleName}</span>
+          <button type="button" onClick={logout}>
+            Sign out
+          </button>
         </div>
       </aside>
 
-      {/* Main Module Workspace */}
-      <main style={{ padding: '28px 32px', overflowY: 'auto' }}>
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', paddingBottom: '14px', borderBottom: '1px solid #DAD3C4' }}>
-          <h1 className="serif" style={{ margin: 0, fontSize: '36px' }}>
-            {SIDEBAR_MODULES.find((s) => s.key === activeModule)?.label.replace(/^\d+\.\s*/, '')}
-          </h1>
-          {toast && (
-            <div style={{ background: '#172A20', color: '#D9B779', padding: '8px 16px', fontSize: '13px', fontWeight: 700 }}>
-              {toast}
-            </div>
+      <div className="adm-main">
+        <header className="adm-top">
+          {canSeeRequests ? (
+            <form className="adm-search" role="search" onSubmit={onSearch}>
+              <input
+                type="search"
+                placeholder="Search requests by ref, guest, phone…"
+                aria-label="Search booking requests"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </form>
+          ) : (
+            <span />
           )}
+          <div className="adm-top-r">
+            <a href="/" target="_blank" rel="noreferrer" className="adm-top-link">
+              View website ↗
+            </a>
+            <span className="adm-user">
+              <span className="adm-avatar" aria-hidden="true">
+                {initials(user.name)}
+              </span>
+              <span className="adm-user-t">
+                <strong>{user.name}</strong>
+                <small>{user.email}</small>
+              </span>
+            </span>
+          </div>
         </header>
+        <main className={`adm-content${isLegacy ? ' legacy' : ''}`} id="admin-main">
+          {isLegacy && current && <h1 className="adm-legacy-h">{current.label}</h1>}
+          {content}
+        </main>
+      </div>
 
-        {activeModule === 'dashboard' && <DashboardModule onNavigate={setActiveModule} />}
-        {activeModule === 'leads' && <LeadsCrmModule notify={notify} />}
-        {activeModule === 'bookings' && <BookingsModule notify={notify} />}
-        {activeModule === 'hotels' && <HotelsModule notify={notify} />}
-        {activeModule === 'rooms' && <RoomsInventoryModule notify={notify} />}
-        {activeModule === 'rates' && <RateManagementModule notify={notify} />}
-        {activeModule === 'destinations' && <DestinationsModule notify={notify} />}
-        {activeModule === 'offers' && <OffersExperiencesModule notify={notify} />}
-        {activeModule === 'blogs' && <BlogManagerModule notify={notify} />}
-        {activeModule === 'cms' && <PagesContentModule notify={notify} />}
-        {activeModule === 'media' && <MediaLibraryModule notify={notify} />}
-        {activeModule === 'contacts' && <ContactDetailsModule notify={notify} />}
-        {activeModule === 'reviews' && <ReviewsModule notify={notify} />}
-        {activeModule === 'reports' && <ReportsAnalyticsModule />}
-        {activeModule === 'users' && <UsersRolesModule notify={notify} />}
-        {activeModule === 'seo' && <SeoManagerModule notify={notify} />}
-        {activeModule === 'settings' && <SettingsModule notify={notify} />}
-      </main>
+      {toast && (
+        <div className={`adm-toast ${toast.tone}`} role={toast.tone === 'error' ? 'alert' : 'status'}>
+          {toast.msg}
+          <button type="button" aria-label="Dismiss" onClick={() => setToast(null)}>
+            ×
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LoginScreen({ onLogin }: { onLogin: (u: AdminUser) => void }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await adminFetch<{ user: AdminUser }>('/api/v1/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      onLogin(res.user);
+    } catch (err: any) {
+      setError(err.message || 'Sign-in failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="adm-auth">
+      <form className="adm-auth-card" onSubmit={submit}>
+        <div className="adm-auth-brand">
+          <img src="/logo/mark.png" alt="" width={40} height={40} />
+          <div>
+            <span className="adm-k">Staff portal</span>
+            <strong>Terraa Hotels</strong>
+          </div>
+        </div>
+        <label className="adm-fld">
+          <span className="adm-k">Work email</span>
+          <input className="adm-input" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label className="adm-fld">
+          <span className="adm-k">Password</span>
+          <input
+            className="adm-input"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+        {error && (
+          <p className="adm-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="adm-btn wide" disabled={busy}>
+          {busy ? 'Signing in…' : 'Sign in'}
+        </button>
+        <Link to="/" className="adm-auth-back">
+          ← Back to website
+        </Link>
+      </form>
     </div>
   );
 }

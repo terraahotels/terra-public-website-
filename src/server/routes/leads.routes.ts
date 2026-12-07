@@ -316,9 +316,16 @@ router.post(
         adults: parsed.adults,
         children: parsed.children,
         rooms: parsed.rooms,
+        nights:
+          parsed.checkIn && parsed.checkOut
+            ? Math.max(1, Math.round((new Date(parsed.checkOut).getTime() - new Date(parsed.checkIn).getTime()) / 86_400_000))
+            : null,
         enquiryType: parsed.enquiryType,
         message: parsed.message || null,
         source: parsed.source,
+        sourcePage: 'MANUAL',
+        guestEmailStatus: 'SKIPPED',
+        teamEmailStatus: 'SKIPPED',
         estimatedValue:
           parsed.estimatedValue !== undefined && parsed.estimatedValue !== null
             ? new Prisma.Decimal(parsed.estimatedValue.toFixed(2))

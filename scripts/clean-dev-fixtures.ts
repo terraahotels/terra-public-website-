@@ -20,7 +20,8 @@ async function main() {
   }
 
   const testLeads = await prisma.lead.findMany({
-    where: { email: { endsWith: '@example.test' } },
+    // example.test / example.com are reserved domains: only tests and old sample data use them.
+    where: { OR: [{ email: { endsWith: '@example.test' } }, { email: { endsWith: '@example.com' } }] },
     select: { id: true },
   });
   for (const l of testLeads) {

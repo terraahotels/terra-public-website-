@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useSiteData } from '../context/SiteDataContext';
 import { BookingWidget, BookingDrawer } from './BookingWidget';
 
@@ -213,13 +213,14 @@ export function EnquiryModal() {
 
 export function ConsentBanner() {
   const { consentGranted, setConsent, bootstrap } = useSiteData();
+  const { pathname } = useLocation();
   const [hydrated, setHydrated] = useState(false);
 
   React.useEffect(() => {
     setHydrated(true);
   }, []);
 
-  if (!hydrated || consentGranted !== null || bootstrap?.analytics?.consentBannerEnabled === false) {
+  if (!hydrated || pathname.startsWith('/admin') || consentGranted !== null || bootstrap?.analytics?.consentBannerEnabled === false) {
     return null;
   }
 
