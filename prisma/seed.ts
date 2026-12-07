@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { seedJournal } from './seed-journal';
 import { Prisma, PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
 import { ALL_PERMISSIONS, PERMISSIONS } from '../src/shared/constants/index';
 
 const prisma = new PrismaClient();
@@ -76,7 +77,17 @@ async function main() {
 
   // 2. Staff Users
   const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@terraahotels.com';
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'TerraaAdmin!2026';
+  // Live (MySQL) databases never get the default password that is visible in the repository.
+  const isLiveDb = (process.env.DATABASE_URL || '').startsWith('mysql');
+  let adminPassword = process.env.SEED_ADMIN_PASSWORD || 'TerraaAdmin!2026';
+  if (isLiveDb && (!process.env.SEED_ADMIN_PASSWORD || adminPassword === 'TerraaAdmin!2026')) {
+    adminPassword = randomBytes(12).toString('base64url');
+    console.warn(
+      `[seed] SEED_ADMIN_PASSWORD is not set (or is the public default). If the admin account is created now, its password is: ${adminPassword}
+` +
+        '[seed] Log in and change it, or set SEED_ADMIN_PASSWORD before the first deployment.'
+    );
+  }
   const adminHash = await bcrypt.hash(adminPassword, 12);
   const staffHash = await bcrypt.hash('TerraaStaff!2026', 12);
 
@@ -93,44 +104,47 @@ async function main() {
     },
   });
 
-  await prisma.user.upsert({
-    where: { email: 'sales@terraahotels.com' },
-    update: { roleId: salesExecRole.id, status: 'ACTIVE' },
-    create: {
-      name: 'Meera Nair',
-      email: 'sales@terraahotels.com',
-      phone: '',
-      passwordHash: staffHash,
-      roleId: salesExecRole.id,
-      status: 'ACTIVE',
-    },
-  });
+  // Demo staff logins share a password that is visible in the repository: local databases only.
+  if (!isLiveDb) {
+    await prisma.user.upsert({
+      where: { email: 'sales@terraahotels.com' },
+      update: { roleId: salesExecRole.id, status: 'ACTIVE' },
+      create: {
+        name: 'Meera Nair',
+        email: 'sales@terraahotels.com',
+        phone: '',
+        passwordHash: staffHash,
+        roleId: salesExecRole.id,
+        status: 'ACTIVE',
+      },
+    });
 
-  await prisma.user.upsert({
-    where: { email: 'manager@terraahotels.com' },
-    update: { roleId: salesManagerRole.id, status: 'ACTIVE' },
-    create: {
-      name: 'Vikram Thakur',
-      email: 'manager@terraahotels.com',
-      phone: '',
-      passwordHash: staffHash,
-      roleId: salesManagerRole.id,
-      status: 'ACTIVE',
-    },
-  });
+    await prisma.user.upsert({
+      where: { email: 'manager@terraahotels.com' },
+      update: { roleId: salesManagerRole.id, status: 'ACTIVE' },
+      create: {
+        name: 'Vikram Thakur',
+        email: 'manager@terraahotels.com',
+        phone: '',
+        passwordHash: staffHash,
+        roleId: salesManagerRole.id,
+        status: 'ACTIVE',
+      },
+    });
 
-  await prisma.user.upsert({
-    where: { email: 'editorial@terraahotels.com' },
-    update: { roleId: contentEditorRole.id, status: 'ACTIVE' },
-    create: {
-      name: 'Kabir Malhotra',
-      email: 'editorial@terraahotels.com',
-      phone: '',
-      passwordHash: staffHash,
-      roleId: contentEditorRole.id,
-      status: 'ACTIVE',
-    },
-  });
+    await prisma.user.upsert({
+      where: { email: 'editorial@terraahotels.com' },
+      update: { roleId: contentEditorRole.id, status: 'ACTIVE' },
+      create: {
+        name: 'Kabir Malhotra',
+        email: 'editorial@terraahotels.com',
+        phone: '',
+        passwordHash: staffHash,
+        roleId: contentEditorRole.id,
+        status: 'ACTIVE',
+      },
+    });
+  }
 
   // 3. Sequence counter for TH-REQ-000001
   await prisma.requestCounter.upsert({
