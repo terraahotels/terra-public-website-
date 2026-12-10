@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { Prisma } from '@prisma/client';
 import { prisma, serializeDecimals } from '../config/db';
 import { PERMISSIONS } from '../../shared/constants/index';
-import { hotelSchema } from '../../shared/validation/index';
+import { hotelDownloadSchema, hotelSchema } from '../../shared/validation/index';
 import { requirePermission, resolveAuthUser } from '../middleware/auth';
 import { AppError, asyncHandler } from '../middleware/error';
 import { recordAuditLog } from '../utils/audit';
@@ -179,13 +179,17 @@ router.get(
     const categoriesSet = new Set<string>();
     const amenitiesSet = new Set<string>();
     const destMap = new Map<string, string>();
+    const destCount = new Map<string, number>();
 
     for (const h of allPublished) {
       if (h.category) categoriesSet.add(h.category);
       if (Array.isArray(h.amenities)) {
         for (const am of h.amenities as string[]) amenitiesSet.add(am);
       }
-      if (h.destination) destMap.set(h.destination.slug, h.destination.name);
+      if (h.destination) {
+        destMap.set(h.destination.slug, h.destination.name);
+        destCount.set(h.destination.slug, (destCount.get(h.destination.slug) || 0) + 1);
+      }
     }
 
     res.json({
@@ -200,7 +204,8 @@ router.get(
       facets: {
         categories: Array.from(categoriesSet),
         amenities: Array.from(amenitiesSet).slice(0, 16),
-        destinations: Array.from(destMap.entries()).map(([slug, name]) => ({ slug, name })),
+        destinations: Array.from(destMap.entries()).map(([slug, name]) => ({ slug, name, count: destCount.get(slug) || 0 })),
+        totalStays: Array.from(destCount.values()).reduce((a, b) => a + b, 0),
       },
     });
   })
@@ -247,6 +252,10 @@ router.get(
         experiences: {
           where: { status: 'PUBLISHED' },
           orderBy: { sortOrder: 'asc' },
+        },
+        downloads: {
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+          select: { id: true, title: true, description: true, fileUrl: true, fileSize: true },
         },
       },
     });
@@ -478,6 +487,74 @@ router.patch(
         })
       )
     );
+    res.json({ success: true });
+  })
+);
+
+// ----------------------------------------------------------------------------
+// Hotel downloads (brochures, menus, fact sheets) — shown on the hotel page
+// ----------------------------------------------------------------------------
+router.get(
+  '/admin/hotels/:id/downloads',
+  requirePermission(PERMISSIONS.HOTELS_VIEW),
+  asyncHandler(async (req, res) => {
+    const items = await prisma.hotelDownload.findMany({
+      where: { hotelId: req.params.id },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    });
+    res.json({ success: true, data: items });
+  })
+);
+
+router.post(
+  '/admin/hotels/:id/downloads',
+  requirePermission(PERMISSIONS.HOTELS_MANAGE),
+  asyncHandler(async (req, res) => {
+    const hotel = await prisma.hotel.findUnique({ where: { id: req.params.id }, select: { id: true, name: true } });
+    if (!hotel) throw new AppError('Property not found.', 404, 'HOTEL_NOT_FOUND');
+    const parsed = hotelDownloadSchema.parse(req.body);
+    const created = await prisma.hotelDownload.create({ data: { ...parsed, hotelId: hotel.id } });
+    await recordAuditLog({
+      req,
+      action: 'HOTEL_DOWNLOAD_ADDED',
+      entity: 'HotelDownload',
+      entityId: created.id,
+      details: { hotel: hotel.name, title: created.title },
+    });
+    res.status(201).json({ success: true, data: created });
+  })
+);
+
+router.put(
+  '/admin/hotels/:id/downloads/:downloadId',
+  requirePermission(PERMISSIONS.HOTELS_MANAGE),
+  asyncHandler(async (req, res) => {
+    const existing = await prisma.hotelDownload.findFirst({
+      where: { id: req.params.downloadId, hotelId: req.params.id },
+    });
+    if (!existing) throw new AppError('Download not found.', 404);
+    const parsed = hotelDownloadSchema.parse(req.body);
+    const updated = await prisma.hotelDownload.update({ where: { id: existing.id }, data: parsed });
+    res.json({ success: true, data: updated });
+  })
+);
+
+router.delete(
+  '/admin/hotels/:id/downloads/:downloadId',
+  requirePermission(PERMISSIONS.HOTELS_MANAGE),
+  asyncHandler(async (req, res) => {
+    const existing = await prisma.hotelDownload.findFirst({
+      where: { id: req.params.downloadId, hotelId: req.params.id },
+    });
+    if (!existing) throw new AppError('Download not found.', 404);
+    await prisma.hotelDownload.delete({ where: { id: existing.id } });
+    await recordAuditLog({
+      req,
+      action: 'HOTEL_DOWNLOAD_REMOVED',
+      entity: 'HotelDownload',
+      entityId: existing.id,
+      details: { title: existing.title },
+    });
     res.json({ success: true });
   })
 );

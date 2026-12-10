@@ -205,3 +205,4 @@ There is no separate worker process. The Node app starts an in-process queue wor
 1. Commit and push tested changes to `main` on GitHub.
 2. Hostinger's GitHub webhook (or **hPanel → Node.js → Redeploy**) pulls the new code, runs `npm run build`, and restarts the Node.js process.
 3. Because `prisma migrate deploy` applies only new forward migrations, **existing production hotels, leads, bookings, and payments are never deleted or overwritten**.
+4. On start, `server.js` applies new migrations, regenerates the database client if `prisma/schema.prisma` changed, and re-runs the seed only when `prisma/seed-version.txt` differs from the version stored in the database. The seed fills in new content without overwriting what was edited in admin. The startup log shows `Updating content (seed X → Y)` when that happens.

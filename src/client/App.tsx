@@ -40,7 +40,7 @@ function NotFoundPage() {
       <SiteHeader />
       <section className="container-terraa" style={{ padding: '110px 40px', textAlign: 'center' }}>
         <p className="lbl">404 · PAGE NOT FOUND</p>
-        <h1 className="serif" style={{ margin: '0 0 16px', fontSize: '52px' }}>
+        <h1 className="serif" style={{ margin: '0 0 16px', fontSize: '43px' }}>
           We Could Not Find That Page
         </h1>
         <p style={{ margin: '0 0 28px', color: '#4A4B44' }}>

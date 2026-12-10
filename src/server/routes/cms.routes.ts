@@ -158,12 +158,17 @@ router.get(
         state: true,
         postalCode: true,
         phone: true,
+        receptionPhone: true,
         whatsapp: true,
         email: true,
+        reservationEmail: true,
+        latitude: true,
+        longitude: true,
+        destination: { select: { name: true } },
       },
-      orderBy: { name: 'asc' },
+      orderBy: { sortOrder: 'asc' },
     });
-    res.json({ success: true, data: { corporate, properties } });
+    res.json({ success: true, data: { corporate, properties: properties.map((p) => ({ ...p, latitude: p.latitude ? Number(p.latitude) : null, longitude: p.longitude ? Number(p.longitude) : null })) } });
   })
 );
 

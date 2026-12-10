@@ -3,6 +3,8 @@ import { seedJournal } from './seed-journal';
 import { Prisma, PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { ALL_PERMISSIONS, PERMISSIONS } from '../src/shared/constants/index';
 
 const prisma = new PrismaClient();
@@ -80,10 +82,11 @@ async function main() {
   // Live (MySQL) databases never get the default password that is visible in the repository.
   const isLiveDb = (process.env.DATABASE_URL || '').startsWith('mysql');
   let adminPassword = process.env.SEED_ADMIN_PASSWORD || 'TerraaAdmin!2026';
-  if (isLiveDb && (!process.env.SEED_ADMIN_PASSWORD || adminPassword === 'TerraaAdmin!2026')) {
+  const adminExists = await prisma.user.findUnique({ where: { email: adminEmail }, select: { id: true } });
+  if (isLiveDb && !adminExists && (!process.env.SEED_ADMIN_PASSWORD || adminPassword === 'TerraaAdmin!2026')) {
     adminPassword = randomBytes(12).toString('base64url');
     console.warn(
-      `[seed] SEED_ADMIN_PASSWORD is not set (or is the public default). If the admin account is created now, its password is: ${adminPassword}
+      `[seed] SEED_ADMIN_PASSWORD is not set (or is the public default). The admin account is being created with this password: ${adminPassword}
 ` +
         '[seed] Log in and change it, or set SEED_ADMIN_PASSWORD before the first deployment.'
     );
@@ -210,6 +213,36 @@ async function main() {
           facebook: 'https://facebook.com/terraahotels',
           youtube: 'https://youtube.com/@terraahotels',
         },
+      },
+    });
+  }
+
+  // 4b. Corporate office, phones, GST and bank-transfer details from the final (Hero A) design, supplied by Terraa.
+  //     Applied only while the record still holds the neutral placeholders above, so admin edits are never overwritten.
+  const contactNow = await prisma.contactSetting.findFirst();
+  if (contactNow && !contactNow.corporatePhone && contactNow.address === 'Himachal Pradesh, India') {
+    await prisma.contactSetting.update({
+      where: { id: contactNow.id },
+      data: {
+        companyName: 'Terraa Hotels by Almighty Hotels Private Limited',
+        corporatePhone: '+91 99911 12941',
+        supportPhone: '+91 99922 23942',
+        whatsapp: '+91 99911 12941',
+        email: 'sale.terraahotels@gmail.com',
+        reservationsEmail: 'sale.terraahotels@gmail.com',
+        address: 'Angel Corporate Plaza, Sector 14, Kaushambi',
+        city: 'Ghaziabad',
+        state: 'Uttar Pradesh',
+        postalCode: '201010',
+        country: 'India',
+        googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Angel+Corporate+Plaza+Sector+14+Kaushambi+Ghaziabad',
+        gstNumber: '02ABACA2586K1ZS',
+        bankAccountName: 'Almighty Hotels Private Limited',
+        bankAccountNumber: '50200093630421',
+        bankAccountType: 'Current',
+        bankName: 'HDFC Bank',
+        bankBranch: 'Nilokheri',
+        bankIfsc: 'HDFC0002898',
       },
     });
   }
@@ -654,6 +687,12 @@ async function main() {
     });
   }
 
+  // Reservations WhatsApp from the final design (+91 99911 12941). Only fills an empty value; admin changes are kept.
+  const waDefault = await prisma.websiteSetting.findUnique({ where: { settingKey: 'whatsapp.defaultNumber' } });
+  if (waDefault && !String(waDefault.settingValue ?? '').trim()) {
+    await prisma.websiteSetting.update({ where: { settingKey: 'whatsapp.defaultNumber' }, data: { settingValue: '919991112941' } });
+  }
+
   // 8. Seed NotificationTemplate rows for BOOKING_REQUEST_GUEST & BOOKING_REQUEST_TEAM
   await prisma.notificationTemplate.upsert({
     where: { eventKey: 'BOOKING_REQUEST_GUEST' },
@@ -781,13 +820,32 @@ async function main() {
       data: {
         content: {
           newsletter: {
-            heading: 'Stay in the Loop',
-            subtext: 'Occasional notes on new stays and seasons in the mountains. No spam.',
+            heading: 'Where will you wake up next?',
+            subtext: 'New stays, seasonal offers and mountain stories. No spam.',
           },
         },
         draftContent: Prisma.DbNull,
         seoTitle: null,
         seoDescription: null,
+      },
+    });
+  }
+
+  // Hero A design: move the footer newsletter copy off the old default (admin edits are kept).
+  const homeForLetter = await prisma.cmsPage.findUnique({ where: { slug: 'home' } });
+  const letter = (homeForLetter?.content as any)?.newsletter;
+  if (homeForLetter && letter && letter.heading === 'Stay in the Loop') {
+    await prisma.cmsPage.update({
+      where: { slug: 'home' },
+      data: {
+        content: {
+          ...(homeForLetter.content as any),
+          newsletter: {
+            ...letter,
+            heading: 'Where will you wake up next?',
+            subtext: 'New stays, seasonal offers and mountain stories. No spam.',
+          },
+        },
       },
     });
   }
@@ -933,6 +991,14 @@ async function main() {
       });
     }
   }
+
+  // Record which seed version this database has, so server.js re-runs the seed once after an update.
+  const seedVersion = readFileSync(join(__dirname, 'seed-version.txt'), 'utf8').trim();
+  await prisma.websiteSetting.upsert({
+    where: { settingKey: 'system.seedVersion' },
+    update: { settingValue: seedVersion },
+    create: { settingKey: 'system.seedVersion', settingGroup: 'SYSTEM', settingValue: seedVersion },
+  });
 
   console.log('Terraa Hotels V4 database seeded cleanly (5 destinations, 8 properties, settings & templates).');
   console.log('Primary admin:', adminUser.email);

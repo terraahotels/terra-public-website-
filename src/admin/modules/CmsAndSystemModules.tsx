@@ -432,9 +432,33 @@ export function ContactDetailsModule({ notify }: { notify: (msg: string) => void
     country: 'India',
     officeTimings: '',
     googleMapsUrl: '',
+    gstNumber: '',
+    bankAccountName: '',
+    bankAccountNumber: '',
+    bankAccountType: '',
+    bankName: '',
+    bankBranch: '',
+    bankIfsc: '',
     socialLinks: { instagram: '', facebook: '', youtube: '', linkedin: '' },
   });
   const [properties, setProperties] = useState<any[]>([]);
+  const field = (key: string, label: string, opts: { type?: string; required?: boolean; placeholder?: string } = {}) => (
+    <div>
+      <label className="lbl" htmlFor={`cs-${key}`} style={{ display: 'block', marginBottom: '4px' }}>
+        {label}
+        {opts.required ? ' *' : ''}
+      </label>
+      <input
+        id={`cs-${key}`}
+        type={opts.type || 'text'}
+        required={opts.required}
+        placeholder={opts.placeholder}
+        className="input-terraa"
+        value={corporate[key] || ''}
+        onChange={(e) => setCorporate({ ...corporate, [key]: e.target.value })}
+      />
+    </div>
+  );
 
   useEffect(() => {
     adminFetch('/api/v1/contact-settings').then((res) => {
@@ -486,10 +510,29 @@ export function ContactDetailsModule({ notify }: { notify: (msg: string) => void
             <input className="input-terraa" value={corporate.officeTimings || ''} onChange={(e) => setCorporate({ ...corporate, officeTimings: e.target.value })} />
           </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '12px' }}>
-          <input required className="input-terraa" placeholder="Corporate Address *" value={corporate.address || ''} onChange={(e) => setCorporate({ ...corporate, address: e.target.value })} />
-          <input className="input-terraa" placeholder="City" value={corporate.city || ''} onChange={(e) => setCorporate({ ...corporate, city: e.target.value })} />
-          <input className="input-terraa" placeholder="Postal Code" value={corporate.postalCode || ''} onChange={(e) => setCorporate({ ...corporate, postalCode: e.target.value })} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
+          {field('reservationsEmail', 'Reservations Email', { type: 'email' })}
+          {field('googleMapsUrl', 'Google Maps Link', { type: 'url', placeholder: 'https://maps.google.com/…' })}
+          {field('gstNumber', 'GST Number', { placeholder: 'e.g. 02ABACA2586K1ZS' })}
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '12px' }}>
+          <input required className="input-terraa" aria-label="Corporate address" placeholder="Corporate Address *" value={corporate.address || ''} onChange={(e) => setCorporate({ ...corporate, address: e.target.value })} />
+          <input className="input-terraa" aria-label="City" placeholder="City" value={corporate.city || ''} onChange={(e) => setCorporate({ ...corporate, city: e.target.value })} />
+          <input className="input-terraa" aria-label="State" placeholder="State" value={corporate.state || ''} onChange={(e) => setCorporate({ ...corporate, state: e.target.value })} />
+          <input className="input-terraa" aria-label="Postal code" placeholder="Postal Code" value={corporate.postalCode || ''} onChange={(e) => setCorporate({ ...corporate, postalCode: e.target.value })} />
+        </div>
+
+        <h4 className="serif" style={{ margin: '12px 0 0', fontSize: '20px' }}>Bank transfer details</h4>
+        <p style={{ margin: 0, fontSize: '13px', color: '#6B6B63' }}>
+          Shown on the Contact page in the “Pay by bank transfer” card. The card is hidden until the account number and IFSC are both filled in. Double-check every digit before saving.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
+          {field('bankAccountName', 'Account Name')}
+          {field('bankAccountNumber', 'Account Number')}
+          {field('bankAccountType', 'Account Type', { placeholder: 'Current' })}
+          {field('bankName', 'Bank')}
+          {field('bankBranch', 'Branch')}
+          {field('bankIfsc', 'IFSC')}
         </div>
         <button type="submit" className="btn-primary" style={{ justifySelf: 'start' }}>Save Corporate Contacts</button>
       </form>

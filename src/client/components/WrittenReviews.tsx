@@ -49,7 +49,7 @@ export function WrittenReviews({
         >
           <div>
             <p className="eyebrow">{eyebrow}</p>
-            <h2 className="serif" style={{ margin: 0, fontSize: '42px', lineHeight: 1.1, color: '#0E1A22' }}>
+            <h2 className="serif" style={{ margin: 0, fontSize: '34px', lineHeight: 1.1, color: '#0E1A22' }}>
               {heading}
             </h2>
           </div>
@@ -146,7 +146,7 @@ export function WrittenReviews({
                     )}
                   </div>
                   {rev.title && (
-                    <h3 className="serif" style={{ margin: '0 0 8px', fontSize: '24px', color: '#0E1A22' }}>
+                    <h3 className="serif" style={{ margin: '0 0 8px', fontSize: '20px', color: '#0E1A22' }}>
                       {rev.title}
                     </h3>
                   )}

@@ -3,7 +3,8 @@
 //
 // On every start it:
 //   1. switches to this folder, so dist/, public/ and storage/ are found whatever folder the host starts in;
-//   2. regenerates the Prisma client if it was built for a different database type than DATABASE_URL;
+//   2. regenerates the Prisma client if it was built for a different database type than DATABASE_URL,
+//      or from an older prisma/schema.prisma;
 //   3. applies pending database migrations (creates the tables on the first start);
 //   4. seeds the content if the database has no hotels yet (first start only);
 //   5. starts the server.
@@ -33,13 +34,35 @@ function run(label, args, timeoutMs) {
   return true;
 }
 
-function clientProvider() {
+function readGeneratedSchema() {
   try {
-    const schema = fs.readFileSync(path.join(__dirname, 'node_modules', '.prisma', 'client', 'schema.prisma'), 'utf8');
-    const m = schema.match(/provider\s*=\s*"(mysql|sqlite)"/);
-    return m ? m[1] : null;
+    return fs.readFileSync(path.join(__dirname, 'node_modules', '.prisma', 'client', 'schema.prisma'), 'utf8');
   } catch {
-    return null;
+    return '';
+  }
+}
+
+function clientProvider() {
+  const m = readGeneratedSchema().match(/provider\s*=\s*"(mysql|sqlite)"/);
+  return m ? m[1] : null;
+}
+
+// Models and fields only: comments, blank lines and spacing don't matter.
+function schemaShape(text) {
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\/\/.*$/, '').replace(/\s+/g, ' ').trim())
+    .filter((l) => l && !/^(output|binaryTargets|previewFeatures)\b/.test(l))
+    .join('\n');
+}
+
+// True when the installed client was generated from an older prisma/schema.prisma (e.g. new tables or columns).
+function clientIsStale() {
+  try {
+    const current = fs.readFileSync(path.join(__dirname, 'prisma', 'schema.prisma'), 'utf8');
+    return schemaShape(readGeneratedSchema()) !== schemaShape(current);
+  } catch {
+    return false;
   }
 }
 
@@ -93,6 +116,8 @@ async function prepareDatabase() {
 
   if (clientProvider() !== 'mysql') {
     run('Regenerating the database client for MySQL', [path.join(__dirname, 'scripts', 'run-prisma-generate.cjs')], 180000);
+  } else if (clientIsStale()) {
+    run('Regenerating the database client for the updated schema', [path.join(__dirname, 'scripts', 'run-prisma-generate.cjs')], 180000);
   }
 
   const migrate = () => run('Applying database migrations', [prismaCli, 'migrate', 'deploy', '--schema=prisma/schema.prisma'], 180000);
@@ -105,20 +130,30 @@ async function prepareDatabase() {
   }
 
   let hotels = -1;
+  let dbSeedVersion = '';
   try {
     // Loaded only now, after a possible regeneration above.
     const { PrismaClient } = require('@prisma/client');
     const prisma = new PrismaClient();
     hotels = await prisma.hotel.count();
+    const v = await prisma.websiteSetting.findUnique({ where: { settingKey: 'system.seedVersion' } });
+    dbSeedVersion = v ? String(v.settingValue || '') : '';
     await prisma.$disconnect();
   } catch (err) {
     console.error('[server.js] Could not check the database content:', err && err.message);
     return;
   }
 
-  if (hotels === 0) {
+  // Seed on the first start, and once more whenever prisma/seed-version.txt changes (new content or settings).
+  // The seed never overwrites admin edits; see prisma/seed.ts.
+  let codeSeedVersion = '';
+  try {
+    codeSeedVersion = fs.readFileSync(path.join(__dirname, 'prisma', 'seed-version.txt'), 'utf8').trim();
+  } catch {}
+  if (hotels === 0 || (codeSeedVersion && codeSeedVersion !== dbSeedVersion)) {
     const tsxCli = path.join(__dirname, 'node_modules', 'tsx', 'dist', 'cli.mjs');
-    if (fs.existsSync(tsxCli)) run('Seeding the database (first start)', [tsxCli, 'prisma/seed.ts'], 300000);
+    const label = hotels === 0 ? 'Seeding the database (first start)' : `Updating content (seed ${dbSeedVersion || 'none'} → ${codeSeedVersion})`;
+    if (fs.existsSync(tsxCli)) run(label, [tsxCli, 'prisma/seed.ts'], 300000);
     else console.error('[server.js] tsx not installed; run `npm run db:seed` manually.');
   }
 

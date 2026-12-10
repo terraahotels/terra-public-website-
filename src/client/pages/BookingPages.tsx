@@ -25,7 +25,7 @@ export function BookingCheckoutPage() {
       <section style={{ background: '#0E1A22', color: '#F4F0E8', padding: '56px 0 48px' }}>
         <div className="container-terraa">
           <p className="eyebrow-light">DIRECT RESERVATION REQUEST</p>
-          <h1 className="serif hero-title" style={{ margin: '0 0 12px', fontSize: '50px', lineHeight: 1.08 }}>
+          <h1 className="serif hero-title" style={{ margin: '0 0 12px', fontSize: '41px', lineHeight: 1.08 }}>
             Request Your Stay at Terraa Hotels
           </h1>
           <p style={{ margin: 0, maxWidth: '640px', color: 'rgba(244,240,232,0.8)', fontSize: '15.5px' }}>
@@ -159,7 +159,7 @@ export function BookingThankYouPage() {
           <div className="card-terraa" style={{ borderTop: '3px solid #A8262C', overflow: 'hidden' }}>
             <div style={{ background: '#0E1A22', color: '#F4F0E8', padding: '32px 34px' }}>
               <p className="eyebrow-light">REQUEST CONFIRMED IN OUR SYSTEM</p>
-              <h1 className="serif" style={{ margin: '0 0 10px', fontSize: '42px', lineHeight: 1.1, color: '#F4F0E8' }}>
+              <h1 className="serif" style={{ margin: '0 0 10px', fontSize: '34px', lineHeight: 1.1, color: '#F4F0E8' }}>
                 {headline}
               </h1>
               <p style={{ margin: 0, fontSize: '15px', color: 'rgba(244,240,232,0.82)', lineHeight: 1.6 }}>
@@ -346,7 +346,7 @@ export function ManageBookingPage() {
       <section style={{ background: '#0E1A22', color: '#F4F0E8', padding: '56px 0' }}>
         <div className="container-terraa">
           <p className="eyebrow-light">RESERVATION LOOKUP</p>
-          <h1 className="serif" style={{ margin: '0 0 10px', fontSize: '46px', color: '#F4F0E8' }}>
+          <h1 className="serif" style={{ margin: '0 0 10px', fontSize: '38px', color: '#F4F0E8' }}>
             Manage Your Confirmed Stay
           </h1>
           <p style={{ margin: 0, color: 'rgba(244,240,232,0.8)', maxWidth: '600px' }}>
@@ -401,7 +401,7 @@ export function ManageBookingPage() {
           {booking && (
             <div className="card-terraa" style={{ marginTop: '24px', padding: '28px' }}>
               <p className="eyebrow">{booking.bookingStatus}</p>
-              <h2 className="serif" style={{ margin: '0 0 8px', fontSize: '30px', color: '#0E1A22' }}>
+              <h2 className="serif" style={{ margin: '0 0 8px', fontSize: '25px', color: '#0E1A22' }}>
                 {booking.hotel?.name}
               </h2>
               <p style={{ margin: '0 0 12px', fontSize: '14px', color: '#4A4B44' }}>

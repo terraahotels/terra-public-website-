@@ -30,175 +30,94 @@ export function BookingSearchBar({
   );
 }
 
+const CARD_PIN = (
+  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15z" />
+    <circle cx="8" cy="6.5" r="1.8" />
+  </svg>
+);
+
+/** Hotel card (design-reference/pages/Hotels.dc.html): photo with type and place pills, details below. */
 export function HotelCard({ hotel }: { hotel: any }) {
   const { openBookingDrawer } = useSiteData();
-  const amenities: string[] = Array.isArray(hotel.amenities) ? hotel.amenities.slice(0, 4) : [];
   const isComingSoon = hotel.status === 'COMING_SOON';
+  const place: string = hotel.destination?.name || hotel.city || '';
 
   return (
-    <article
-      className="card-terraa lift"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-      }}
-    >
-      <Link
-        to={`/hotels/${hotel.slug}`}
-        style={{ display: 'block', height: '250px', overflow: 'hidden', position: 'relative', background: '#0E1A22' }}
-      >
+    <article className="hc">
+      <Link to={`/hotels/${hotel.slug}`} className="hc__img lift">
         <img
           className="img"
           loading="lazy"
+          decoding="async"
           src={hotel.heroImage || hotel.images?.[0]?.imageUrl || '/images/hotel-tree-valley.jpg'}
-          alt={hotel.heroAlt || hotel.name}
+          alt={hotel.heroAlt || hotel.images?.[0]?.altText || hotel.name}
           style={isComingSoon ? { filter: 'saturate(0.75) brightness(0.88)' } : undefined}
         />
-        <div
-          style={{
-            position: 'absolute',
-            top: '14px',
-            left: '14px',
-            right: '14px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          {hotel.category && <span className="badge-dark">{hotel.category}</span>}
-          {isComingSoon && (
-            <span
-              style={{
-                background: '#E6BE55',
-                color: '#0E1A22',
-                padding: '5px 10px',
-                fontSize: '10px',
-                fontWeight: 700,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-              }}
-            >
-              Opening Soon
-            </span>
-          )}
-        </div>
+        <span className="hc__shade" />
+        {hotel.category && <span className="hc__type">{String(hotel.category).toUpperCase()}</span>}
+        {isComingSoon && <span className="hc__soon">OPENING SOON</span>}
+        {place && (
+          <span className="hc__place">
+            {CARD_PIN}
+            {place.toUpperCase()}
+          </span>
+        )}
       </Link>
 
-      <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '8px',
-            marginBottom: '8px',
-          }}
-        >
-          <p className="eyebrow" style={{ margin: 0 }}>
-            {hotel.city}, {hotel.state}
+      <div className="hc__row">
+        <div>
+          <p className="hc__where">
+            {CARD_PIN}
+            <span>{hotel.city || place}</span>
+            {hotel.state && <span className="hc__state">· {hotel.state}</span>}
           </p>
-          {hotel.verifiedRating && (
-            <span
-              title={`${hotel.verifiedReviewCount} verified guest review(s)`}
-              style={{
-                fontSize: '11px',
-                fontWeight: 700,
-                color: '#0E1A22',
-                background: '#F4F0E8',
-                padding: '4px 8px',
-                border: '1px solid #DAD3C4',
-              }}
-            >
-              ★ {hotel.verifiedRating} ({hotel.verifiedReviewCount})
-            </span>
-          )}
+          <h2 className="hc__name serif">
+            <Link to={`/hotels/${hotel.slug}`}>{String(hotel.name).replace(/\s+by\s+Terraa\s+Hotels\s*$/i, '')}</Link>
+          </h2>
+          <p className="hc__by">By Terraa Hotels</p>
+          {hotel.shortDescription && <p className="hc__desc">{hotel.shortDescription}</p>}
         </div>
-
-        <h3 className="serif" style={{ margin: '0 0 10px', fontSize: '28px', lineHeight: 1.15 }}>
-          <Link to={`/hotels/${hotel.slug}`} style={{ color: '#0E1A22', textDecoration: 'none' }}>
-            {hotel.name}
-          </Link>
-        </h3>
-
-        <p style={{ margin: '0 0 16px', fontSize: '14px', lineHeight: 1.65, color: '#4A4B44', flex: 1 }}>
-          {hotel.shortDescription}
-        </p>
-
-        {amenities.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '18px' }}>
-            {amenities.map((am) => (
-              <span
-                key={am}
-                style={{
-                  fontSize: '11px',
-                  color: '#4A4B44',
-                  background: '#F4F0E8',
-                  border: '1px solid #E6E0D4',
-                  padding: '4px 9px',
-                }}
-              >
-                {am}
-              </span>
-            ))}
+        {!isComingSoon && hotel.startingPrice ? (
+          <div className="hc__price">
+            <p>From</p>
+            <p className="serif tabular">{formatInr(hotel.startingPrice)}</p>
+            <p>per night</p>
           </div>
+        ) : null}
+      </div>
+
+      <div className="hc__foot">
+        <span className="hc__rating">
+          {hotel.verifiedRating ? (
+            <>
+              Guest rating <strong>★ {hotel.verifiedRating}</strong> · {hotel.verifiedReviewCount} reviews
+            </>
+          ) : isComingSoon ? (
+            'Register your interest'
+          ) : !hotel.startingPrice ? (
+            'Tariffs on request'
+          ) : null}
+        </span>
+        <Link to={`/hotels/${hotel.slug}`} className="ul">
+          View hotel
+        </Link>
+        {!isComingSoon && (
+          <button
+            type="button"
+            className="hc__btn"
+            onClick={() =>
+              openBookingDrawer({
+                hotelSlug: hotel.slug,
+                hotelId: hotel.id,
+                hotelName: hotel.name,
+                sourcePage: 'HOTELS_LIST',
+              })
+            }
+          >
+            Check availability
+          </button>
         )}
-
-        <div
-          style={{
-            paddingTop: '16px',
-            borderTop: '1px solid #E6E0D4',
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '12px',
-          }}
-        >
-          <div>
-            {isComingSoon ? (
-              <span style={{ fontSize: '12px', color: '#7A6334', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                Register Interest
-              </span>
-            ) : hotel.startingPrice ? (
-              <>
-                <span style={{ display: 'block', fontSize: '10px', color: '#6B6B63', textTransform: 'uppercase', letterSpacing: '0.12em' }}>
-                  Indicative from
-                </span>
-                <strong className="tabular" style={{ fontSize: '18px', color: '#0E1A22' }}>
-                  {formatInr(hotel.startingPrice)}
-                </strong>
-                <span style={{ fontSize: '12px', color: '#6B6B63' }}> / night</span>
-              </>
-            ) : (
-              <span style={{ fontSize: '12px', color: '#6B6B63' }}>Tariffs on request</span>
-            )}
-          </div>
-
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <Link to={`/hotels/${hotel.slug}`} className="btn-outline" style={{ padding: '10px 14px', fontSize: '11px' }}>
-              Explore
-            </Link>
-            {!isComingSoon && (
-              <button
-                type="button"
-                onClick={() =>
-                  openBookingDrawer({
-                    hotelSlug: hotel.slug,
-                    hotelId: hotel.id,
-                    hotelName: hotel.name,
-                    sourcePage: 'HOTELS_LIST',
-                  })
-                }
-                className="btn-crimson"
-                style={{ padding: '10px 14px', fontSize: '11px' }}
-              >
-                Request Stay
-              </button>
-            )}
-          </div>
-        </div>
       </div>
     </article>
   );

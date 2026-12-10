@@ -268,6 +268,7 @@ export async function preloadPublicRouteData(
           name: d.name,
           count: d._count.hotels,
         })),
+        totalStays: enriched.length,
       },
     });
 
@@ -323,6 +324,10 @@ export async function preloadPublicRouteData(
         experiences: {
           where: { status: 'PUBLISHED' },
           orderBy: { sortOrder: 'asc' },
+        },
+        downloads: {
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+          select: { id: true, title: true, description: true, fileUrl: true, fileSize: true },
         },
       },
     });
@@ -466,17 +471,21 @@ export async function preloadPublicRouteData(
       include: {
         hotels: {
           where: { status: 'PUBLISHED' },
-          select: { id: true, name: true, slug: true, category: true },
+          select: { id: true, name: true, slug: true, category: true, sortOrder: true },
           orderBy: { sortOrder: 'asc' },
         },
         _count: { select: { hotels: { where: { status: 'PUBLISHED' } } } },
       },
       orderBy: [{ featured: 'desc' }, { name: 'asc' }],
     });
-    baseInitialData.destinationsListing = destWithHotels.map((d) => ({
-      ...d,
-      hotelCount: d._count.hotels,
-    }));
+    // Same order as the hotels list: a destination sits where its first hotel sits.
+    const firstHotel = (d: (typeof destWithHotels)[number]) => (d.hotels.length ? Math.min(...d.hotels.map((h) => h.sortOrder)) : 9999);
+    baseInitialData.destinationsListing = [...destWithHotels]
+      .sort((a, b) => firstHotel(a) - firstHotel(b))
+      .map((d) => ({
+        ...d,
+        hotelCount: d._count.hotels,
+      }));
     seo = {
       title: 'Destinations in Himachal Pradesh | Terraa Hotels',
       description:
@@ -723,10 +732,20 @@ export async function preloadPublicRouteData(
         whatsappNumber: true,
         email: true,
         reservationEmail: true,
+        latitude: true,
+        longitude: true,
+        destination: { select: { name: true } },
       },
       orderBy: { sortOrder: 'asc' },
     });
-    baseInitialData.contactPage = { corporate: contact, properties };
+    baseInitialData.contactPage = {
+      corporate: contact,
+      properties: properties.map((p) => ({
+        ...p,
+        latitude: p.latitude ? Number(p.latitude) : null,
+        longitude: p.longitude ? Number(p.longitude) : null,
+      })),
+    };
     seo = {
       title: 'Contact Us & Reservations | Terraa Hotels',
       description: 'Reach the Terraa Hotels reservations desk or individual property teams across Himachal Pradesh.',

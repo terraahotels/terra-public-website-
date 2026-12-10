@@ -4,10 +4,12 @@ import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
 import { VideoReviewsSlider } from '../components/VideoReviewsSlider';
 import { WrittenReviews } from '../components/WrittenReviews';
+import { BookingWidget } from '../components/BookingWidget';
 import { useSiteData } from '../context/SiteDataContext';
 
 /**
- * Home — Variation 4 "Destination Index" (design-reference/pages/Main.dc.html).
+ * Home — "Hero A glass" (design-reference/pages/Main.dc.html): full-screen hotel slider,
+ * overlapping booking card, location filter and hotel cards.
  * All hotels, destinations, counts, reviews and posts come from the database (SSR preload or API).
  */
 
@@ -21,12 +23,15 @@ function hotelImage(h: any): string {
   return h?.images?.[0]?.imageUrl || h?.heroImage || '/images/hotel-tree-valley.jpg';
 }
 
-function stayCountLabel(items: any[]): string {
-  const n = items.length;
-  if (!n) return '';
-  const allCamps = items.every((h) => /camp/i.test(h.category || ''));
-  if (allCamps) return `${n} ${n === 1 ? 'CAMP' : 'CAMPS'}`;
-  return `${n} ${n === 1 ? 'HOTEL' : 'HOTELS'}`;
+const PIN = (
+  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15z" />
+    <circle cx="8" cy="6.5" r="1.8" />
+  </svg>
+);
+
+function placeName(h: any): string {
+  return String(h?.destination?.name || h?.city || '');
 }
 
 export function HomePage() {
@@ -94,39 +99,42 @@ export function HomePage() {
   }, [homeData, hotels]);
 
   const destCount = destinations.length;
-  const current = destinations[active] || null;
+  const slides = hotels.slice(0, 8);
+  const slideCount = slides.length;
+  const cur = slides[active] || null;
 
   // Auto-advance every 6.5s until the visitor interacts; paused while the drawer is open
   useEffect(() => {
-    if (!auto || destCount < 2 || bookingDrawer.open) return;
+    if (!auto || slideCount < 2 || bookingDrawer.open) return;
     const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return;
-    const t = window.setInterval(() => setActive((i) => (i + 1) % destCount), AUTO_ADVANCE_MS);
+    const t = window.setInterval(() => setActive((i) => (i + 1) % slideCount), AUTO_ADVANCE_MS);
     return () => window.clearInterval(t);
-  }, [auto, destCount, bookingDrawer.open]);
+  }, [auto, slideCount, bookingDrawer.open]);
 
   const pick = (i: number) => {
     if (!touchedRef.current) touchedRef.current = true;
     setAuto(false);
-    setActive(i);
+    setActive(((i % slideCount) + slideCount) % slideCount);
   };
 
   const filterTabs = useMemo(() => {
-    const seen = new Map<string, string>();
+    const seen = new Map<string, { name: string; count: number }>();
     for (const h of hotels) {
-      if (h.destination?.slug) seen.set(h.destination.slug, h.destination.name);
+      const slug = h.destination?.slug;
+      if (!slug) continue;
+      const e = seen.get(slug) || { name: h.destination.name, count: 0 };
+      e.count += 1;
+      seen.set(slug, e);
     }
-    return [{ slug: 'ALL', name: 'All' }, ...Array.from(seen.entries()).map(([slug, name]) => ({ slug, name }))];
+    return [
+      { slug: 'ALL', name: 'All locations', count: hotels.length },
+      ...Array.from(seen.entries()).map(([slug, v]) => ({ slug, name: v.name, count: v.count })),
+    ];
   }, [hotels]);
+  const filterLabel = (filterTabs.find((t) => t.slug === filter)?.name || 'All locations').toUpperCase();
 
   const visibleHotels = filter === 'ALL' ? hotels : hotels.filter((h) => h.destination?.slug === filter);
-
-  const checkRates = () =>
-    openBookingDrawer({
-      sourcePage: 'HOME_DRAWER',
-      hotelSlug: current?.stays?.length === 1 ? current.stays[0].slug : undefined,
-      destination: current?.name,
-    });
 
   const experienceTiles =
     experiences.length > 0
@@ -152,73 +160,93 @@ export function HomePage() {
     <div className="hm">
       <SiteHeader solid={false} />
 
-      {/* 1. DESTINATION INDEX HERO */}
-      <section className="hm-hero" aria-label="Terraa destinations">
-        {destinations.map((d, i) => (
+      {/* 1. HERO A — full-screen hotel slider */}
+      <section className="ha-hero" aria-roledescription="carousel" aria-label="Terraa hotels">
+        {slides.map((h, i) => (
           <img
-            key={d.slug}
-            className={`hm-hero__img ${i === active ? 'is-on' : ''}`}
-            src={d.heroImage || hotelImage(d.stays?.[0])}
-            alt={i === active ? d.heroImageAlt || d.name : ''}
+            key={h.id}
+            className={`ha-hero__img ${i === active ? 'is-on' : ''}`}
+            src={hotelImage(h)}
+            alt={i === active ? h.images?.[0]?.altText || `${shortHotelName(h.name)}, ${placeName(h)}` : ''}
             aria-hidden={i === active ? undefined : true}
-            {...(i === 0 ? { fetchpriority: 'high', loading: 'eager' as const } : { loading: 'eager' as const })}
+            {...(i === 0 ? { fetchpriority: 'high', loading: 'eager' as const } : { loading: 'lazy' as const })}
             decoding="async"
           />
         ))}
-        <div className="hm-hero__shade" />
+        <div className="ha-hero__shade" />
+        <div className="ha-hero__glow" />
 
-        <div className="hm-hero__index pad">
-          <p className="hm-hero__k">MULTIPLE DESTINATIONS. ONE TRUSTED STAY.</p>
-          <p className="hm-hero__lead serif">Choose where you wake up in the Himalaya —</p>
-          <h1 className="sr-only">Terraa Hotels — stays across Himachal Pradesh</h1>
-          <ul className="hm-hero__list" aria-label="Destinations">
-            {destinations.map((d, i) => (
-              <li key={d.slug}>
-                <button
-                  type="button"
-                  className={`hm-hero__dest ${i === active ? 'is-on' : ''}`}
-                  aria-current={i === active ? 'true' : undefined}
-                  onMouseEnter={() => pick(i)}
-                  onFocus={() => pick(i)}
-                  onClick={() => pick(i)}
-                >
-                  <span className="hm-hero__n">{`0${i + 1}`}</span>
-                  <span className="hm-hero__name serif">{d.name}</span>
-                  <span className="hm-hero__count hide-md">{stayCountLabel(d.stays)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className="hm-hero__mobile-cta" onClick={checkRates}>
-            CHECK RATES
-          </button>
+        <div className="ha-hero__content" aria-live={auto ? 'off' : 'polite'}>
+          {cur ? (
+            <>
+              <p className="ha-hero__pill">{String(cur.category || 'Hotel').toUpperCase()} · TERRAA HOTELS</p>
+              <h1 className="ha-hero__title serif">{shortHotelName(cur.name)}</h1>
+              {cur.shortDescription && <p className="ha-hero__line">{cur.shortDescription}</p>}
+              <div className="ha-hero__row">
+                {placeName(cur) && (
+                  <span className="ha-hero__place">
+                    <span className="ha-hero__pin">{PIN}</span>
+                    {placeName(cur)}
+                  </span>
+                )}
+                <Link to={`/hotels/${cur.slug}`} className="ha-hero__btn">
+                  EXPLORE HOTEL
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="ha-hero__pill">TERRAA HOTELS</p>
+              <h1 className="ha-hero__title serif">Stays across Himachal Pradesh</h1>
+            </>
+          )}
         </div>
 
-        {current && (
-          <div className="hm-hero__card hide-md" aria-live="polite">
-            {current.state && <p className="hm-hero__region">{String(current.state).toUpperCase()}</p>}
-            <p className="hm-hero__cname serif">{current.name}</p>
-            {current.shortDescription && <p className="hm-hero__line">{current.shortDescription}</p>}
-            {current.stays?.length > 0 && (
-              <p className="hm-hero__stays">{current.stays.map((h: any) => shortHotelName(h.name)).join(' · ')}</p>
-            )}
-            <div className="hm-hero__links">
-              <Link to={`/destinations/${current.slug}`}>EXPLORE {String(current.name).toUpperCase()}</Link>
-              <button type="button" onClick={checkRates}>
-                CHECK RATES
-              </button>
+        {slideCount > 1 && (
+          <>
+            <button type="button" className="ha-hero__arrow is-prev" aria-label="Previous hotel" onClick={() => pick(active - 1)}>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M10 3L5 8l5 5" />
+              </svg>
+            </button>
+            <button type="button" className="ha-hero__arrow is-next" aria-label="Next hotel" onClick={() => pick(active + 1)}>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M6 3l5 5-5 5" />
+              </svg>
+            </button>
+            <div className="ha-hero__nav">
+              <div className="ha-hero__thumbs hide-md">
+                {slides.map((h, i) => (
+                  <button
+                    key={h.id}
+                    type="button"
+                    className={i === active ? 'is-on' : ''}
+                    aria-label={`Show ${shortHotelName(h.name)}`}
+                    aria-current={i === active ? 'true' : undefined}
+                    onClick={() => pick(i)}
+                  >
+                    <img src={hotelImage(h)} alt="" loading="lazy" decoding="async" />
+                  </button>
+                ))}
+              </div>
+              <div className="ha-hero__dots" aria-hidden="true">
+                {slides.map((h, i) => (
+                  <span key={h.id} className={i === active ? 'is-on' : ''} />
+                ))}
+              </div>
             </div>
-          </div>
+            <p className="ha-hero__count" aria-hidden="true">
+              {String(active + 1).padStart(2, '0')} / {String(slideCount).padStart(2, '0')}
+            </p>
+          </>
         )}
-
-        <div className="hm-hero__prog" aria-hidden="true">
-          <span style={{ width: destCount ? `${((active + 1) / destCount) * 100}%` : '0%' }} />
-        </div>
-        <a href="#hotels" className="hm-hero__scroll hide-md">
-          <span />
-          SCROLL TO DISCOVER
-        </a>
       </section>
+
+      <div className="ha-book pad">
+        <div className="ha-book__card">
+          <BookingWidget layout="bar" tone="light" sourcePage="HOME_HERO" />
+        </div>
+      </div>
 
       {/* 2. INTRO + STATS (counts from the database) */}
       <section className="hm-intro pad">
@@ -246,17 +274,15 @@ export function HomePage() {
         )}
       </section>
 
-      {/* 3. HOTEL GRID + DESTINATION FILTER + COMING SOON */}
+      {/* 3. LOCATION FILTER + HOTEL CARDS + COMING SOON */}
       <section id="hotels" className="hm-hotels pad">
-        <div className="hm-head">
-          <div>
-            <p className="lbl">OUR HOTELS</p>
-            <h2 className="serif hm-h2">
-              Terraa <em>accommodations.</em>
-            </h2>
-          </div>
-          {filterTabs.length > 2 && (
-            <div role="group" aria-label="Filter hotels" className="hm-tabs">
+        {filterTabs.length > 2 && (
+          <div className="ha-loc">
+            <span className="ha-loc__label">
+              <span className="ha-loc__pin">{PIN}</span>
+              Choose a location
+            </span>
+            <div role="group" aria-label="Filter hotels by location" className="ha-loc__pills">
               {filterTabs.map((t) => (
                 <button
                   key={t.slug}
@@ -265,22 +291,46 @@ export function HomePage() {
                   className={filter === t.slug ? 'is-on' : ''}
                   onClick={() => setFilter(t.slug)}
                 >
-                  {t.name.toUpperCase()}
+                  {t.name}
+                  <span>{t.count}</span>
                 </button>
               ))}
             </div>
-          )}
+          </div>
+        )}
+        <div className="hm-head">
+          <div>
+            <p className="lbl">OUR HOTELS · {filterLabel}</p>
+            <h2 className="serif hm-h2">
+              Terraa <em>accommodations.</em>
+            </h2>
+          </div>
+          <Link className="ul" to="/hotels">
+            VIEW ALL HOTELS
+          </Link>
         </div>
-        <div className="hm-grid">
+        <div className="ha-grid">
           {visibleHotels.map((h) => (
-            <Link key={h.id} to={`/hotels/${h.slug}`} className="hm-tile lift">
+            <Link key={h.id} to={`/hotels/${h.slug}`} className="ha-card lift">
               <img className="img" src={hotelImage(h)} alt={h.images?.[0]?.altText || h.name} loading="lazy" decoding="async" />
-              <span className="hm-tile__shade" />
-              {h.category && <span className="hm-tile__type">{String(h.category).toUpperCase()}</span>}
-              <span className="hm-tile__txt">
-                <span className="hm-tile__place">{String(h.destination?.name || h.city || '').toUpperCase()}</span>
-                <span className="hm-tile__name serif">{shortHotelName(h.name)}</span>
-                <span className="hm-tile__by">BY TERRAA HOTELS</span>
+              <span className="ha-card__shade" />
+              {h.category && <span className="ha-card__type">{String(h.category).toUpperCase()}</span>}
+              <span className="ha-card__txt">
+                {placeName(h) && (
+                  <span className="ha-card__place">
+                    {PIN}
+                    {placeName(h).toUpperCase()}
+                  </span>
+                )}
+                <span className="ha-card__name">{shortHotelName(h.name)}</span>
+                <span className="ha-card__foot">
+                  <span>By Terraa Hotels · {h.state || 'Himachal Pradesh'}</span>
+                  <span className="ha-card__arr" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M4 12L12 4M6 4h6v6" />
+                    </svg>
+                  </span>
+                </span>
               </span>
             </Link>
           ))}

@@ -15,6 +15,11 @@ router.get(
     const destinations = await prisma.destination.findMany({
       where: { status: 'PUBLISHED' },
       include: {
+        hotels: {
+          where: { status: 'PUBLISHED' },
+          select: { id: true, name: true, slug: true, category: true, sortOrder: true },
+          orderBy: { sortOrder: 'asc' },
+        },
         _count: {
           select: {
             hotels: { where: { status: 'PUBLISHED' } },
@@ -24,12 +29,15 @@ router.get(
       orderBy: [{ featured: 'desc' }, { name: 'asc' }],
     });
 
+    const firstHotel = (d: (typeof destinations)[number]) => (d.hotels.length ? Math.min(...d.hotels.map((h) => h.sortOrder)) : 9999);
     res.json({
       success: true,
-      data: destinations.map((d) => ({
-        ...d,
-        hotelCount: d._count.hotels,
-      })),
+      data: [...destinations]
+        .sort((a, b) => firstHotel(a) - firstHotel(b))
+        .map((d) => ({
+          ...d,
+          hotelCount: d._count.hotels,
+        })),
     });
   })
 );

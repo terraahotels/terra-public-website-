@@ -321,7 +321,11 @@ export const contactSettingsSchema = z.object({
   supportPhone: z.string().max(60).optional().nullable(),
   whatsapp: z.string().max(60).optional().nullable(),
   email: z.string().trim().email().max(191),
-  reservationsEmail: z.string().email().max(191).optional().nullable(),
+  reservationsEmail: z
+    .union([z.string().trim().email().max(191), z.literal('')])
+    .optional()
+    .nullable()
+    .transform((v) => v || null),
   address: z.string().trim().min(5),
   city: z.string().max(120).optional().nullable(),
   state: z.string().max(120).optional().nullable(),
@@ -338,6 +342,28 @@ export const contactSettingsSchema = z.object({
       linkedin: z.string().optional(),
     })
     .default({}),
+  // Contact page: GST and the "Pay by bank transfer" card. Leave empty to hide.
+  gstNumber: z.string().trim().max(30).optional().nullable(),
+  bankAccountName: z.string().trim().max(191).optional().nullable(),
+  bankAccountNumber: z.string().trim().max(40).optional().nullable(),
+  bankAccountType: z.string().trim().max(40).optional().nullable(),
+  bankName: z.string().trim().max(120).optional().nullable(),
+  bankBranch: z.string().trim().max(120).optional().nullable(),
+  bankIfsc: z.string().trim().max(20).optional().nullable(),
+});
+
+export const hotelDownloadSchema = z.object({
+  title: z.string().trim().min(2).max(150),
+  description: z.string().trim().max(255).optional().nullable(),
+  // An uploaded file (/uploads/...) or an https link; never javascript: or data: URLs.
+  fileUrl: z
+    .string()
+    .trim()
+    .min(3)
+    .max(500)
+    .refine((v) => /^\/(?!\/)/.test(v) || /^https?:\/\//i.test(v), 'Use an uploaded file or an http(s) link.'),
+  fileSize: z.coerce.number().int().min(0).optional().nullable(),
+  sortOrder: z.coerce.number().int().default(0),
 });
 
 export const reviewSchema = z.object({

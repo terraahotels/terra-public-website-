@@ -224,7 +224,7 @@ describe('SiteHeader', () => {
   it('opens the full-screen menu, traps it as a dialog and closes on Escape', async () => {
     renderWithSite(<SiteHeader />, '/hotels');
 
-    expect(screen.getAllByText('TERRAA HOTELS').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('TERRAA').length).toBeGreaterThan(0);
     const menuBtn = screen.getByRole('button', { name: 'Open menu' });
     expect(menuBtn).toHaveAttribute('aria-expanded', 'false');
 
@@ -246,7 +246,7 @@ describe('SiteHeader', () => {
 });
 
 describe('HotelCard', () => {
-  it('shows real data and a Request Stay action instead of a booking promise', () => {
+  it('shows real data and a Check availability request action instead of a booking promise', () => {
     renderWithSite(
       <HotelCard
         hotel={{
@@ -263,9 +263,9 @@ describe('HotelCard', () => {
         }}
       />
     );
-    expect(screen.getByText('Tree Valley by Terraa Hotels')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '/hotels/tree-valley-manali');
-    expect(screen.getByRole('button', { name: 'Request Stay' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tree Valley' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View hotel' })).toHaveAttribute('href', '/hotels/tree-valley-manali');
+    expect(screen.getByRole('button', { name: 'Check availability' })).toBeInTheDocument();
     expect(screen.queryByText(/★/)).not.toBeInTheDocument(); // no rating without verified reviews
   });
 });

@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
 import { HotelCard } from '../components/SharedWidgets';
+import { PageHero } from '../components/PageHero';
 import { useSiteData } from '../context/SiteDataContext';
 
 // ============================================================================
@@ -25,52 +26,84 @@ export function DestinationsPage() {
     }
   }, []);
 
+  const [heroIdx, setHeroIdx] = useState(0);
+  const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+  const shortName = (n: string) => String(n).replace(/\s+by\s+Terraa\s+Hotels\s*$/i, '');
+  const countLabel = (d: any) => {
+    const n = d.hotelCount ?? d.hotels?.length ?? 0;
+    const camps = (d.hotels || []).length > 0 && (d.hotels || []).every((h: any) => /camp/i.test(h.category || ''));
+    return `${n} TERRAA ${camps ? (n === 1 ? 'CAMP' : 'CAMPS') : n === 1 ? 'HOTEL' : 'HOTELS'}`;
+  };
+
   return (
     <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
-      <SiteHeader />
-      <section className="container-terraa" style={{ paddingTop: '56px', paddingBottom: '40px', textAlign: 'center' }}>
-        <p style={{ margin: '0 0 18px', fontSize: '13px', color: '#6B6B63' }}>
-          <Link to="/" style={{ color: 'inherit', textDecoration: 'none' }}>Home</Link> / Destinations
-        </p>
-        <p className="lbl">ACROSS INDIA</p>
-        <h1 className="serif" style={{ margin: '0 0 14px', fontSize: '60px', lineHeight: 1.04 }}>
-          Explore by Destination
-        </h1>
-        <p style={{ margin: '0 auto', maxWidth: '580px', fontSize: '16px', lineHeight: 1.7, color: '#4A4B44' }}>
-          Royal lakefront cities, snow-crowned Himalayan valleys, sunlit Konkan beaches, and misty coffee estates.
-        </p>
+      <SiteHeader solid={false} />
+
+      <section className="dl-hero">
+        {(destinations.length ? destinations : [{ id: 'x', heroImage: '/images/mood-hero-manali-peaks.jpg' }]).map((d: any, i: number) => (
+          <img
+            key={d.id}
+            className={`dl-hero__img ${i === heroIdx ? 'is-on' : ''}`}
+            src={d.heroImage}
+            alt={i === heroIdx ? d.heroImageAlt || d.name || '' : ''}
+            aria-hidden={i === heroIdx ? undefined : true}
+            decoding="async"
+          />
+        ))}
+        <div className="ph__shade" />
+        <div className="ph__in pad" style={{ paddingBottom: '64px' }}>
+          <nav className="ph__crumbs" aria-label="Breadcrumb">
+            <Link to="/">Home</Link> / <span aria-current="page">Destinations</span>
+          </nav>
+          <p className="ph__k">HIMACHAL PRADESH</p>
+          <h1 className="ph__title serif" style={{ marginBottom: '40px' }}>
+            {destinations.length > 1 && destinations.length <= 10 ? `${WORDS[destinations.length]} valleys,` : 'Himalayan valleys,'}
+            <br />
+            <em>one trusted stay.</em>
+          </h1>
+          {destinations.length > 0 && (
+            <div className="dl-hero__names">
+              {destinations.map((d, i) => (
+                <a
+                  key={d.id}
+                  href={`#${d.slug}`}
+                  className={i === heroIdx ? 'is-on' : ''}
+                  onMouseEnter={() => setHeroIdx(i)}
+                  onFocus={() => setHeroIdx(i)}
+                >
+                  {d.name}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
-      <section className="container-terraa" style={{ paddingBottom: '84px' }}>
+      <section className="pad dl-rows">
         {loading ? (
-          <p style={{ textAlign: 'center', padding: '48px 0' }}>Loading destinations...</p>
+          <p style={{ textAlign: 'center', padding: '48px 0' }}>Loading destinations…</p>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(360px, 100%), 1fr))', gap: '32px' }}>
-            {destinations.map((d) => (
-              <Link
-                key={d.id}
-                to={`/destinations/${d.slug}`}
-                className="card-terraa lift"
-                style={{ textDecoration: 'none', color: '#24251F', display: 'block' }}
-              >
-                <div style={{ height: '280px', overflow: 'hidden' }}>
-                  <img className="img" loading="lazy" src={d.heroImage} alt={d.heroImageAlt || d.name} />
-                </div>
-                <div style={{ padding: '28px' }}>
-                  <p className="lbl">
-                    {d.state || 'INDIA'} · {d.hotelCount ?? 0} {d.hotelCount === 1 ? 'PROPERTY' : 'PROPERTIES'}
-                  </p>
-                  <h2 className="serif" style={{ margin: '0 0 10px', fontSize: '34px' }}>{d.name}</h2>
-                  <p style={{ margin: '0 0 18px', fontSize: '14px', lineHeight: 1.65, color: '#4A4B44' }}>
-                    {d.shortDescription || d.description.slice(0, 150)}
-                  </p>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#14232E', letterSpacing: '.06em' }}>
-                    EXPLORE DESTINATION →
-                  </span>
-                </div>
+          destinations.map((d, i) => (
+            <article key={d.id} id={d.slug} className={`dl-row ${i % 2 ? 'is-rev' : ''}`}>
+              <Link to={`/destinations/${d.slug}`} className="dl-row__img lift">
+                <img className="img" loading="lazy" decoding="async" src={d.heroImage} alt={d.heroImageAlt || d.name} />
               </Link>
-            ))}
-          </div>
+              <div className="dl-row__txt">
+                <p className="lbl">
+                  {String(i + 1).padStart(2, '0')} · {String(d.state || 'Himachal Pradesh').toUpperCase()}
+                </p>
+                <h2 className="serif">{d.name}</h2>
+                <p className="dl-row__intro">{d.shortDescription || String(d.description || '').slice(0, 220)}</p>
+                <p className="dl-row__count">{countLabel(d)}</p>
+                {(d.hotels || []).length > 0 && (
+                  <p className="dl-row__hotels serif">{d.hotels.map((h: any) => shortName(h.name)).join(' · ')}</p>
+                )}
+                <Link className="ul" to={`/destinations/${d.slug}`}>
+                  EXPLORE {String(d.name).toUpperCase()}
+                </Link>
+              </div>
+            </article>
+          ))
         )}
       </section>
       <SiteFooter />
@@ -111,7 +144,7 @@ export function DestinationDetailPage() {
       <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
         <SiteHeader />
         <div className="container-terraa" style={{ padding: '96px 40px', textAlign: 'center' }}>
-          <p className="serif" style={{ fontSize: '32px' }}>Loading destination guide...</p>
+          <p className="serif" style={{ fontSize: '26px' }}>Loading destination guide...</p>
         </div>
         <SiteFooter />
       </div>
@@ -123,7 +156,7 @@ export function DestinationDetailPage() {
       <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
         <SiteHeader />
         <div className="container-terraa" style={{ padding: '96px 40px', textAlign: 'center' }}>
-          <h1 className="serif" style={{ fontSize: '44px' }}>Destination Not Found</h1>
+          <h1 className="serif" style={{ fontSize: '36px' }}>Destination Not Found</h1>
           <Link to="/destinations" className="btn-primary">All Destinations</Link>
         </div>
         <SiteFooter />
@@ -139,39 +172,24 @@ export function DestinationDetailPage() {
 
   return (
     <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
-      <SiteHeader />
+      <SiteHeader solid={false} />
 
-      {/* Hero */}
-      <section style={{ position: 'relative', minHeight: '440px', background: '#0E1A22', color: '#F4F0E8', display: 'flex', alignItems: 'flex-end' }}>
-        <img
-          src={dest.heroImage}
-          alt={dest.heroImageAlt || dest.name}
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.5 }}
-        />
-        <div className="container-terraa" style={{ position: 'relative', zIndex: 2, width: '100%', padding: '64px 40px' }}>
-          <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'rgba(244,240,232,0.85)' }}>
-            <Link to="/" style={{ color: 'inherit', textDecoration: 'none' }}>Home</Link> /{' '}
-            <Link to="/destinations" style={{ color: 'inherit', textDecoration: 'none' }}>Destinations</Link> /{' '}
-            {dest.name}
-          </p>
-          <p className="lbl" style={{ color: '#E6BE55' }}>{dest.state || 'INDIA'}</p>
-          <h1 className="serif" style={{ margin: '0 0 12px', fontSize: '58px', lineHeight: 1.04, color: '#F4F0E8' }}>
-            {dest.name}
-          </h1>
-          {dest.shortDescription && (
-            <p style={{ margin: 0, maxWidth: '640px', fontSize: '17px', lineHeight: 1.65 }}>
-              {dest.shortDescription}
-            </p>
-          )}
-        </div>
-      </section>
+      <PageHero
+        image={dest.heroImage}
+        imageAlt={dest.heroImageAlt || dest.name}
+        height={820}
+        crumbs={[{ label: 'Home', to: '/' }, { label: 'Destinations', to: '/destinations' }, { label: dest.name }]}
+        kicker={`${dest.state || 'Himachal Pradesh'}`.toUpperCase()}
+        title={<em>{dest.name}</em>}
+        lead={dest.shortDescription || undefined}
+      />
 
       {/* Introduction & Travel Information */}
       <section className="container-terraa" style={{ paddingTop: '64px', paddingBottom: '56px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '48px' }}>
           <div>
             <p className="lbl">DESTINATION OVERVIEW</p>
-            <h2 className="serif" style={{ margin: '0 0 16px', fontSize: '38px' }}>
+            <h2 className="serif" style={{ margin: '0 0 16px', fontSize: '31px' }}>
               Discovering {dest.name}
             </h2>
             <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.8, color: '#4A4B44', whiteSpace: 'pre-line' }}>
@@ -181,7 +199,7 @@ export function DestinationDetailPage() {
 
           <div className="card-terraa" style={{ padding: '32px' }}>
             <p className="lbl">ESSENTIAL TRAVEL NOTES</p>
-            <h3 className="serif" style={{ margin: '0 0 18px', fontSize: '28px' }}>Planning Your Arrival</h3>
+            <h3 className="serif" style={{ margin: '0 0 18px', fontSize: '23px' }}>Planning Your Arrival</h3>
             <div style={{ display: 'grid', gap: '12px', fontSize: '14px', lineHeight: 1.6 }}>
               {travelInfo.bestTime && <p style={{ margin: 0 }}><strong>Best Season:</strong> {travelInfo.bestTime}</p>}
               {travelInfo.nearestAirport && <p style={{ margin: 0 }}><strong>Air Access:</strong> {travelInfo.nearestAirport}</p>}
@@ -195,7 +213,7 @@ export function DestinationDetailPage() {
       {/* Available Terraa Hotels */}
       <section className="container-terraa" style={{ paddingBottom: '68px' }}>
         <p className="lbl">WHERE TO STAY</p>
-        <h2 className="serif" style={{ margin: '0 0 28px', fontSize: '42px' }}>
+        <h2 className="serif" style={{ margin: '0 0 28px', fontSize: '34px' }}>
           Terraa Hotels in {dest.name}
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(330px, 100%), 1fr))', gap: '28px' }}>
@@ -210,12 +228,12 @@ export function DestinationDetailPage() {
         <section style={{ background: '#ECE6DA', paddingTop: '64px', paddingBottom: '64px' }}>
           <div className="container-terraa">
             <p className="lbl">AROUND THE REGION</p>
-            <h2 className="serif" style={{ margin: '0 0 28px', fontSize: '38px' }}>Local Highlights &amp; Excursions</h2>
+            <h2 className="serif" style={{ margin: '0 0 28px', fontSize: '31px' }}>Local Highlights &amp; Excursions</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
               {attractions.map((a, idx) => (
                 <div key={idx} className="card-terraa" style={{ padding: '24px' }}>
                   {a.distance && <p className="lbl">{a.distance}</p>}
-                  <h3 className="serif" style={{ margin: '0 0 8px', fontSize: '26px' }}>{a.title}</h3>
+                  <h3 className="serif" style={{ margin: '0 0 8px', fontSize: '21px' }}>{a.title}</h3>
                   <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.65, color: '#4A4B44' }}>{a.description}</p>
                 </div>
               ))}
@@ -230,12 +248,12 @@ export function DestinationDetailPage() {
           {blogs.length > 0 && (
             <div style={{ marginBottom: faqs.length > 0 ? '48px' : 0 }}>
               <p className="lbl">FROM THE JOURNAL</p>
-              <h2 className="serif" style={{ margin: '0 0 24px', fontSize: '36px' }}>Stories From {dest.name}</h2>
+              <h2 className="serif" style={{ margin: '0 0 24px', fontSize: '30px' }}>Stories From {dest.name}</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '28px' }}>
                 {blogs.map((b: any) => (
                   <Link key={b.id} to={`/blogs/${b.slug}`} className="card-terraa lift" style={{ padding: '24px', textDecoration: 'none', color: '#24251F' }}>
                     <p className="lbl">{b.category?.name || 'JOURNAL'}</p>
-                    <h3 className="serif" style={{ margin: '0 0 8px', fontSize: '26px' }}>{b.title}</h3>
+                    <h3 className="serif" style={{ margin: '0 0 8px', fontSize: '21px' }}>{b.title}</h3>
                     <p style={{ margin: 0, fontSize: '14px', color: '#4A4B44', lineHeight: 1.6 }}>{b.excerpt}</p>
                   </Link>
                 ))}
@@ -246,7 +264,7 @@ export function DestinationDetailPage() {
           {faqs.length > 0 && (
             <div>
               <p className="lbl">TRAVELLER QUESTIONS</p>
-              <h2 className="serif" style={{ margin: '0 0 20px', fontSize: '36px' }}>Destination FAQs</h2>
+              <h2 className="serif" style={{ margin: '0 0 20px', fontSize: '30px' }}>Destination FAQs</h2>
               <div style={{ display: 'grid', gap: '12px' }}>
                 {faqs.map((f, i) => (
                   <details key={i} className="card-terraa" style={{ padding: '18px 22px' }}>
@@ -264,12 +282,12 @@ export function DestinationDetailPage() {
       {related.length > 0 && (
         <section className="container-terraa" style={{ paddingBottom: '76px' }}>
           <p className="lbl">FURTHER AFIELD</p>
-          <h2 className="serif" style={{ margin: '0 0 24px', fontSize: '36px' }}>Related Destinations</h2>
+          <h2 className="serif" style={{ margin: '0 0 24px', fontSize: '30px' }}>Related Destinations</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px' }}>
             {related.map((rd: any) => (
               <Link key={rd.id} to={`/destinations/${rd.slug}`} className="card-terraa" style={{ padding: '22px', textDecoration: 'none', color: '#24251F' }}>
                 <p className="lbl">{rd.state}</p>
-                <h3 className="serif" style={{ margin: '0 0 6px', fontSize: '26px' }}>{rd.name}</h3>
+                <h3 className="serif" style={{ margin: '0 0 6px', fontSize: '21px' }}>{rd.name}</h3>
                 <span style={{ fontSize: '13px', color: '#14232E', fontWeight: 600 }}>Explore →</span>
               </Link>
             ))}
@@ -324,7 +342,7 @@ export function BlogsPage() {
           <Link to="/" style={{ color: 'inherit', textDecoration: 'none' }}>Home</Link> / Travel Inspiration
         </p>
         <p className="lbl">THE TERRAA JOURNAL</p>
-        <h1 className="serif" style={{ margin: '0 0 14px', fontSize: '64px', lineHeight: 1 }}>
+        <h1 className="serif" style={{ margin: '0 0 14px', fontSize: '52px', lineHeight: 1 }}>
           Travel Inspiration
         </h1>
         <p style={{ margin: '0 auto', maxWidth: '560px', fontSize: '16px', lineHeight: 1.7, color: '#4A4B44' }}>
@@ -401,7 +419,7 @@ export function BlogsPage() {
               <p className="lbl">
                 FEATURED · {(featuredPost.category?.name || 'DESTINATION GUIDE').toUpperCase()}
               </p>
-              <h2 className="serif" style={{ margin: '0 0 16px', fontSize: '44px', lineHeight: 1.1 }}>
+              <h2 className="serif" style={{ margin: '0 0 16px', fontSize: '36px', lineHeight: 1.1 }}>
                 {featuredPost.title}
               </h2>
               <p style={{ margin: '0 0 24px', fontSize: '16px', lineHeight: 1.75, color: '#4A4B44' }}>
@@ -432,7 +450,7 @@ export function BlogsPage() {
       {/* Latest Articles Grid — matches template.html lines 354-374 */}
       <section className="pad" style={{ maxWidth: '1360px', margin: '0 auto', padding: '56px 40px 64px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '28px' }}>
-          <h2 className="serif" style={{ margin: 0, fontSize: '36px' }}>Latest articles</h2>
+          <h2 className="serif" style={{ margin: 0, fontSize: '30px' }}>Latest articles</h2>
           <span style={{ fontSize: '14px', color: '#6B6B63' }}>
             {pagination.total ?? posts.length} articles
           </span>
@@ -457,7 +475,7 @@ export function BlogsPage() {
               <p className="lbl" style={{ marginBottom: '10px' }}>
                 {(b.category?.name || 'JOURNAL').toUpperCase()}
               </p>
-              <h3 className="serif" style={{ margin: '0 0 10px', fontSize: '27px', lineHeight: 1.2 }}>
+              <h3 className="serif" style={{ margin: '0 0 10px', fontSize: '22px', lineHeight: 1.2 }}>
                 {b.title}
               </h3>
               <p style={{ margin: '0 0 14px', fontSize: '14px', lineHeight: 1.65, color: '#4A4B44' }}>
@@ -542,7 +560,7 @@ export function BlogDetailPage() {
       <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
         <SiteHeader />
         <div className="container-terraa" style={{ padding: '96px 40px', textAlign: 'center' }}>
-          <p className="serif" style={{ fontSize: '32px' }}>Loading article...</p>
+          <p className="serif" style={{ fontSize: '26px' }}>Loading article...</p>
         </div>
         <SiteFooter />
       </div>
@@ -554,7 +572,7 @@ export function BlogDetailPage() {
       <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
         <SiteHeader />
         <div className="container-terraa" style={{ padding: '96px 40px', textAlign: 'center' }}>
-          <h1 className="serif" style={{ fontSize: '44px' }}>Article Not Found</h1>
+          <h1 className="serif" style={{ fontSize: '36px' }}>Article Not Found</h1>
           <Link to="/blogs" className="btn-primary">Back to Travel Inspiration</Link>
         </div>
         <SiteFooter />
@@ -579,7 +597,7 @@ export function BlogDetailPage() {
         </p>
 
         <p className="lbl">{post.category?.name || 'THE TERRAA JOURNAL'}</p>
-        <h1 className="serif" style={{ margin: '0 0 16px', fontSize: '52px', lineHeight: 1.08 }}>
+        <h1 className="serif" style={{ margin: '0 0 16px', fontSize: '43px', lineHeight: 1.08 }}>
           {post.title}
         </h1>
         <p style={{ margin: '0 0 28px', fontSize: '14px', color: '#6B6B63' }}>
@@ -596,7 +614,7 @@ export function BlogDetailPage() {
           <img className="img" src={post.featuredImage} alt={post.featuredImageAlt || post.title} />
         </div>
 
-        <p className="serif" style={{ margin: '0 0 28px', fontSize: '24px', lineHeight: 1.5, color: '#14232E' }}>
+        <p className="serif" style={{ margin: '0 0 28px', fontSize: '20px', lineHeight: 1.5, color: '#14232E' }}>
           {post.excerpt}
         </p>
 
@@ -618,7 +636,7 @@ export function BlogDetailPage() {
         <div className="card-terraa" style={{ marginTop: '44px', padding: '32px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '20px' }}>
           <div>
             <p className="lbl" style={{ marginBottom: '6px' }}>INSPIRED TO TRAVEL?</p>
-            <h2 className="serif" style={{ margin: 0, fontSize: '30px' }}>
+            <h2 className="serif" style={{ margin: 0, fontSize: '25px' }}>
               Plan Your Journey With Our Concierge
             </h2>
           </div>

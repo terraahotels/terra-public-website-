@@ -4,6 +4,7 @@ import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
 import { BookingWidget } from '../components/BookingWidget';
 import { HotelCard } from '../components/SharedWidgets';
+import { PageHero } from '../components/PageHero';
 import { useSiteData } from '../context/SiteDataContext';
 
 export function HotelsPage() {
@@ -61,138 +62,123 @@ export function HotelsPage() {
 
   const clearFilters = () => setSearchParams({});
 
+  const WORDS = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN', 'ELEVEN', 'TWELVE'];
+  const word = (n: number) => WORDS[n] || String(n);
+  const destTabs: { slug: string; name: string; count: number }[] = (facets.destinations || []).filter((d: any) => d.count !== 0);
+  const totalStays: number =
+    facets.totalStays ?? destTabs.reduce((sum, d) => sum + (d.count || 0), 0);
+  const published = hotels.filter((h) => h.status !== 'COMING_SOON');
+  const comingSoon = hotels.filter((h) => h.status === 'COMING_SOON');
+  const filtered = Boolean(q || destination || category || amenity);
+  const heroImg =
+    hotels.find((h) => /mountain-nest/.test(h.slug))?.images?.[0]?.imageUrl || '/images/hotel-mountain-nest.jpg';
+
   return (
     <div style={{ background: '#F4F0E8', minHeight: '100vh' }}>
-      <SiteHeader />
+      <SiteHeader solid={false} />
 
-      <section style={{ background: '#0E1A22', color: '#F4F0E8', padding: '64px 0 56px' }}>
-        <div className="container-terraa">
-          <p className="eyebrow-light">TERRAA COLLECTION</p>
-          <h1 className="serif hero-title" style={{ margin: '0 0 14px', fontSize: '54px', lineHeight: 1.08 }}>
-            Our Hotels &amp; Stays in Himachal Pradesh
-          </h1>
-          <p style={{ margin: '0 0 32px', maxWidth: '640px', color: 'rgba(244,240,232,0.8)', fontSize: '16px' }}>
-            Explore boutique mountain hotels, riverside retreats, and Himalayan camps across Manali, Kullu, Kasol, Jibhi, and Sissu.
-          </p>
-          <BookingWidget layout="bar" tone="light" sourcePage="HOTELS_LIST" />
-        </div>
-      </section>
+      <PageHero
+        image={heroImg}
+        imageAlt="Terraa hotel at dusk"
+        height={620}
+        padBottom={130}
+        crumbs={[{ label: 'Home', to: '/' }, { label: 'Hotels' }]}
+        kicker={
+          totalStays > 0 && destTabs.length > 0
+            ? `${word(totalStays)} STAYS · ${word(destTabs.length)} DESTINATIONS`
+            : 'TERRAA COLLECTION'
+        }
+        title={
+          <>
+            Our <em>hotels.</em>
+          </>
+        }
+      />
 
-      <section style={{ padding: '48px 0 88px' }}>
-        <div className="container-terraa">
-          {/* Filter Strip */}
-          <div
-            className="card-terraa"
-            style={{
-              padding: '20px 24px',
-              marginBottom: '32px',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: '14px',
-              alignItems: 'end',
-            }}
-          >
-            <div>
-              <label className="eyebrow" style={{ display: 'block', marginBottom: '6px' }}>
-                Search
-              </label>
-              <input
-                className="input-terraa"
-                placeholder="Hotel name or town..."
-                value={q}
-                onChange={(e) => updateFilter('q', e.target.value)}
-              />
-            </div>
+      <div className="ph-book pad">
+        <BookingWidget layout="bar" tone="light" sourcePage="HOTELS_LIST" />
+      </div>
 
-            <div>
-              <label className="eyebrow" style={{ display: 'block', marginBottom: '6px' }}>
-                Destination
-              </label>
-              <select
-                className="input-terraa"
-                value={destination}
-                onChange={(e) => updateFilter('destination', e.target.value)}
+      <section className="pad" style={{ maxWidth: '1440px', margin: '0 auto', padding: '72px 48px 128px', boxSizing: 'border-box' }}>
+        <div className="hl-bar">
+          <div role="group" aria-label="Filter by destination" className="hl-tabs">
+            <button type="button" aria-pressed={!destination} className={!destination ? 'is-on' : ''} onClick={() => updateFilter('destination', '')}>
+              ALL <span>{totalStays || ''}</span>
+            </button>
+            {destTabs.map((d) => (
+              <button
+                key={d.slug}
+                type="button"
+                aria-pressed={destination === d.slug}
+                className={destination === d.slug ? 'is-on' : ''}
+                onClick={() => updateFilter('destination', d.slug)}
               >
-                <option value="">All Destinations</option>
-                {(facets.destinations || []).map((d: any) => (
-                  <option key={d.slug} value={d.slug}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="eyebrow" style={{ display: 'block', marginBottom: '6px' }}>
-                Stay Style
-              </label>
-              <select
-                className="input-terraa"
-                value={category}
-                onChange={(e) => updateFilter('category', e.target.value)}
-              >
-                <option value="">All Styles</option>
-                {(facets.categories || []).map((c: string) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="eyebrow" style={{ display: 'block', marginBottom: '6px' }}>
-                Sort By
-              </label>
-              <select
-                className="input-terraa"
-                value={sort}
-                onChange={(e) => updateFilter('sort', e.target.value)}
-              >
-                <option value="recommended">Recommended</option>
-                <option value="price_asc">Indicative Rate: Low to High</option>
-                <option value="price_desc">Indicative Rate: High to Low</option>
-                <option value="rating_desc">Guest Rating</option>
-              </select>
-            </div>
-
-            {(q || destination || category || amenity) && (
-              <button type="button" onClick={clearFilters} className="btn-outline" style={{ height: '44px' }}>
-                Reset Filters
+                {String(d.name).toUpperCase()} <span>{d.count || ''}</span>
               </button>
-            )}
+            ))}
           </div>
-
-          {loading ? (
-            <div style={{ padding: '60px 0', textAlign: 'center', color: '#6B6B63' }}>
-              Loading Terraa properties...
-            </div>
-          ) : hotels.length === 0 ? (
-            <div className="card-terraa" style={{ padding: '56px 24px', textAlign: 'center' }}>
-              <h2 className="serif" style={{ margin: '0 0 10px', fontSize: '32px', color: '#0E1A22' }}>
-                No matching properties
-              </h2>
-              <p style={{ margin: '0 0 22px', color: '#6B6B63' }}>
-                Try clearing one of your filters to browse all Terraa Hotels stays.
-              </p>
-              <button type="button" onClick={clearFilters} className="btn-crimson">
-                Show All Properties
-              </button>
-            </div>
-          ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))',
-                gap: '26px',
-              }}
-            >
-              {hotels.map((hotel) => (
-                <HotelCard key={hotel.id} hotel={hotel} />
-              ))}
-            </div>
-          )}
+          <label className="hl-sort">
+            SORT
+            <select value={sort} onChange={(e) => updateFilter('sort', e.target.value)}>
+              <option value="recommended">Recommended</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+              <option value="rating_desc">Guest rating</option>
+            </select>
+          </label>
         </div>
+
+        {(q || category || amenity) && (
+          <p className="hl-note">
+            Showing results{q ? ` for “${q}”` : ''}
+            {category ? ` · ${category}` : ''}
+            {amenity ? ` · ${amenity}` : ''}.{' '}
+            <button type="button" className="ul" onClick={clearFilters}>
+              CLEAR FILTERS
+            </button>
+          </p>
+        )}
+
+        {loading && hotels.length === 0 ? (
+          <div style={{ padding: '60px 0', textAlign: 'center', color: '#6B6B63' }}>Loading Terraa hotels…</div>
+        ) : published.length === 0 && comingSoon.length === 0 ? (
+          <div style={{ padding: '80px 0', textAlign: 'center' }}>
+            <p className="serif" style={{ margin: '0 0 16px', fontSize: '28px' }}>
+              No hotels match your search.
+            </p>
+            <button type="button" onClick={clearFilters} className="ul" style={{ border: 0, background: 'none', cursor: 'pointer' }}>
+              CLEAR FILTERS
+            </button>
+          </div>
+        ) : (
+          <div className="hc-grid" aria-busy={loading}>
+            {published.map((hotel) => (
+              <HotelCard key={hotel.id} hotel={hotel} />
+            ))}
+            {!filtered &&
+              (comingSoon.length > 0 ? comingSoon : [null]).map((h: any, i: number) => (
+                <div key={h?.id || `soon-${i}`} className="hm-soon" style={{ height: '440px' }}>
+                  <img src="/logo/mark.png" alt="" width={104} height={104} />
+                  <p className="lbl">COMING SOON</p>
+                  <p className="serif hm-soon__t" style={{ fontSize: '26px' }}>
+                    {h ? (
+                      <>
+                        {h.name}
+                        <br />
+                        <em>{h.destination?.name || h.city}</em>
+                      </>
+                    ) : (
+                      <>
+                        A new Terraa stay
+                        <br />
+                        <em>is on its way.</em>
+                      </>
+                    )}
+                  </p>
+                </div>
+              ))}
+          </div>
+        )}
       </section>
 
       <SiteFooter />

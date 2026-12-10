@@ -24,6 +24,12 @@ const CATEGORY_LABEL: Record<string, string> = {
   WELLNESS: 'Wellness',
 };
 
+function formatFileSize(bytes?: number | null): string {
+  if (!bytes || bytes <= 0) return '';
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 const SECTION_TABS = [
   { id: 'overview', name: 'OVERVIEW' },
   { id: 'gallery', name: 'GALLERY' },
@@ -32,6 +38,7 @@ const SECTION_TABS = [
   { id: 'dining', name: 'DINING' },
   { id: 'location', name: 'LOCATION' },
   { id: 'reviews', name: 'REVIEWS' },
+  { id: 'downloads', name: 'DOWNLOADS' },
   { id: 'policies', name: 'POLICIES' },
 ];
 
@@ -398,6 +405,7 @@ export function HotelDetailPage() {
   const rooms: any[] = Array.isArray(hotel.rooms) ? hotel.rooms : [];
   const dining: any[] = Array.isArray(hotel.dining) ? hotel.dining : [];
   const experiences: any[] = Array.isArray(hotel.experiences) ? hotel.experiences : [];
+  const downloads: any[] = Array.isArray(hotel.downloads) ? hotel.downloads : [];
   const faqs: any[] = Array.isArray(hotel.faqs) ? hotel.faqs : [];
   const reviews: any[] = Array.isArray(hotel.reviews) ? hotel.reviews : [];
   const similar: any[] = Array.isArray(hotel.similarHotels) ? hotel.similarHotels : [];
@@ -463,6 +471,7 @@ export function HotelDetailPage() {
     if (t.id === 'amenities') return amenities.length > 0;
     if (t.id === 'dining') return dining.length > 0 || experiences.length > 0;
     if (t.id === 'reviews') return reviews.length > 0 || videoReviews.length > 0;
+    if (t.id === 'downloads') return downloads.length > 0;
     if (t.id === 'policies') return policyRows.length > 0 || faqs.length > 0;
     return true;
   });
@@ -928,6 +937,57 @@ export function HotelDetailPage() {
           </div>
         </div>
       </section>
+
+      {/* DOWNLOADS (brochures, tariffs, menus) */}
+      {downloads.length > 0 && (
+        <section id="downloads" className="hd-sec">
+          <div className="hd-dl__head">
+            <div>
+              <p className="lbl">DOWNLOADS</p>
+              <h2 className="serif hd-h2">
+                Plan with <em>the details.</em>
+              </h2>
+              <p className="hd-dl__lead">
+                Brochures, tariffs and menus for {shortName(hotel.name)}, free to download and share with your family or group.
+              </p>
+            </div>
+          </div>
+          <div className="hd-dl__grid">
+            {downloads.map((d) => {
+              const isPdf = /\.pdf($|\?)/i.test(d.fileUrl);
+              const size = formatFileSize(d.fileSize);
+              const meta = [d.description, [isPdf ? 'PDF' : 'File', size].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+              return (
+                <div key={d.id} className="hd-dl">
+                  <span className="hd-dl__icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 3v5h5" />
+                    </svg>
+                    <span>{isPdf ? 'PDF' : 'FILE'}</span>
+                  </span>
+                  <span className="hd-dl__txt">
+                    <span className="hd-dl__title">{d.title}</span>
+                    {meta && <span className="hd-dl__meta">{meta}</span>}
+                  </span>
+                  <a
+                    href={d.fileUrl}
+                    download
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hd-dl__btn"
+                    aria-label={`Download ${d.title}${isPdf ? ' (PDF)' : ''}`}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+                    </svg>
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* POLICIES + FAQ */}
       {(policyRows.length > 0 || faqs.length > 0) && (

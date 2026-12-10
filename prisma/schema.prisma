@@ -252,6 +252,7 @@ model Hotel {
   rooms            Room[]
   reviews          Review[]
   videoReviews     VideoReview[]
+  downloads        HotelDownload[]
   experiences      Experience[]
   leads            Lead[]
   bookings         Booking[]
@@ -264,6 +265,22 @@ model Hotel {
   @@index([city, state])
   @@index([category])
   @@index([destinationId])
+}
+
+// Brochures, tariffs, menus and other PDFs offered on the hotel page (Downloads section).
+model HotelDownload {
+  id          String   @id @default(cuid())
+  hotelId     String
+  hotel       Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  title       String   @db.VarChar(150)
+  description String?  @db.VarChar(255)
+  fileUrl     String   @db.VarChar(500)
+  fileSize    Int?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([hotelId, sortOrder])
 }
 
 model HotelImage {
@@ -677,6 +694,14 @@ model ContactSetting {
   googleMapsUrl     String?  @db.VarChar(500)
   googleMapsEmbed   String?  @db.Text
   socialLinks       Json
+  // Shown on the Contact page (GST) and in the "Pay by bank transfer" card. Empty values are hidden.
+  gstNumber         String?  @db.VarChar(30)
+  bankAccountName   String?  @db.VarChar(191)
+  bankAccountNumber String?  @db.VarChar(40)
+  bankAccountType   String?  @db.VarChar(40)
+  bankName          String?  @db.VarChar(120)
+  bankBranch        String?  @db.VarChar(120)
+  bankIfsc          String?  @db.VarChar(20)
   updatedAt         DateTime @updatedAt
 }
 

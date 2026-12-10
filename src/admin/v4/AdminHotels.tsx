@@ -18,6 +18,7 @@ const TABS = [
   { key: 'details', label: 'Details' },
   { key: 'photos', label: 'Photos' },
   { key: 'rooms', label: 'Rooms' },
+  { key: 'downloads', label: 'Downloads' },
   { key: 'routing', label: 'Contact & routing' },
   { key: 'seo', label: 'SEO' },
 ] as const;
@@ -412,6 +413,12 @@ export function AdminHotels({ user, notify }: { user: AdminUser; notify: Notify 
                 {tab === 'seo' && <SeoTab draft={draft} set={set} />}
               </fieldset>
               {tab === 'rooms' && draft.id && <RoomsTab hotelId={draft.id} canManage={hasPerm(user, PERMISSIONS.ROOMS_MANAGE)} notify={notify} />}
+              {tab === 'downloads' &&
+                (draft.id ? (
+                  <DownloadsTab hotelId={draft.id} canManage={canManage && hasPerm(user, PERMISSIONS.MEDIA_MANAGE)} notify={notify} />
+                ) : (
+                  <p className="adm-hint">Save the hotel first, then add brochures, tariffs and menus here.</p>
+                ))}
             </Card>
           )}
         </div>
@@ -943,5 +950,177 @@ function RoomModal({ room, notify, onClose, onSaved }: { room: any; notify: Noti
         </div>
       </form>
     </Modal>
+  );
+}
+
+// ----------------------------------------------------------------------------
+// Downloads: brochures, tariffs and menus listed on the hotel page
+// ----------------------------------------------------------------------------
+function DownloadsTab({ hotelId, canManage, notify }: { hotelId: string; canManage: boolean; notify: Notify }) {
+  const [items, setItems] = useState<any[] | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await adminFetch<{ data: any[] }>(`/api/v1/admin/hotels/${hotelId}/downloads`);
+      setItems(r.data);
+    } catch (e: any) {
+      notify(e.message, 'error');
+      setItems([]);
+    }
+  }, [hotelId, notify]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!file || !title.trim()) {
+      notify('Choose a PDF and give it a title.', 'error');
+      return;
+    }
+    if (file.type !== 'application/pdf') {
+      notify('Downloads must be PDF files.', 'error');
+      return;
+    }
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('altText', title.trim());
+      fd.append('folder', 'downloads');
+      const up = await adminFetch<{ data: { fileUrl: string; size?: number } }>('/api/v1/media/upload', { method: 'POST', body: fd });
+      await adminFetch(`/api/v1/admin/hotels/${hotelId}/downloads`, {
+        method: 'POST',
+        body: JSON.stringify({
+          title: title.trim(),
+          description: description.trim() || null,
+          fileUrl: up.data.fileUrl,
+          fileSize: up.data.size ?? file.size,
+          sortOrder: (items?.length || 0) + 1,
+        }),
+      });
+      setFile(null);
+      setTitle('');
+      setDescription('');
+      if (fileRef.current) fileRef.current.value = '';
+      notify('Download added. It is live on the hotel page now.');
+      load();
+    } catch (err: any) {
+      notify(err.message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const save = async (d: any, patch: any) => {
+    try {
+      await adminFetch(`/api/v1/admin/hotels/${hotelId}/downloads/${d.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ title: d.title, description: d.description, fileUrl: d.fileUrl, fileSize: d.fileSize, sortOrder: d.sortOrder, ...patch }),
+      });
+      load();
+    } catch (err: any) {
+      notify(err.message, 'error');
+    }
+  };
+
+  const move = async (i: number, dir: -1 | 1) => {
+    if (!items) return;
+    const j = i + dir;
+    if (j < 0 || j >= items.length) return;
+    const next = [...items];
+    next.splice(j, 0, next.splice(i, 1)[0]);
+    setItems(next);
+    await Promise.all(next.map((d, k) => (d.sortOrder === k + 1 ? null : save(d, { sortOrder: k + 1 }))));
+  };
+
+  const remove = async (d: any) => {
+    if (!window.confirm(`Remove “${d.title}” from the hotel page?`)) return;
+    try {
+      await adminFetch(`/api/v1/admin/hotels/${hotelId}/downloads/${d.id}`, { method: 'DELETE' });
+      notify('Download removed.');
+      load();
+    } catch (err: any) {
+      notify(err.message, 'error');
+    }
+  };
+
+  if (!items) return <p className="adm-loading">Loading downloads…</p>;
+
+  return (
+    <div className="adm-stack">
+      <p className="adm-hint">
+        PDFs listed in the “Downloads” section of the hotel page (brochure, tariff card, menu, fact sheet). The section and its tab are hidden while this list is empty.
+      </p>
+      {canManage && (
+        <form className="adm-upload" onSubmit={add}>
+          <Field label="PDF file">
+            <input ref={fileRef} type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+          </Field>
+          <Field label="Title (required)">
+            <input className="adm-input" value={title} maxLength={150} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Hotel brochure" />
+          </Field>
+          <Field label="Short note">
+            <input className="adm-input" value={description} maxLength={255} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Rooms, dining and how to reach" />
+          </Field>
+          <button type="submit" className="adm-btn" disabled={!file || !title.trim() || busy}>
+            {busy ? 'Uploading…' : 'Add download'}
+          </button>
+        </form>
+      )}
+      {items.length === 0 ? (
+        <Empty>No downloads yet.</Empty>
+      ) : (
+        <div className="adm-table-wrap">
+          <table className="adm-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Note</th>
+                <th>File</th>
+                <th aria-label="Actions" />
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((d, i) => (
+                <tr key={d.id}>
+                  <td>
+                    <strong>{d.title}</strong>
+                  </td>
+                  <td>{d.description || '—'}</td>
+                  <td>
+                    <a href={d.fileUrl} target="_blank" rel="noreferrer">
+                      Open
+                    </a>
+                    {d.fileSize ? ` · ${Math.max(1, Math.round(d.fileSize / 1024))} KB` : ''}
+                  </td>
+                  <td>
+                    {canManage && (
+                      <div className="adm-inline">
+                        <button type="button" className="adm-icon" aria-label={`Move ${d.title} up`} disabled={i === 0} onClick={() => move(i, -1)}>
+                          ↑
+                        </button>
+                        <button type="button" className="adm-icon" aria-label={`Move ${d.title} down`} disabled={i === items.length - 1} onClick={() => move(i, 1)}>
+                          ↓
+                        </button>
+                        <button type="button" className="adm-icon danger" aria-label={`Remove ${d.title}`} onClick={() => remove(d)}>
+                          ×
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }
