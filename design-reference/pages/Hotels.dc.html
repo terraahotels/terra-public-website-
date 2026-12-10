@@ -8,29 +8,30 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F4F0E8}
 a{color:#A8262C}
-.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.serif{font-family:Manrope,system-ui,sans-serif;font-weight:600;letter-spacing:-0.025em}.serif em,.serif i,h1 em,h2 em,h3 em{font-style:normal}
 .img{display:block;width:100%;height:100%;object-fit:cover}
 .lbl{margin:0 0 18px;font:700 10px/1 Manrope,sans-serif;letter-spacing:.26em;color:#7A6334}
 .lift img{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}.lift:hover img{transform:scale(1.05)}
 .ul{font:700 10px/1 Manrope,sans-serif;letter-spacing:.22em;color:#24251F;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:6px}
 @media (max-width: 980px){.desk-nav{display:none !important}.hide-md{display:none !important}.menu-link{font-size:40px !important}.bk{grid-template-columns:1fr 1fr !important}}
 @media (max-width: 640px){.pad{padding-left:20px !important;padding-right:20px !important}.big{font-size:46px !important}.bk{grid-template-columns:1fr !important}}
+.kb{animation:kb 14s ease-out both}@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
 </style>
 </helmet>
 <div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%">
 <dc-import name="SiteHeader" active="Hotels" hint-size="100%,0px"></dc-import>
 
 <section style="position: relative; height: 620px; overflow: hidden; color: #FFFFFF">
-<img class="img" src="../images/hotel-mountain-nest.jpg" alt="Mountain Nest by Terraa Hotels at dusk">
-<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9,18,26,.82), rgba(9,18,26,.25) 65%), linear-gradient(0deg, rgba(9,18,26,.5), rgba(9,18,26,0) 40%)"></div>
-<div class="pad" style="position: absolute; inset: 0; max-width: 1440px; margin: 0 auto; padding: 0 48px 130px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end">
+<img class="img kb" src="../images/hotel-mountain-nest.jpg" alt="Mountain Nest by Terraa Hotels at dusk">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,18,26,.5) 0%, rgba(9,18,26,.2) 35%, rgba(9,18,26,.35) 65%, rgba(9,18,26,.85) 100%)"></div>
+<div class="pad" style="position: absolute; inset: 0; max-width: 1440px; margin: 0 auto; padding: 110px 48px 130px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center">
 <p style="margin: 0 0 18px; font-size: 11px; letter-spacing: .08em; color: rgba(255,255,255,.8)"><a href="Main.dc.html" style="color: inherit; text-decoration: none">Home</a> / Hotels</p>
 <p style="margin: 0 0 14px; font-size: 10px; font-weight: 700; letter-spacing: .28em; color: #E6BE55">EIGHT STAYS · FIVE DESTINATIONS</p>
-<h1 class="serif big" style="margin: 0; font-size: 84px; line-height: .98">Our <em>hotels.</em></h1>
+<h1 class="serif big" style="margin: 0; font-size: 69px; line-height: .98">Our <em>hotels.</em></h1>
 </div>
 </section>
 
@@ -48,19 +49,19 @@ a{color:#A8262C}
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 56px 32px">
 <sc-for list="{{ list }}" as="h" hint-placeholder-count="8">
 <article>
-<a class="lift" href="HotelDetail.dc.html" style="position: relative; display: block; height: 440px; overflow: hidden"><img class="img" src="{{ h.img }}" alt="{{ h.name }} by Terraa Hotels"><span style="position: absolute; top: 16px; left: 16px; background: #F4F0E8; color: #24251F; padding: 7px 11px; font-size: 10px; font-weight: 700; letter-spacing: .2em">{{ h.type }}</span></a>
+<a class="lift" href="HotelDetail.dc.html" style="position: relative; display: block; height: 440px; overflow: hidden; border-radius: 16px"><img class="img" src="{{ h.img }}" alt="{{ h.name }} by Terraa Hotels"><span style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9,18,26,.55) 0%, rgba(9,18,26,0) 35%)"></span><span style="position: absolute; top: 16px; left: 16px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: #14232E; font-size: 10px; font-weight: 700; letter-spacing: .14em">{{ h.type }}</span><span style="position: absolute; left: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px 7px 10px; border-radius: 999px; background: #E6BE55; color: #14232E; font-size: 11px; font-weight: 800; letter-spacing: .12em"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15z"></path><circle cx="8" cy="6.5" r="1.8"></circle></svg>{{ h.place }}</span></a>
 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-top: 20px">
-<div><p class="lbl" style="margin-bottom: 8px">{{ h.place }}, HIMACHAL PRADESH</p><h2 class="serif" style="margin: 0 0 4px; font-size: 36px; line-height: 1.05">{{ h.name }}</h2><p style="margin: 0; font-size: 12px; letter-spacing: .14em; color: #6B6B63">BY TERRAA HOTELS</p></div>
+<div><p style="margin: 0 0 8px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #A8262C"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15z"></path><circle cx="8" cy="6.5" r="1.8"></circle></svg><span>{{ h.place }}</span><span style="color: #6B6B63; font-weight: 500; letter-spacing: .04em">· Himachal Pradesh</span></p><h2 class="serif" style="margin: 0 0 4px; font-size: 30px; line-height: 1.05">{{ h.name }}</h2><p style="margin: 0; font-size: 13px; color: #6B6B63">By Terraa Hotels</p></div>
 <div style="text-align: right; flex: none"><p style="margin: 0; font-size: 11px; color: #6B6B63">From</p><p class="serif" style="margin: 0; font-size: 28px">₹[RATE]</p><p style="margin: 0; font-size: 11px; color: #6B6B63">per night</p></div>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid #DAD3C4"><span style="font-size: 13px; color: #4A4B44; margin-right: auto">Guest rating <strong>[X.X]</strong> · [N] reviews</span><a class="ul" href="HotelDetail.dc.html">VIEW HOTEL</a><a href="Checkout.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 20px; background: #A8262C; color: #F4F0E8; font-size: 10px; font-weight: 700; letter-spacing: .2em; text-decoration: none">CHECK AVAILABILITY</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid #DAD3C4"><span style="font-size: 13px; color: #4A4B44; margin-right: auto">Guest rating <strong>[X.X]</strong> · [N] reviews</span><a class="ul" href="HotelDetail.dc.html">VIEW HOTEL</a><a href="Checkout.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 20px; background: #A8262C; color: #F4F0E8; font-size: 10px; font-weight: 700; letter-spacing: .2em; text-decoration: none; border-radius: 8px">CHECK AVAILABILITY</a></div>
 </article>
 </sc-for>
 <sc-if value="{{ showSoon }}" hint-placeholder-val="{{ true }}">
-<div style="height: 440px; border: 1px solid #CFC7B6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px; box-sizing: border-box"><img src="../images/logo-mark.png" alt="" style="width: 104px; height: 104px; margin-bottom: 24px"><p class="lbl" style="margin-bottom: 10px">COMING SOON</p><p class="serif" style="margin: 0; font-size: 32px; line-height: 1.2">A new Terraa stay<br><em>is on its way.</em></p></div>
+<div style="height: 440px; border: 1px solid #CFC7B6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px; box-sizing: border-box"><img src="../images/logo-mark.png" alt="" style="width: 104px; height: 104px; margin-bottom: 24px"><p class="lbl" style="margin-bottom: 10px">COMING SOON</p><p class="serif" style="margin: 0; font-size: 26px; line-height: 1.2">A new Terraa stay<br><em>is on its way.</em></p></div>
 </sc-if>
 </div>
-<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="padding: 80px 0; text-align: center"><p class="serif" style="margin: 0 0 16px; font-size: 34px">No hotels match your search.</p><button type="button" onClick="{{ clear }}" style="border: 0; background: none; cursor: pointer" class="ul">CLEAR FILTERS</button></div></sc-if>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="padding: 80px 0; text-align: center"><p class="serif" style="margin: 0 0 16px; font-size: 28px">No hotels match your search.</p><button type="button" onClick="{{ clear }}" style="border: 0; background: none; cursor: pointer" class="ul">CLEAR FILTERS</button></div></sc-if>
 </section>
 
 <dc-import name="SiteFooter" hint-size="100%,640px"></dc-import>
@@ -70,7 +71,7 @@ a{color:#A8262C}
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { f: 'All', q: '' }; }
   renderVals() {
-    const B = '../images/';
+    const B = '/_blob/';
     const H = [
       { name: 'Tree Valley', place: 'MANALI', d: 'Manali', type: 'HOTEL', img: '../images/hotel-tree-valley.jpg' },
       { name: 'The Mangalam', place: 'TIRTHAN VALLEY', d: 'Tirthan', type: 'RIVERSIDE STAY', img: '../images/hotel-mangalam.jpg' },

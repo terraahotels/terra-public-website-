@@ -1,5 +1,5 @@
 # Terraa Hotels — Antigravity Build Prompt
-## Variation 4 website, booking requests with SMTP email and WhatsApp, admin panel
+## Final website (Hero A glass theme), booking requests with SMTP email and WhatsApp, admin panel
 
 Copy everything below the line into Antigravity. Run it from the project root: `D:\terraa hotels new and final website`.
 
@@ -9,7 +9,7 @@ Copy everything below the line into Antigravity. Run it from the project root: `
 
 You are a senior full-stack engineer working inside an **existing** codebase, the Terraa Hotels platform. It uses React 18, TypeScript, Vite, Express SSR, Prisma (MySQL) and nodemailer. Your job:
 
-1. Rebuild the public website in the approved **"Variation 4" design**.
+1. Rebuild the public website in the approved **final design: the "Hero A" glass theme** (floating frosted-glass header, full-screen hotel slider on the homepage, centred photo heroes on inner pages), with the Variation 4 colours, type and sections.
 2. Replace every booking form with **one** easy booking widget. When a guest submits it:
    - the request is **saved**,
    - it is **emailed through SMTP** to the guest and to the reservations team,
@@ -34,8 +34,8 @@ https://claude.ai/artifact/MDpkU5QDFai6bWNJgerTCT
 
 The canvas has three pages:
 
-- **Website**: every public page in the Variation 4 theme.
-- **Homepage variations**: Variation 4 ("Destination Index") is the chosen one. The others are for reference only.
+- **Website**: every public page in the final Hero A glass theme.
+- **Homepage variations**: **Hero A — Glass slider** is final and already on the homepage. The other variations (1–4, Hero B, Hero C) are for reference only; do not build them.
 - **Admin panel**: the admin screens.
 
 Reproduce the layout, type, spacing, motion and interactions closely. Do not invent a new visual language.
@@ -58,7 +58,7 @@ Reproduce the layout, type, spacing, motion and interactions closely. Do not inv
 
 Photo overlays use `rgba(9,18,26,.x)` gradients. The final design files, with images, are in `design-reference/` (see its README); use them together with the canvas.
 
-- **Typography:** `Cormorant Garamond` 400 (italic for emphasis words) for display and headings, and `Manrope` 400–700 for UI and body.
+- **Typography:** `Manrope` only. Headings and hotel names use 600 with letter-spacing −0.025em, body 400–500, labels and buttons 700. No serif font and no italic emphasis. Load Manrope 400/500/600/700/800 from Google Fonts or self-host it.
 - **Eyebrow labels:** Manrope 700, 10px, letter-spacing `.26em`, uppercase.
 - **Shape:** square corners. No glassmorphism, no gradient washes, no emoji, no rounded "AI" cards. Overlays on photos are dark linear gradients only.
 - **Motion:**
@@ -71,14 +71,14 @@ Photo overlays use `rgba(9,18,26,.x)` gradients. The final design files, with im
 
 | Canvas artboard | Build as |
 |---|---|
-| `SiteHeader` | `src/client/components/SiteHeader.tsx`: transparent over the hero; turns solid and shrinks after 60px of scroll; `solid` variant for pages without a hero; **full-screen menu overlay** with 7 numbered links, a hover-swapped photo panel (hidden below 980px), destinations, reservations and social links |
+| `SiteHeader` | `src/client/components/SiteHeader.tsx`: a **floating frosted-glass bar** centred near the top (max-width 1120px, 20px from the top, radius 14px, `rgba(244,240,232,.86)` with `backdrop-filter: blur(14px)`, 1px white border). It holds the logo + TERRAA wordmark, six links (Hotels, Destinations, Experiences, Offers, Journal, Contact; the active one is crimson with an underline), a crimson **BOOK NOW** button (to `/book`) and a square menu button. After 60px of scroll it becomes fixed, moves to 10px from the top and gains a soft shadow. The `solid` variant (pages without a photo hero) is sticky, white `rgba(255,255,255,.94)` with a `#E6E0D4` border. Links hide below 980px; a **simple menu panel**: a plain hamburger icon opens a white panel (360px wide, full width on mobile) that slides in from the right over a dim backdrop. It holds a plain list of links (Home, Hotels, Destinations, Experiences, Offers, Journal, About, Contact, Manage booking; 16px Manrope, divider lines, active link in crimson), a Book your stay button, reservations contact and social links. No photos, numbering or decorative animation |
 | `SiteFooter` | `SiteFooter.tsx`: dark; "Where will you wake up next?" newsletter; hotels / explore / guest support / reservations columns |
 | `BookingWidget` | `src/client/components/booking/BookingWidget.tsx`: see section 3 |
 | `VideoReviews` | `VideoReviewsSlider.tsx`: dark section with vertical 9:16 cards, arrows and a modal player |
 | `WrittenReviews` | `WrittenReviews.tsx`: ivory section with rating summary, destination filter chips and a sliding card carousel |
-| `Main` | `/`: destination-index hero (5 destinations, hover/auto-advance, side detail card, booking drawer), stats strip, 8-hotel grid with destination filter and Coming Soon tile, experiences, offers banner, video reviews, written reviews, journal, footer |
+| `Main` | `/`: **Hero A glass slider**: a 900px full-bleed slider of all published hotels (crossfade 1.2s with a slow 7s zoom). The hotel name is centred (Manrope 600, 62px, letter-spacing −0.025em), with an eyebrow `{TYPE} · TERRAA HOTELS` in gold, a one-line description, a location pin with the destination, and an EXPLORE HOTEL link. Round glass arrows sit at left and right; a frosted thumbnail strip, gold progress dots and a `01 / 08` counter sit at the bottom. Below the hero, a white card overlapping it by 48px holds the BookingWidget bar (light tone). Then: stats strip, 8-hotel grid with destination filter and Coming Soon tile, experiences, offers banner, video reviews, written reviews, journal, footer |
 | `Hotels` | `/hotels`: hero, overlapping booking bar, destination tabs with counts, sort, hotel cards |
-| `HotelDetail` | `/hotels/:slug`: full-bleed hero (click opens the gallery) with **View all photos** and **Watch film**, plus a dark booking bar whose guest picker opens upward. Below it: a **sticky in-page section nav** (Overview, Gallery, Rooms, Amenities, Dining, Location, Reviews, Policies) with Book Now; a highlights strip; the description with Read more; an At-a-glance facts grid; a **gallery mosaic with category filters** (All, Exterior, Rooms, Dining, Views, Surroundings, Wellness); a **full-screen lightbox** (single view and grid view, counter, captions, thumbnails strip, ← → keys, swipe, Escape, focus trap); rooms with a photo button and an expandable *Room details & amenities* panel; grouped amenities with Show all; dining and experience cards; location with *Getting there* tabs (air, road, rail) and a nearby list; guest rating with category score bars; video and written reviews; *Why book direct*; house rules and policies; an FAQ accordion; *Also in {destination}*; and a sticky mobile Book Now bar. Photo categories come from `HotelImage.category`, a new enum field. |
+| `HotelDetail` | `/hotels/:slug`: full-bleed hero (click opens the gallery) with **View all photos** and **Watch film**, plus a dark booking bar whose guest picker opens upward. Below it: a **sticky in-page section nav** (Overview, Gallery, Rooms, Amenities, Dining, Location, Reviews, Downloads, Policies) with Book Now; a highlights strip; the description with Read more; an At-a-glance facts grid; a **gallery mosaic with category filters** (All, Exterior, Rooms, Dining, Views, Surroundings, Wellness); a **full-screen lightbox** (single view and grid view, counter, captions, thumbnails strip, ← → keys, swipe, Escape, focus trap); rooms with a photo button and an expandable *Room details & amenities* panel; grouped amenities with Show all; dining and experience cards; location with *Getting there* tabs (air, road, rail) and a nearby list; guest rating with category score bars; video and written reviews; *Why book direct*; a **Downloads** section (PDF cards: red PDF icon, title, one-line description and file size, a round download button, and a *Download all (ZIP)* button; hidden when the hotel has no visible PDFs); house rules and policies; an FAQ accordion; *Also in {destination}*; and a sticky mobile Book Now bar. Photo categories come from `HotelImage.category`, a new enum field. |
 | `Destinations`, `Destination` | `/destinations`, `/destinations/:slug` |
 | `Offers`, `Experiences`, `About` | `/offers`, `/experiences` (enquiry form → booking request with type `EXPERIENCE`), `/about` |
 | `Blog`, `BlogPost` | `/blogs`, `/blogs/:slug` |
@@ -106,6 +106,25 @@ Photo overlays use `rgba(9,18,26,.x)` gradients. The final design files, with im
 
 ---
 
+### 1.4 Real business, contact and bank details (use exactly these; never invent others)
+
+- **Legal name:** Terraa Hotels by Almighty Hotels Private Limited
+- **GST:** 02ABACA2586K1ZS
+- **Corporate office:** Angel Corporate Plaza, Sector 14, Kaushambi, Ghaziabad, Uttar Pradesh 201010, India
+- **Email:** sale.terraahotels@gmail.com
+- **Phone:** +91 99911 12941, +91 99922 23942 (the first number is used for Call and WhatsApp buttons unless Settings say otherwise)
+- **Bank transfer (Contact page, `#bank` section, and booking confirmation emails once a booking is confirmed):**
+  - A/C name: Almighty Hotels Private Limited
+  - A/C no.: 50200093630421
+  - Type: Current
+  - Bank: HDFC Bank
+  - Branch: Nilokheri
+  - IFSC: HDFC0002898
+
+Store these in `WebsiteSetting` (`company.legalName`, `company.gst`, `company.address`, `contact.email`, `contact.phones` (JSON array), `contact.whatsapp`, `bank.accountName`, `bank.accountNumber`, `bank.type`, `bank.bank`, `bank.branch`, `bank.ifsc`, `bank.showOnContact`) and seed them with the values above. Add a **Company & bank** tab to Admin › Settings to edit them (owner role only for the bank fields; log every change). The header menu panel, footer, Contact page, Checkout help line, Legal pages and email templates all read from these settings: never hard-code them in components.
+
+On the Contact page the bank card matches the design: logo, TERRAA HOTELS, label–value rows, **Copy** buttons for the account number and IFSC (Clipboard API, "Copied ✓" for 1.8s), and a footer line "Terraa Hotels by Almighty Hotels Private Limited". Show the 3-step note beside it: pay only after the team confirms the booking, check the account name, then send the payment screenshot with the booking reference on WhatsApp.
+
 ## 2. Data model changes (Prisma, MySQL)
 
 Create a new migration. Don't edit the existing init migration.
@@ -114,7 +133,7 @@ Create a new migration. Don't edit the existing init migration.
    - `requestNumber String? @unique @db.VarChar(30)`: human reference `TH-REQ-000123`, generated server-side from a sequence-safe counter.
    - `nights Int?`
    - `specialRequest String? @db.Text`
-   - `sourcePage String? @db.VarChar(80)`: one of `HOME_HERO`, `HOME_DRAWER`, `HOTELS_LIST`, `HOTEL_DETAIL`, `BOOK_PAGE`, `OFFERS`, `EXPERIENCES`, `CONTACT`.
+   - `sourcePage String? @db.VarChar(80)`: one of `HOME_HERO`, `HOTELS_LIST`, `HOTEL_DETAIL`, `BOOK_PAGE`, `OFFERS`, `EXPERIENCES`, `CONTACT`.
    - `guestEmailStatus EmailStatus @default(PENDING)` and `teamEmailStatus EmailStatus @default(PENDING)`, plus `emailError String? @db.Text`.
    - `whatsappNumberUsed String? @db.VarChar(30)`, `whatsappRedirectedAt DateTime?`
    - `consentAt DateTime?`, `ipHash String? @db.VarChar(64)` (SHA-256 of IP plus a salt; never store the raw IP), `userAgent String? @db.VarChar(255)`
@@ -122,20 +141,26 @@ Create a new migration. Don't edit the existing init migration.
    - Add `enum EmailStatus { PENDING SENT FAILED SKIPPED }`.
    - Keep `LeadStatus` values. Map them to the UI labels New / Contacted / Confirmed / Cancelled / Lost; add any value that's missing.
 2. **Hotel routing fields** on `Hotel`: `reservationEmail`, `ccEmails` (comma list), `whatsappNumber` (E.164), `receptionPhone`, plus `status` support for `COMING_SOON`.
-3. **Video reviews:** new model `VideoReview`:
+3. **Hotel PDF downloads:** new model `HotelDocument`:
+   - `id`, `hotelId` (cascade delete), `title VarChar(120)`, `description VarChar(160)?`, `filePath`, `fileName`, `sizeBytes Int`, `mimeType` (always `application/pdf`), `isVisible Boolean @default(true)`, `sortOrder Int`, `createdAt`, `updatedAt`. Index `(hotelId, isVisible, sortOrder)`.
+   - Store files outside the public build folder (`uploads/hotel-docs/{hotelId}/{uuid}.pdf`) and serve them through `GET /api/v1/hotels/:slug/documents/:id/download`. That route sends `Content-Type: application/pdf` and `Content-Disposition: attachment; filename="{hotel-slug}-{title-slug}.pdf"`, plus a long cache header. It returns 404 for hidden files and unpublished hotels.
+   - `GET /api/v1/hotels/:slug/documents/zip` streams a ZIP of the visible PDFs (use `archiver`), when the admin has turned that option on.
+   - Uploads: PDF only. Check the magic bytes `%PDF`, not just the extension. Maximum 15 MB per file, at most 12 files per hotel. Clean file names. Upload with multer to a temp folder, then move the file.
+   - Optional: count downloads (`downloadCount Int @default(0)`) and show the count in admin.
+4. **Video reviews:** new model `VideoReview`:
    - `id`, `hotelId?`, `guestName`, `quote` (short pull-quote), `sourceType` (`UPLOAD | YOUTUBE | INSTAGRAM`), `videoUrl`, `posterUrl?`, `durationSec?`, `sortOrder Int`, `status` (`DRAFT | PUBLISHED | HIDDEN`), `consentConfirmed Boolean`, timestamps.
    - Index `(status, sortOrder)`.
-4. **Written reviews:** extend `Review` with `source` (`GOOGLE | TRIPADVISOR | DIRECT`) and `sortOrder`.
-5. **Settings** live in `WebsiteSetting`, grouped by `settingGroup`. Keys:
+5. **Written reviews:** extend `Review` with `source` (`GOOGLE | TRIPADVISOR | DIRECT`) and `sortOrder`.
+6. **Settings** live in `WebsiteSetting`, grouped by `settingGroup`. Keys:
    - `smtp.host`, `smtp.port`, `smtp.secure`, `smtp.user`, `smtp.passwordEnc`, `smtp.fromName`, `smtp.fromEmail`, `smtp.replyTo`, `smtp.teamRecipients`
    - `notify.guestEmailEnabled`, `notify.teamEmailEnabled`, `notify.whatsappRedirectEnabled`
    - `whatsapp.defaultNumber`, `whatsapp.routing` (`PER_HOTEL | DEFAULT_ONLY`), `whatsapp.afterSubmit` (`AUTO_OPEN | BUTTON_ONLY`), `whatsapp.desktopMode` (`WEB | QR`), `whatsapp.messageTemplate`
    - `bookingForm.maxRooms`, `bookingForm.maxGuestsPerRoom`, `bookingForm.maxNights`, `bookingForm.emailRequired`, `bookingForm.consentText`, `bookingForm.turnstileEnabled`, `bookingForm.duplicateWindowMinutes`
    - `reviews.googleRating`, `reviews.googleCount`, `reviews.tripadvisorRating`, `reviews.tripadvisorCount`, `reviews.googleProfileUrl`
-6. **Email templates:** seed `NotificationTemplate` rows `BOOKING_REQUEST_GUEST` and `BOOKING_REQUEST_TEAM`. They use the existing `{{variable}}` syntax.
+7. **Email templates:** seed `NotificationTemplate` rows `BOOKING_REQUEST_GUEST` and `BOOKING_REQUEST_TEAM`. They use the existing `{{variable}}` syntax.
    - The admin design shows `{hotel}` in the WhatsApp template. Use `{{hotel}}` everywhere for consistency.
    - Variables: `ref, name, phone, email, hotel, destination, check_in, check_out, nights, adults, children, rooms, request, source_page, admin_url, whatsapp_url`.
-7. **Seed:** update `prisma/seed.ts` to create the 5 destinations, the 8 hotels, the default settings, both templates and the WhatsApp template. No fake reviews, prices or ratings.
+8. **Seed:** update `prisma/seed.ts` to create the 5 destinations, the 8 hotels, the default settings, both templates and the WhatsApp template. No fake reviews, prices or ratings.
 
 ---
 
@@ -153,7 +178,7 @@ Replace **every** existing booking or search form with it:
 
 | Where | Settings |
 |---|---|
-| Home hero "Check rates" drawer | stack, ivory |
+| Home, below the hero slider | bar, light (inside a white card overlapping the hero) |
 | `/hotels` bar | bar, light |
 | Hotel detail hero bar | bar, dark, `drop="up"`, hotel preset |
 | Hotel detail mobile "Book now" | opens the widget in a bottom sheet |
@@ -237,8 +262,9 @@ Replace **every** existing booking or search form with it:
 ## 5. Public site build notes
 
 - **SSR:** keep SSR for all public pages, and keep the SEO metadata, canonical URLs and JSON-LD (`Hotel`, `BreadcrumbList`, `FAQPage` where eligible) that already exist. The hotel listing, hotel detail, destinations and reviews come from the API or database, never hard-coded.
-- **Header:** the scroll listener is passive. Lock body scroll while the menu is open. Escape closes the menu and focus returns to the MENU button. The menu photo panel is hidden below 980px, and link font size drops to 40px.
-- **Home hero:** auto-advances every 6.5s and stops after user interaction. Hover, focus or tap on a destination name switches it. The bottom progress bar shows the active destination. On mobile, destination names drop to 48px, the side card is hidden, and the "Check rates" button stays visible.
+- **Header:** the scroll listener is passive. Lock body scroll while the menu panel is open. Escape or a click on the backdrop closes it, and focus returns to the menu button.
+- **Home hero (Hero A):** auto-advances every 6.5s and stops after the user clicks an arrow or thumbnail. Slides come from published hotels in admin order (name, type, destination, short description, cover image). Arrow keys work when the slider has focus, and swipe works on touch. Pause on hover and when the tab is hidden. Respect `prefers-reduced-motion` (no zoom, instant fade). On mobile the title drops to 44px and the thumbnail strip is hidden; the dots stay.
+- **Inner page heroes:** full-bleed photo with a top-to-bottom gradient `linear-gradient(180deg, rgba(9,18,26,.5), rgba(9,18,26,.2) 35%, rgba(9,18,26,.35) 65%, rgba(9,18,26,.85))`. Breadcrumb, gold eyebrow and Manrope title are **centred**, with a slow zoom-out (1.08 → 1 over 14s) on load. This applies to Hotels, Hotel detail, Destinations, Destination, Offers, Experiences and About.
 - **Hotel grid filters** work client-side over the SSR'd list. "View all hotels" goes to `/hotels`.
 - **Video reviews:** show only `PUBLISHED` rows ordered by `sortOrder`, and lazy-load the posters.
   - The modal plays uploaded MP4 with `<video controls playsinline preload="none">`, or a YouTube Shorts / Instagram embed.
@@ -258,7 +284,7 @@ Replace **every** existing booking or search form with it:
 Reuse the existing `/admin` app, auth, RBAC and API client (`src/admin/AdminApi.ts`). Restyle it to the canvas:
 
 - dark `#0E1A22` sidebar (`AdminSidebar`) with groups Overview / Properties / Content / System and a badge for new requests;
-- ivory workspace, white cards, Cormorant headings and Manrope UI.
+- ivory workspace, white cards, Manrope for everything.
 
 Below 900px the sidebar becomes a horizontal scroll strip.
 
@@ -287,6 +313,7 @@ Below 900px the sidebar becomes a horizontal scroll strip.
   - **Details:** name, slug, destination, type, short and full description, check-in/out, starting rate, status Published / Draft / Coming soon / Archived, amenities chips.
   - **Photos:** upload, cover, drag order and required alt text.
   - **Rooms:** room types CRUD.
+  - **Downloads:** drag-and-drop PDF upload, then a table with drag ⋮⋮ order, the title guests see, a short description, file name and size, a Visible toggle, and Replace and Remove actions. A checkbox turns the *Download all (ZIP)* button on or off.
   - **Contact & routing:** reservation email, CC emails, WhatsApp number, reception phone, address, lat/lng.
   - **SEO.**
 - Preview opens `/hotels/:slug?preview=true` (already supported).
@@ -379,8 +406,8 @@ IP_HASH_SALT=
 
 ## 10. Acceptance criteria
 
-- [ ] Every public page matches the Variation 4 canvas on desktop and mobile; there are no leftover old pages or old colours.
-- [ ] The header menu overlay works on desktop and mobile, with the hover photo swap on desktop.
+- [ ] Every public page matches the final Hero A canvas on desktop and mobile; there are no leftover old pages or old colours.
+- [ ] The simple menu panel opens, traps focus and closes on Escape or backdrop click, on desktop and mobile.
 - [ ] One `BookingWidget` is used in all booking places. Dates use native pickers with correct min/clear logic, and the guest stepper works.
 - [ ] Submitting saves the request, returns a `TH-REQ-…` reference and redirects to WhatsApp with the correct pre-filled message and number routing.
 - [ ] Guest and team emails arrive through SMTP using the admin-configured settings, with branded HTML and plain text; failures retry and show up in admin.

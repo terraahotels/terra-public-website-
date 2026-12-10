@@ -1,6 +1,6 @@
 # Terraa Hotels — Final design reference
 
-These are the final design files for the Terraa Hotels website and admin panel: the Variation 4 theme in the brand colours. The live, clickable version is on the design canvas:
+These are the final design files for the Terraa Hotels website and admin panel: the **final Hero A glass theme** in the brand colours: a floating frosted-glass header, a full-screen hotel slider on the homepage, and centred photo heroes on inner pages. The live, clickable version is on the design canvas:
 https://claude.ai/artifact/MDpkU5QDFai6bWNJgerTCT
 
 Each `.dc.html` file is a design source file: HTML with inline styles and a small component script. It describes layout, copy, interactions and states. Treat these files as the visual specification and rebuild them in React, following `../docs/ANTIGRAVITY_BUILD_PROMPT.md`. They don't run on their own outside the canvas.
@@ -18,7 +18,7 @@ Each `.dc.html` file is a design source file: HTML with inline styles and a smal
 | Charcoal (text) | `#24251F` | Muted text `#6B6B63`; lines `#DAD3C4` / `#E6E0D4` |
 | WhatsApp green | `#25D366` | WhatsApp buttons only |
 
-Fonts: Cormorant Garamond (headings, italic emphasis) and Manrope (UI and body).
+Font: **Manrope only**, for headings and body. Headings use weight 600 with letter-spacing −0.02 to −0.025em; body uses 400–500; labels and buttons use 700. No serif or italic display font.
 
 ## Files
 
@@ -26,7 +26,7 @@ Fonts: Cormorant Garamond (headings, italic emphasis) and Manrope (UI and body).
 
 | File | Route |
 |---|---|
-| Main | `/` |
+| Main | `/`: Hero A hotel slider, then the booking bar in an overlapping white card |
 | Hotels | `/hotels` |
 | HotelDetail | `/hotels/:slug`: full-screen gallery with categories, keyboard and swipe; section tabs; highlights; rooms with details; grouped amenities; getting there; review scores; book direct; policies |
 | Destinations / Destination | `/destinations`, `/destinations/:slug` |
@@ -40,7 +40,7 @@ Fonts: Cormorant Garamond (headings, italic emphasis) and Manrope (UI and body).
 
 | File | What it is |
 |---|---|
-| SiteHeader | Header with the full-screen menu |
+| SiteHeader | Floating frosted-glass header bar (Hero A style) with a simple slide-in menu panel |
 | SiteFooter | Footer |
 | BookingWidget | The one booking form used everywhere: dates, guests, guest details, then email and WhatsApp |
 | VideoReviews | Video reviews slider |

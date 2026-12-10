@@ -8,11 +8,11 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F4F0E8}
 a{color:#A8262C}a:hover{color:#8A1E23}
-.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;letter-spacing:-0.01em}
+.serif{font-family:Manrope,system-ui,sans-serif;font-weight:600;letter-spacing:-0.025em}.serif em,.serif i,h1 em,h2 em,h3 em{font-style:normal}
 .lbl{margin:0 0 12px;font:700 11px/1 Manrope,sans-serif;letter-spacing:.24em;color:#7A6334}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;letter-spacing:.08em;color:#6B6B63}
 .fld input,.fld select,.fld textarea{border:1px solid #DAD3C4;background:#FFFFFF;padding:12px 14px;min-height:46px;box-sizing:border-box;font:500 15px Manrope,sans-serif;color:#24251F;letter-spacing:0}
@@ -23,18 +23,18 @@ a{color:#A8262C}a:hover{color:#8A1E23}
 </style>
 </helmet>
 <div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%">
-<dc-import name="SiteHeader" active="Contact" solid="{{ true }}" hint-size="100%,88px"></dc-import>
+<dc-import name="SiteHeader" active="Contact" solid="{{ true }}" hint-size="100%,100px"></dc-import>
 
 <section class="pad" style="max-width: 1360px; margin: 0 auto; padding: 56px 40px 40px">
 <p style="margin: 0 0 18px; font-size: 13px; color: #6B6B63"><a href="Main.dc.html" style="color: inherit; text-decoration: none">Home</a> / Contact Us</p>
 <p class="lbl">GET IN TOUCH</p>
-<h1 class="serif" style="margin: 0 0 12px; font-size: 64px; line-height: 1">Contact Us</h1>
+<h1 class="serif" style="margin: 0 0 12px; font-size: 52px; line-height: 1">Contact Us</h1>
 <p style="margin: 0; max-width: 560px; font-size: 16px; line-height: 1.7; color: #4A4B44">Questions about a stay, an event or an existing booking? We're here to help.</p>
 </section>
 
 <section class="pad" style="max-width: 1360px; margin: 0 auto; padding: 0 40px 80px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
 <div style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E6E0D4; padding: 40px">
-<h2 class="serif" style="margin: 0 0 6px; font-size: 34px">Send an enquiry</h2>
+<h2 class="serif" style="margin: 0 0 6px; font-size: 28px">Send an enquiry</h2>
 <p style="margin: 0 0 28px; font-size: 14px; color: #6B6B63">Fields marked * are required.</p>
 <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}"><div role="status" style="border: 1px solid #D8D0C0; background: #F7F2E8; padding: 28px"><h3 class="serif" style="margin: 0 0 6px; font-size: 28px">Thank you — your enquiry has been received.</h3><p style="margin: 0; font-size: 15px; color: #4A4B44">Reference [LEAD-ID]. We'll reply within [response time].</p></div></sc-if>
 <sc-if value="{{ form }}" hint-placeholder-val="{{ true }}">
@@ -53,39 +53,73 @@ a{color:#A8262C}a:hover{color:#8A1E23}
 </div>
 
 <aside style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 20px">
-<div style="background: #14232E; color: #F4F0E8; padding: 32px">
-<p style="margin: 0 0 14px; font-size: 11px; font-weight: 700; letter-spacing: .24em; color: #E6BE55">CORPORATE OFFICE</p>
-<dl style="margin: 0; display: grid; gap: 14px; font-size: 15px">
-<div><dt style="font-size: 12px; color: rgba(244,240,232,.7)">Reservations</dt><dd style="margin: 2px 0 0">[Main phone]</dd></div>
-<div><dt style="font-size: 12px; color: rgba(244,240,232,.7)">WhatsApp</dt><dd style="margin: 2px 0 0">[WhatsApp number]</dd></div>
-<div><dt style="font-size: 12px; color: rgba(244,240,232,.7)">Email</dt><dd style="margin: 2px 0 0">[Email]</dd></div>
-<div><dt style="font-size: 12px; color: rgba(244,240,232,.7)">Address</dt><dd style="margin: 2px 0 0; line-height: 1.6">[Corporate address]</dd></div>
-<div><dt style="font-size: 12px; color: rgba(244,240,232,.7)">Office hours</dt><dd style="margin: 2px 0 0">[Hours]</dd></div>
+<div style="background: #14232E; color: #F4F0E8; padding: 32px; border-radius: 16px">
+<p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .24em; color: #E6BE55">CORPORATE OFFICE</p>
+<p style="margin: 0 0 20px; font-size: 15px; font-weight: 700; line-height: 1.4">Terraa Hotels by Almighty Hotels Private Limited</p>
+<dl style="margin: 0; display: grid; gap: 16px; font-size: 15px">
+<div><dt style="font-size: 12px; color: rgba(244,240,232,.7)">Address</dt><dd style="margin: 4px 0 0; line-height: 1.6">Angel Corporate Plaza, Sector 14, Kaushambi,<br>Ghaziabad, Uttar Pradesh 201010, India</dd></div>
+<div><dt style="font-size: 12px; color: rgba(244,240,232,.7)">Phone</dt><dd style="margin: 4px 0 0; display: flex; flex-direction: column; gap: 4px"><a href="tel:+919991112941" style="color: #FFFFFF; text-decoration: none; font-weight: 600">+91 99911 12941</a><a href="tel:+919992223942" style="color: #FFFFFF; text-decoration: none; font-weight: 600">+91 99922 23942</a></dd></div>
+<div><dt style="font-size: 12px; color: rgba(244,240,232,.7)">Email</dt><dd style="margin: 4px 0 0"><a href="mailto:sale.terraahotels@gmail.com" style="color: #FFFFFF; text-decoration: none; font-weight: 600">sale.terraahotels@gmail.com</a></dd></div>
+<div><dt style="font-size: 12px; color: rgba(244,240,232,.7)">GST</dt><dd style="margin: 4px 0 0; font-weight: 600; letter-spacing: .04em">02ABACA2586K1ZS</dd></div>
 </dl>
-<div style="display: flex; gap: 8px; margin-top: 24px"><a href="#" style="flex: 1; text-align: center; background: #E6BE55; color: #14232E; padding: 12px 0; font-size: 13px; font-weight: 700; text-decoration: none">Call</a><a href="#" style="flex: 1; text-align: center; border: 1px solid rgba(244,240,232,.4); color: #F4F0E8; padding: 12px 0; font-size: 13px; font-weight: 700; text-decoration: none">WhatsApp</a></div>
+<div style="display: flex; gap: 8px; margin-top: 24px"><a href="tel:+919991112941" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 46px; background: #E6BE55; color: #14232E; font-size: 13px; font-weight: 700; text-decoration: none; border-radius: 8px">Call</a><a href="https://wa.me/919991112941" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 46px; border: 1px solid rgba(244,240,232,.4); color: #F4F0E8; font-size: 13px; font-weight: 700; text-decoration: none; border-radius: 8px">WhatsApp</a><a href="mailto:sale.terraahotels@gmail.com" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 46px; border: 1px solid rgba(244,240,232,.4); color: #F4F0E8; font-size: 13px; font-weight: 700; text-decoration: none; border-radius: 8px">Email</a></div>
 </div>
-<div style="height: 220px; background: #E4DDCF; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6B6B63">Google Map · corporate office</div>
+<div style="height: 220px; background: #E4DDCF; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: #6B6B63">Google Map · Angel Corporate Plaza, Kaushambi<a href="https://maps.google.com/?q=Angel+Corporate+Plaza+Sector+14+Kaushambi+Ghaziabad" style="font-weight: 700">Open in Google Maps →</a></div>
 </aside>
+</section>
+
+<section id="bank" style="border-top: 1px solid #E6E0D4">
+<div class="pad" style="max-width: 1360px; margin: 0 auto; padding: 72px 40px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
+<div style="flex: 1 1 320px; max-width: 460px">
+<p class="lbl">PAYMENT DETAILS</p>
+<h2 class="serif" style="margin: 0 0 14px; font-size: 36px; line-height: 1.1">Pay by bank transfer</h2>
+<p style="margin: 0 0 24px; font-size: 15px; line-height: 1.7; color: #4A4B44">For confirmed bookings, advance payments can be made directly to our company account.</p>
+<ol style="margin: 0; padding: 0 0 0 20px; display: grid; gap: 12px; font-size: 14px; line-height: 1.6; color: #24251F">
+<li>Pay only after our team has <strong>confirmed your booking</strong> and the amount.</li>
+<li>Check that the account name reads <strong>Almighty Hotels Private Limited</strong>.</li>
+<li>Send the payment screenshot with your booking reference on WhatsApp to <a href="https://wa.me/919991112941" style="font-weight: 700">+91 99911 12941</a>.</li>
+</ol>
+<p style="margin: 24px 0 0; font-size: 13px; color: #6B6B63">GST: 02ABACA2586K1ZS</p>
+</div>
+<div style="flex: 1 1 420px; max-width: 600px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 20px; padding: 32px 36px 28px; box-shadow: 0 14px 40px rgba(9,18,26,.07)">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 18px">
+<img src="../images/logo-mark.png" alt="Terraa Hotels" style="width: 84px; height: 84px">
+<p style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .14em; color: #14232E">TERRAA HOTELS</p>
+</div>
+<div style="border-top: 1px solid #EEE8DC">
+<div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #EEE8DC"><span style="flex: 0 0 120px; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #14232E">A/C NAME</span><span style="font-size: 16px; font-weight: 700; color: #24251F; letter-spacing: .02em">Almighty Hotels Private Limited</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #EEE8DC"><span style="flex: 0 0 120px; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #14232E">A/C NO.</span><span style="font-size: 16px; font-weight: 700; color: #24251F; letter-spacing: .02em">50200093630421</span><button type="button" onClick="{{ copy_acc }}" aria-label="Copy a/c no." style="margin-left: auto; min-height: 36px; padding: 0 12px; border: 1px solid #DAD3C4; border-radius: 8px; background: #FFFFFF; font: 700 11px Manrope, sans-serif; letter-spacing: .06em; color: #14232E; cursor: pointer">{{ lbl_acc }}</button></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #EEE8DC"><span style="flex: 0 0 120px; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #14232E">TYPE</span><span style="font-size: 16px; font-weight: 700; color: #24251F; letter-spacing: .02em">Current</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #EEE8DC"><span style="flex: 0 0 120px; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #14232E">BANK</span><span style="font-size: 16px; font-weight: 700; color: #24251F; letter-spacing: .02em">HDFC Bank</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #EEE8DC"><span style="flex: 0 0 120px; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #14232E">BRANCH</span><span style="font-size: 16px; font-weight: 700; color: #24251F; letter-spacing: .02em">Nilokheri</span></div>
+<div style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #EEE8DC"><span style="flex: 0 0 120px; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #14232E">IFSC</span><span style="font-size: 16px; font-weight: 700; color: #24251F; letter-spacing: .02em">HDFC0002898</span><button type="button" onClick="{{ copy_ifsc }}" aria-label="Copy ifsc" style="margin-left: auto; min-height: 36px; padding: 0 12px; border: 1px solid #DAD3C4; border-radius: 8px; background: #FFFFFF; font: 700 11px Manrope, sans-serif; letter-spacing: .06em; color: #14232E; cursor: pointer">{{ lbl_ifsc }}</button></div>
+</div>
+<p style="margin: 20px 0 0; padding-top: 16px; border-top: 2px solid #E6BE55; text-align: center; font-size: 17px; font-weight: 800; color: #A8262C">Terraa Hotels by Almighty Hotels Private Limited</p>
+</div>
+</div>
 </section>
 
 <section style="background: #FFFFFF; border-top: 1px solid #E6E0D4">
 <div class="pad" style="max-width: 1360px; margin: 0 auto; padding: 72px 40px">
-<p class="lbl">CONTACT A HOTEL DIRECTLY</p><h2 class="serif" style="margin: 0 0 28px; font-size: 40px">Our hotels</h2>
+<p class="lbl">CONTACT A HOTEL DIRECTLY</p><h2 class="serif" style="margin: 0 0 28px; font-size: 33px">Our hotels</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); border-top: 1px solid #E2DBCD">
 <sc-for list="{{ hotels }}" as="h" hint-placeholder-count="8"><div style="padding: 24px 24px 24px 0; border-bottom: 1px solid #E2DBCD"><h3 class="serif" style="margin: 0 0 4px; font-size: 26px">{{ h.n }}</h3><p style="margin: 0 0 12px; font-size: 13px; color: #6B6B63">{{ h.p }}</p><p style="margin: 0; font-size: 14px; line-height: 1.8">[Reception phone]<br>[Hotel email]</p><a href="#" style="display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 700">Directions →</a></div></sc-for>
 </div>
-<p style="margin: 20px 0 0; font-size: 13px; color: #6B6B63">All contact details on this page are managed in Admin › Contact Details and update across the site automatically.</p>
+<p style="margin: 20px 0 0; font-size: 13px; color: #6B6B63">For any hotel, you can also call our central reservations on <a href="tel:+919991112941">+91 99911 12941</a>.</p>
 </div>
 </section>
 
 <dc-import name="SiteFooter" newsletter="{{ false }}" hint-size="100%,380px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2200}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2950}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { sent: false }; }
   renderVals() {
+    const cp = (key, val) => () => { try { navigator.clipboard.writeText(val); } catch (e) {} this.setState({ copied: key }); clearTimeout(this._ct); this._ct = setTimeout(() => this.setState({ copied: null }), 1800); };
     return {
+      copy_acc: cp('acc', '50200093630421'), copy_ifsc: cp('ifsc', 'HDFC0002898'),
+      lbl_acc: this.state.copied === 'acc' ? 'COPIED ✓' : 'COPY', lbl_ifsc: this.state.copied === 'ifsc' ? 'COPIED ✓' : 'COPY',
       sent: this.state.sent, form: !this.state.sent, send: () => this.setState({ sent: true }),
       hotels: [{ n: 'Tree Valley', p: 'Manali' }, { n: 'The Mangalam', p: 'Tirthan Valley' }, { n: 'Mountain Nest', p: 'Manali' }, { n: 'Royal Nest', p: 'Manali' }, { n: 'Rudraksh Riverside Camping', p: 'Kasol' }, { n: "Raja's Palace", p: 'Dharamshala' }, { n: 'Mist Wood', p: 'Dalhousie' }, { n: 'The Jade Mountain', p: 'Dalhousie' }]
     };

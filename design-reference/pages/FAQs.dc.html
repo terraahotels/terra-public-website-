@@ -8,11 +8,11 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F4F0E8}
 a{color:#A8262C}a:hover{color:#8A1E23}
-.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;letter-spacing:-0.01em}
+.serif{font-family:Manrope,system-ui,sans-serif;font-weight:600;letter-spacing:-0.025em}.serif em,.serif i,h1 em,h2 em,h3 em{font-style:normal}
 .lbl{margin:0 0 12px;font:700 11px/1 Manrope,sans-serif;letter-spacing:.24em;color:#7A6334}
 @media (max-width: 1080px){.desk-nav{display:none !important}.menu-btn{display:flex !important}}
 @media (max-width: 640px){.pad{padding-left:20px !important;padding-right:20px !important}}
@@ -21,12 +21,12 @@ a{color:#A8262C}a:hover{color:#8A1E23}
 </style>
 </helmet>
 <div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%">
-<dc-import name="SiteHeader" active="" solid="{{ true }}" hint-size="100%,88px"></dc-import>
+<dc-import name="SiteHeader" active="" solid="{{ true }}" hint-size="100%,100px"></dc-import>
 
 <section class="pad" style="max-width: 900px; margin: 0 auto; padding: 56px 40px 32px; text-align: center">
 <p style="margin: 0 0 18px; font-size: 13px; color: #6B6B63"><a href="Main.dc.html" style="color: inherit; text-decoration: none">Home</a> / FAQs</p>
 <p class="lbl">HELP CENTRE</p>
-<h1 class="serif" style="margin: 0 0 24px; font-size: 64px; line-height: 1">Frequently Asked Questions</h1>
+<h1 class="serif" style="margin: 0 0 24px; font-size: 52px; line-height: 1">Frequently Asked Questions</h1>
 <label style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #DAD3C4; padding: 0 18px; min-height: 56px; text-align: left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6B63" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span style="position: absolute; left: -9999px">Search questions</span><input value="{{ q }}" onChange="{{ onQ }}" placeholder="Search questions, e.g. cancellation" style="flex: 1; border: 0; outline: none; font: 500 16px Manrope, sans-serif; background: none"></label>
 </section>
 
@@ -35,7 +35,7 @@ a{color:#A8262C}a:hover{color:#8A1E23}
 <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="text-align: left; border: 0; border-left: {{ c.bl }}; margin-left: -1px; background: none; padding: 12px 18px; min-height: 44px; font: {{ c.fw }} 15px Manrope, sans-serif; color: {{ c.fg }}; cursor: pointer">{{ c.name }}</button></sc-for>
 </nav>
 <div style="flex: 999 1 520px; min-width: 0">
-<h2 class="serif" style="margin: 0 0 12px; font-size: 34px">{{ cat }}</h2>
+<h2 class="serif" style="margin: 0 0 12px; font-size: 28px">{{ cat }}</h2>
 <sc-for list="{{ list }}" as="f" hint-placeholder-count="5">
 <div style="border-bottom: 1px solid #DAD3C4"><button type="button" onClick="{{ f.toggle }}" aria-expanded="{{ f.open }}" style="width: 100%; text-align: left; background: none; border: 0; padding: 20px 0; min-height: 44px; font: 600 16px Manrope, sans-serif; color: #24251F; cursor: pointer; display: flex; justify-content: space-between; gap: 16px">{{ f.q }}<span aria-hidden="true" style="color: #A8262C; font-size: 20px; line-height: 1">{{ f.sign }}</span></button>
 <sc-if value="{{ f.open }}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 20px; font-size: 15px; line-height: 1.75; color: #4A4B44; max-width: 640px">[Answer managed in Admin › Pages &amp; Content › FAQs.]</p></sc-if></div>

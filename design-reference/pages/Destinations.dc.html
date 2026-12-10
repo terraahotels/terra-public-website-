@@ -8,31 +8,32 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F4F0E8}
 a{color:#A8262C}
-.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.serif{font-family:Manrope,system-ui,sans-serif;font-weight:600;letter-spacing:-0.025em}.serif em,.serif i,h1 em,h2 em,h3 em{font-style:normal}
 .img{display:block;width:100%;height:100%;object-fit:cover}
 .lbl{margin:0 0 18px;font:700 10px/1 Manrope,sans-serif;letter-spacing:.26em;color:#7A6334}
 .lift img{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}.lift:hover img{transform:scale(1.05)}
 .ul{font:700 10px/1 Manrope,sans-serif;letter-spacing:.22em;color:#24251F;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:6px}
 @media (max-width: 980px){.desk-nav{display:none !important}.hide-md{display:none !important}.menu-link{font-size:40px !important}.row{flex-direction:column !important}}
 @media (max-width: 640px){.pad{padding-left:20px !important;padding-right:20px !important}.big{font-size:46px !important}}
+.kb{animation:kb 14s ease-out both}@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
 </style>
 </helmet>
 <div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%">
 <dc-import name="SiteHeader" active="Destinations" hint-size="100%,0px"></dc-import>
 
 <section style="position: relative; height: 760px; overflow: hidden; background: #0E1A22; color: #FFFFFF">
-<sc-for list="{{ dests }}" as="d" hint-placeholder-count="5"><img class="img" src="{{ d.img }}" alt="{{ d.alt }}" style="position: absolute; inset: 0; opacity: {{ d.op }}; transition: opacity 1s ease"></sc-for>
-<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9,18,26,.82), rgba(9,18,26,.3) 60%), linear-gradient(0deg, rgba(9,18,26,.55), rgba(9,18,26,0) 40%)"></div>
-<div class="pad" style="position: absolute; inset: 0; max-width: 1440px; margin: 0 auto; padding: 150px 48px 64px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end">
+<sc-for list="{{ dests }}" as="d" hint-placeholder-count="5"><img class="img kb" src="{{ d.img }}" alt="{{ d.alt }}" style="position: absolute; inset: 0; opacity: {{ d.op }}; transition: opacity 1s ease"></sc-for>
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,18,26,.5) 0%, rgba(9,18,26,.2) 35%, rgba(9,18,26,.35) 65%, rgba(9,18,26,.85) 100%)"></div>
+<div class="pad" style="position: absolute; inset: 0; max-width: 1440px; margin: 0 auto; padding: 110px 48px 64px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center">
 <p style="margin: 0 0 18px; font-size: 11px; letter-spacing: .08em; color: rgba(255,255,255,.8)"><a href="Main.dc.html" style="color: inherit; text-decoration: none">Home</a> / Destinations</p>
 <p style="margin: 0 0 14px; font-size: 10px; font-weight: 700; letter-spacing: .28em; color: #E6BE55">HIMACHAL PRADESH</p>
-<h1 class="serif big" style="margin: 0 0 40px; font-size: 84px; line-height: .98">Five valleys,<br><em>one trusted stay.</em></h1>
-<div style="display: flex; flex-wrap: wrap; gap: 6px 34px; border-top: 1px solid rgba(255,255,255,.3); padding-top: 18px">
-<sc-for list="{{ dests }}" as="d" hint-placeholder-count="5"><a href="#{{ d.id }}" onMouseEnter="{{ d.go }}" onFocus="{{ d.go }}" style="color: {{ d.fg }}; text-decoration: none; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; font-style: {{ d.fs }}; transition: color .3s">{{ d.name }}</a></sc-for>
+<h1 class="serif big" style="margin: 0 0 40px; font-size: 69px; line-height: .98">Five valleys,<br><em>one trusted stay.</em></h1>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 34px; border-top: 1px solid rgba(255,255,255,.3); padding-top: 18px">
+<sc-for list="{{ dests }}" as="d" hint-placeholder-count="5"><a href="#{{ d.id }}" onMouseEnter="{{ d.go }}" onFocus="{{ d.go }}" style="color: {{ d.fg }}; text-decoration: none; font-family: Manrope, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; font-size: 28px; font-style: {{ d.fs }}; transition: color .3s">{{ d.name }}</a></sc-for>
 </div>
 </div>
 </section>
@@ -43,10 +44,10 @@ a{color:#A8262C}
 <a class="lift" href="Destination.dc.html" style="flex: 1.3 1 0; min-width: 0; width: 100%; height: 560px; overflow: hidden; display: block"><img class="img" src="{{ d.img }}" alt="{{ d.alt }}"></a>
 <div style="flex: 1 1 0; min-width: 0">
 <p class="lbl">{{ d.n }} · {{ d.region }}</p>
-<h2 class="serif big" style="margin: 0 0 20px; font-size: 64px; line-height: 1">{{ d.name }}</h2>
+<h2 class="serif big" style="margin: 0 0 20px; font-size: 52px; line-height: 1">{{ d.name }}</h2>
 <p style="margin: 0 0 28px; font-size: 16px; line-height: 1.8; color: #4A4B44">{{ d.line }} [Destination introduction from Admin › Destinations.]</p>
 <p style="margin: 0 0 10px; font-size: 10px; font-weight: 700; letter-spacing: .22em; color: #6B6B63">{{ d.count }}</p>
-<p class="serif" style="margin: 0 0 32px; font-size: 24px; font-style: italic; line-height: 1.4">{{ d.hotels }}</p>
+<p class="serif" style="margin: 0 0 32px; font-size: 24px; font-style: normal; line-height: 1.4">{{ d.hotels }}</p>
 <a class="ul" href="Destination.dc.html">EXPLORE {{ d.caps }}</a>
 </div>
 </article>
@@ -60,7 +61,7 @@ a{color:#A8262C}
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { i: 0 }; }
   renderVals() {
-    const B = '../images/';
+    const B = '/_blob/';
     const D = [
       { id: 'manali', name: 'Manali', region: 'KULLU VALLEY', line: 'Snow peaks, apple orchards and the Beas river.', hotels: 'Tree Valley · Mountain Nest · Royal Nest', count: '3 TERRAA HOTELS', alt: 'Mountain lodge below snow peaks', img: '../images/mood-hero-manali-peaks.jpg' },
       { id: 'tirthan', name: 'Tirthan Valley', region: 'KULLU', line: 'A quiet trout river and forested slopes.', hotels: 'The Mangalam', count: '1 TERRAA HOTEL', alt: 'Riverside garden in Tirthan Valley', img: '../images/hotel-mangalam.jpg' },
@@ -69,7 +70,7 @@ class Component extends DCLogic {
       { id: 'dalhousie', name: 'Dalhousie', region: 'CHAMBA', line: 'Colonial lanes under deodar and mist.', hotels: 'Mist Wood · The Jade Mountain', count: '2 TERRAA HOTELS', alt: 'Misty forest from a balcony', img: '../images/mood-blog-monsoon-coorg.jpg' }
     ];
     const i = this.state.i;
-    return { dests: D.map((d, k) => Object.assign({}, d, { n: '0' + (k + 1), caps: d.name.toUpperCase(), dir: k % 2 ? 'row-reverse' : 'row', op: k === i ? 1 : 0, fg: k === i ? '#FFFFFF' : 'rgba(255,255,255,.5)', fs: k === i ? 'italic' : 'normal', go: () => { if (this.state.i !== k) this.setState({ i: k }); } })) };
+    return { dests: D.map((d, k) => Object.assign({}, d, { n: '0' + (k + 1), caps: d.name.toUpperCase(), dir: k % 2 ? 'row-reverse' : 'row', op: k === i ? 1 : 0, fg: k === i ? '#FFFFFF' : 'rgba(255,255,255,.5)', fs: k === i ? 'normal' : 'normal', go: () => { if (this.state.i !== k) this.setState({ i: k }); } })) };
   }
 }
 </script>

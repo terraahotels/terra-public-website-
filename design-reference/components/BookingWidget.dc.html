@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
 </style>
@@ -18,7 +18,7 @@ body{margin:0}
 <form aria-label="Book your stay" onSubmit="{{ submit1 }}" style="display: flex; flex-wrap: wrap; flex-direction: {{ dir }}; background: {{ bg }}; box-shadow: {{ shadow }}; border: {{ border }}">
 <label style="flex: {{ fHotel }}; min-width: 0; padding: 16px 22px; border-right: {{ divR }}; border-bottom: {{ divB }}; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box">
 <span style="font-size: 10px; font-weight: 700; letter-spacing: .2em; color: {{ lab }}">HOTEL OR DESTINATION</span>
-<select value="{{ hotel }}" onChange="{{ onHotel }}" style="border: 0; padding: 0; background: transparent; color: {{ fg }}; font: italic 400 20px 'Cormorant Garamond', Georgia, serif; outline: none; cursor: pointer; min-height: 30px">
+<select value="{{ hotel }}" onChange="{{ onHotel }}" style="border: 0; padding: 0; background: transparent; color: {{ fg }}; font: 600 17px Manrope, system-ui, sans-serif; outline: none; cursor: pointer; min-height: 30px">
 <option value="">Any Terraa hotel</option>
 <optgroup label="Manali"><option>Tree Valley, Manali</option><option>Mountain Nest, Manali</option><option>Royal Nest, Manali</option></optgroup>
 <optgroup label="Tirthan Valley"><option>The Mangalam, Tirthan Valley</option></optgroup>
@@ -29,14 +29,14 @@ body{margin:0}
 </label>
 <label style="flex: {{ fDate }}; min-width: 0; padding: 16px 22px; border-right: {{ divR }}; border-bottom: {{ divB }}; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box">
 <span style="font-size: 10px; font-weight: 700; letter-spacing: .2em; color: {{ lab }}">CHECK-IN</span>
-<input type="date" value="{{ ci }}" min="{{ today }}" onChange="{{ onCi }}" style="border: 0; padding: 0; background: transparent; color: {{ fg }}; font: italic 400 20px 'Cormorant Garamond', Georgia, serif; outline: none; min-height: 30px; color-scheme: {{ scheme }}">
+<input type="date" value="{{ ci }}" min="{{ today }}" onChange="{{ onCi }}" style="border: 0; padding: 0; background: transparent; color: {{ fg }}; font: 600 17px Manrope, system-ui, sans-serif; outline: none; min-height: 30px; color-scheme: {{ scheme }}">
 </label>
 <label style="flex: {{ fDate }}; min-width: 0; padding: 16px 22px; border-right: {{ divR }}; border-bottom: {{ divB }}; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box">
 <span style="font-size: 10px; font-weight: 700; letter-spacing: .2em; color: {{ lab }}">CHECK-OUT <span style="color: {{ acc }}">{{ nightsLbl }}</span></span>
-<input type="date" value="{{ co }}" min="{{ coMin }}" onChange="{{ onCo }}" style="border: 0; padding: 0; background: transparent; color: {{ fg }}; font: italic 400 20px 'Cormorant Garamond', Georgia, serif; outline: none; min-height: 30px; color-scheme: {{ scheme }}">
+<input type="date" value="{{ co }}" min="{{ coMin }}" onChange="{{ onCo }}" style="border: 0; padding: 0; background: transparent; color: {{ fg }}; font: 600 17px Manrope, system-ui, sans-serif; outline: none; min-height: 30px; color-scheme: {{ scheme }}">
 </label>
 <div style="flex: {{ fGuest }}; min-width: 0; position: relative; border-right: {{ divR }}; border-bottom: {{ divB }}; box-sizing: border-box">
-<button type="button" onClick="{{ toggleG }}" aria-expanded="{{ gOpen }}" style="width: 100%; height: 100%; padding: 16px 22px; border: 0; background: transparent; color: {{ fg }}; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box"><span style="font: 700 10px Manrope, sans-serif; letter-spacing: .2em; color: {{ lab }}">GUESTS &amp; ROOMS</span><span style="font: italic 400 20px 'Cormorant Garamond', Georgia, serif; min-height: 30px; display: flex; align-items: center">{{ guestLbl }}</span></button>
+<button type="button" onClick="{{ toggleG }}" aria-expanded="{{ gOpen }}" style="width: 100%; height: 100%; padding: 16px 22px; border: 0; background: transparent; color: {{ fg }}; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box"><span style="font: 700 10px Manrope, sans-serif; letter-spacing: .2em; color: {{ lab }}">GUESTS &amp; ROOMS</span><span style="font: 600 17px Manrope, system-ui, sans-serif; min-height: 30px; display: flex; align-items: center">{{ guestLbl }}</span></button>
 <sc-if value="{{ gOpen }}" hint-placeholder-val="{{ false }}">
 <div role="dialog" aria-label="Guests and rooms" style="position: absolute; z-index: 30; top: {{ popTop }}; bottom: {{ popBot }}; left: 0; width: 300px; max-width: 92vw; background: #FFFFFF; color: #24251F; box-shadow: 0 24px 50px rgba(14,26,34,.25); padding: 8px 22px 18px">
 <sc-for list="{{ steppers }}" as="s" hint-placeholder-count="3"><div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #ECE6DA"><span><span style="display: block; font-size: 15px; font-weight: 600">{{ s.name }}</span><span style="display: block; font-size: 12px; color: #6B6B63">{{ s.hint }}</span></span><span style="display: flex; align-items: center; gap: 14px"><button type="button" onClick="{{ s.dec }}" aria-label="Fewer {{ s.name }}" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid #CFC7B6; background: none; font-size: 18px; cursor: pointer; color: #24251F">−</button><span style="min-width: 16px; text-align: center; font-size: 16px; font-weight: 700">{{ s.v }}</span><button type="button" onClick="{{ s.inc }}" aria-label="More {{ s.name }}" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid #A8262C; background: #A8262C; color: #F4F0E8; font-size: 18px; cursor: pointer">+</button></span></div></sc-for>
@@ -53,7 +53,7 @@ body{margin:0}
 <div role="dialog" aria-modal="true" aria-label="Complete your booking request" style="width: 100%; max-width: 860px; max-height: 92vh; overflow-y: auto; background: #F4F0E8; display: flex; flex-wrap: wrap">
 <aside style="flex: 1 1 280px; background: #0E1A22; color: #F4F0E8; padding: 36px 32px; box-sizing: border-box">
 <p style="margin: 0 0 18px; font-size: 10px; font-weight: 700; letter-spacing: .24em; color: #E6BE55">YOUR STAY</p>
-<p style="margin: 0 0 24px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; line-height: 1.15">{{ hotelLbl }}</p>
+<p style="margin: 0 0 24px; font-family: Manrope, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; font-size: 25px; line-height: 1.15">{{ hotelLbl }}</p>
 <dl style="margin: 0; display: grid; gap: 14px; font-size: 14px"><div><dt style="font-size: 10px; font-weight: 700; letter-spacing: .18em; color: rgba(244,240,232,.6)">DATES</dt><dd style="margin: 4px 0 0">{{ datesLbl }}</dd></div><div><dt style="font-size: 10px; font-weight: 700; letter-spacing: .18em; color: rgba(244,240,232,.6)">GUESTS</dt><dd style="margin: 4px 0 0">{{ guestLbl }}</dd></div></dl>
 <ol style="margin: 32px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 12px; color: rgba(244,240,232,.75)"><li style="display: flex; gap: 10px"><span style="color: #E6BE55">1</span>We email your request to our reservations team and to you.</li><li style="display: flex; gap: 10px"><span style="color: #E6BE55">2</span>WhatsApp opens with your details ready to send.</li><li style="display: flex; gap: 10px"><span style="color: #E6BE55">3</span>We confirm availability and the best rate there.</li></ol>
 </aside>
@@ -61,7 +61,7 @@ body{margin:0}
 <button type="button" onClick="{{ closeM }}" aria-label="Close" style="position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#24251F" stroke-width="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg></button>
 <sc-if value="{{ step2 }}" hint-placeholder-val="{{ true }}">
 <form onSubmit="{{ submit2 }}">
-<h2 style="margin: 0 0 6px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 36px">Almost there</h2>
+<h2 style="margin: 0 0 6px; font-family: Manrope, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; font-weight: 400; font-size: 30px">Almost there</h2>
 <p style="margin: 0 0 24px; font-size: 14px; color: #6B6B63">Three details and we'll take it from here.</p>
 <label style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; font-size: 10px; font-weight: 700; letter-spacing: .18em; color: #6B6B63">FULL NAME *<input value="{{ name }}" onChange="{{ onName }}" autocomplete="name" style="border: 0; border-bottom: 1px solid {{ nameBd }}; background: transparent; padding: 8px 0; font: 500 17px Manrope, sans-serif; color: #24251F; outline: none; letter-spacing: 0"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; font-size: 10px; font-weight: 700; letter-spacing: .18em; color: #6B6B63">MOBILE (WHATSAPP) *<span style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid {{ phoneBd }}"><span style="font: 600 17px Manrope, sans-serif; color: #24251F; letter-spacing: 0">+91</span><input type="tel" inputmode="numeric" value="{{ phone }}" onChange="{{ onPhone }}" autocomplete="tel-national" placeholder="10-digit number" style="flex: 1; border: 0; background: transparent; padding: 8px 0; font: 500 17px Manrope, sans-serif; color: #24251F; outline: none; letter-spacing: 0"></span></label>
@@ -75,7 +75,7 @@ body{margin:0}
 <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
 <div role="status">
 <div style="width: 56px; height: 56px; border-radius: 50%; background: #A8262C; display: flex; align-items: center; justify-content: center; margin-bottom: 20px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E6BE55" stroke-width="2" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"></path></svg></div>
-<h2 style="margin: 0 0 8px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 36px">Request sent, {{ first }}.</h2>
+<h2 style="margin: 0 0 8px; font-family: Manrope, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; font-weight: 400; font-size: 30px">Request sent, {{ first }}.</h2>
 <p style="margin: 0 0 4px; font-size: 14px; color: #4A4B44">Reference <strong>[TH-REQ-000000]</strong> · confirmation emailed to {{ email }}.</p>
 <p style="margin: 0 0 22px; font-size: 14px; color: #4A4B44">Opening WhatsApp so you can send your details to our reservations team…</p>
 <div style="background: #FFFFFF; border: 1px solid #E6E0D4; padding: 16px 18px; font-size: 13px; line-height: 1.6; color: #3A3B34; white-space: pre-line; margin-bottom: 18px">{{ waText }}</div>

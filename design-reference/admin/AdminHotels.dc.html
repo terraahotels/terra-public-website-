@@ -8,11 +8,11 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F4F0E8}
 a{color:#A8262C}
-.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.serif{font-family:Manrope,system-ui,sans-serif;font-weight:600;letter-spacing:-0.025em}.serif em,.serif i,h1 em,h2 em,h3 em{font-style:normal}
 .img{display:block;width:100%;height:100%;object-fit:cover}
 .card{background:#FFFFFF;border:1px solid #E6E0D4}
 .th{text-align:left;font:700 10px Manrope,sans-serif;letter-spacing:.14em;color:#6B6B63;padding:12px 16px;border-bottom:1px solid #E6E0D4;white-space:nowrap}
@@ -35,7 +35,7 @@ a{color:#A8262C}
 </header>
 <main style="padding: 28px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px">
-<div><p class="k" style="margin-bottom: 8px">PROPERTIES</p><h1 class="serif" style="margin: 0; font-size: 42px">Hotels &amp; rooms</h1></div>
+<div><p class="k" style="margin-bottom: 8px">PROPERTIES</p><h1 class="serif" style="margin: 0; font-size: 34px">Hotels &amp; rooms</h1></div>
 <button type="button" class="btn">+ ADD HOTEL</button>
 </div>
 
@@ -53,11 +53,11 @@ a{color:#A8262C}
 
 <section class="card" style="flex: 999 1 560px; min-width: 0">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #E6E0D4">
-<div><p class="k" style="margin-bottom: 6px">{{ cur.place }}</p><h2 class="serif" style="margin: 0; font-size: 32px">{{ cur.name }} <span style="font-size: 18px; color: #6B6B63">by Terraa Hotels</span></h2></div>
+<div><p class="k" style="margin-bottom: 6px">{{ cur.place }}</p><h2 class="serif" style="margin: 0; font-size: 26px">{{ cur.name }} <span style="font-size: 18px; color: #6B6B63">by Terraa Hotels</span></h2></div>
 <div style="display: flex; gap: 8px"><a class="btn btn-o" href="HotelDetail.dc.html">PREVIEW ↗</a><button type="button" class="btn">SAVE CHANGES</button></div>
 </div>
 <div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 0 22px; border-bottom: 1px solid #E6E0D4">
-<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="border: 0; border-bottom: 2px solid {{ t.bd }}; background: none; padding: 14px 0; min-height: 44px; font: 700 11px Manrope, sans-serif; letter-spacing: .12em; color: {{ t.fg }}; cursor: pointer">{{ t.name }}</button></sc-for>
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6"><button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="border: 0; border-bottom: 2px solid {{ t.bd }}; background: none; padding: 14px 0; min-height: 44px; font: 700 11px Manrope, sans-serif; letter-spacing: .12em; color: {{ t.fg }}; cursor: pointer">{{ t.name }}</button></sc-for>
 </div>
 
 <sc-if value="{{ tDetails }}" hint-placeholder-val="{{ true }}">
@@ -97,6 +97,20 @@ a{color:#A8262C}
 </div>
 </sc-if>
 
+<sc-if value="{{ tDownloads }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #4A4B44">PDFs shown in the Downloads section of this hotel's page. Guests can download them without signing in. PDF only, up to 15 MB each. Drag ⋮⋮ to reorder.</p>
+<label style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 110px; border: 1.5px dashed #CFC7B6; border-radius: 10px; background: #FBF8F2; cursor: pointer; font-size: 13px; color: #4A4B44; text-align: center"><input type="file" accept="application/pdf" multiple style="position: absolute; width: 1px; height: 1px; opacity: 0"><strong style="color: #14232E">Upload PDFs</strong>Drop files here or click to choose</label>
+<div style="overflow-x: auto"><table style="width: 100%; border-collapse: collapse; min-width: 680px"><thead><tr><th class="th"></th><th class="th">TITLE SHOWN TO GUESTS</th><th class="th">SHORT DESCRIPTION</th><th class="th">FILE</th><th class="th">VISIBLE</th><th class="th"></th></tr></thead>
+<tbody>
+<tr><td class="td" style="color: #8A8A80">⋮⋮</td><td class="td" style="font-weight: 700">Hotel brochure</td><td class="td">Rooms, dining and things to do</td><td class="td">brochure.pdf · [size]</td><td class="td" style="color: #2F7A47; font-weight: 600">Yes</td><td class="td"><a href="#">Replace</a> · <a href="#">Remove</a></td></tr>
+<tr><td class="td" style="color: #8A8A80">⋮⋮</td><td class="td" style="font-weight: 700">Room tariff [season]</td><td class="td">Rates by room type and meal plan</td><td class="td">tariff.pdf · [size]</td><td class="td" style="color: #2F7A47; font-weight: 600">Yes</td><td class="td"><a href="#">Replace</a> · <a href="#">Remove</a></td></tr>
+<tr><td class="td" style="color: #8A8A80">⋮⋮</td><td class="td" style="font-weight: 700">Restaurant menu</td><td class="td">Breakfast, à la carte and set menus</td><td class="td">menu.pdf · [size]</td><td class="td" style="color: #8A8A80; font-weight: 600">Hidden</td><td class="td"><a href="#">Replace</a> · <a href="#">Remove</a></td></tr>
+</tbody></table></div>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 13px"><input type="checkbox" checked="{{ true }}" style="width: 18px; height: 18px; accent-color: #A8262C; margin: 0">Show a "Download all (ZIP)" button</label>
+</div>
+</sc-if>
+
 <sc-if value="{{ tRouting }}" hint-placeholder-val="{{ false }}">
 <div style="padding: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
 <p style="grid-column: span 2; margin: 0; font-size: 13px; line-height: 1.6; color: #4A4B44">Booking requests for this hotel use these details. Leave blank to use the defaults from Settings.</p>
@@ -128,19 +142,19 @@ a{color:#A8262C}
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { h: 0, t: 'Details', am: { 'Wi-Fi': true, 'Restaurant': true, 'Parking': true, 'Mountain views': true } }; }
   renderVals() {
-    const B = '../images/';
+    const B = '/_blob/';
     const H = [
-      ['Tree Valley', 'MANALI', 'hotel-tree-valley.jpg'], ['Mountain Nest', 'MANALI', 'hotel-mountain-nest.jpg'], ['Royal Nest', 'MANALI', 'hotel-royal-nest.jpg'],
-      ['The Mangalam', 'TIRTHAN VALLEY', 'hotel-mangalam.jpg'], ['Rudraksh Riverside Camping', 'KASOL', 'hotel-rudraksh.jpg'], ["Raja's Palace", 'DHARAMSHALA', 'hotel-rajas-palace.jpg'],
-      ['Mist Wood', 'DALHOUSIE', 'hotel-mist-wood.jpg'], ['The Jade Mountain', 'DALHOUSIE', 'hotel-jade-mountain.jpg']
+      ['Tree Valley', 'MANALI', '81bcb8afdd7ed516b1cc4865ade48f9b'], ['Mountain Nest', 'MANALI', '266e971b2644d7e15caf4384cdb6d07e'], ['Royal Nest', 'MANALI', '2f3c800f8c9ba090260ccffbd87d5b78'],
+      ['The Mangalam', 'TIRTHAN VALLEY', 'a54d827d15edea55737a6b1fef5b9de6'], ['Rudraksh Riverside Camping', 'KASOL', '476cfd31c2efd3db00d54ed10e4c6fcf'], ["Raja's Palace", 'DHARAMSHALA', '5e51b5ceda31f04ed1767a2d374b2eb5'],
+      ['Mist Wood', 'DALHOUSIE', '27bac64fdf30315945f8f7c5a8018218'], ['The Jade Mountain', 'DALHOUSIE', 'f3bdd8807c8bf3bb56353c7581d037a6']
     ].map(([name, place, id]) => ({ name, place, img: B + id, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') }));
-    const s = this.state, T = ['Details', 'Photos', 'Rooms', 'Contact & routing', 'SEO'];
+    const s = this.state, T = ['Details', 'Photos', 'Rooms', 'Downloads', 'Contact & routing', 'SEO'];
     const A = ['Wi-Fi', 'Restaurant', 'Parking', 'Mountain views', 'Room service', 'Heating', 'Bonfire', 'River access', 'Campfire', 'Pet friendly'];
     return {
       hotels: H.map((h, k) => Object.assign({}, h, { on: k === s.h, bg: k === s.h ? '#F7F4EC' : '#FFFFFF', bl: k === s.h ? '#E6BE55' : 'transparent', pick: () => this.setState({ h: k }) })),
       cur: H[s.h],
       tabs: T.map((n) => ({ name: n.toUpperCase(), on: n === s.t, fg: n === s.t ? '#24251F' : '#6B6B63', bd: n === s.t ? '#A8262C' : 'transparent', pick: () => this.setState({ t: n }) })),
-      tDetails: s.t === 'Details', tPhotos: s.t === 'Photos', tRooms: s.t === 'Rooms', tRouting: s.t === 'Contact & routing', tSeo: s.t === 'SEO',
+      tDetails: s.t === 'Details', tPhotos: s.t === 'Photos', tRooms: s.t === 'Rooms', tDownloads: s.t === 'Downloads', tRouting: s.t === 'Contact & routing', tSeo: s.t === 'SEO',
       amen: A.map((n) => ({ name: n, on: !!s.am[n], bg: s.am[n] ? '#A8262C' : '#FFFFFF', fg: s.am[n] ? '#F4F0E8' : '#24251F', bd: s.am[n] ? '#A8262C' : '#CFC7B6', toggle: () => this.setState({ am: Object.assign({}, s.am, { [n]: !s.am[n] }) }) }))
     };
   }

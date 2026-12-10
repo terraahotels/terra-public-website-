@@ -8,28 +8,29 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F4F0E8}
 a{color:#A8262C}
-.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.serif{font-family:Manrope,system-ui,sans-serif;font-weight:600;letter-spacing:-0.025em}.serif em,.serif i,h1 em,h2 em,h3 em{font-style:normal}
 .img{display:block;width:100%;height:100%;object-fit:cover}
 .lbl{margin:0 0 18px;font:700 10px/1 Manrope,sans-serif;letter-spacing:.26em;color:#7A6334}
 .ul{font:700 10px/1 Manrope,sans-serif;letter-spacing:.22em;color:#24251F;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:6px}
 @media (max-width: 980px){.desk-nav{display:none !important}.hide-md{display:none !important}.menu-link{font-size:40px !important}.row{flex-direction:column !important}}
 @media (max-width: 640px){.pad{padding-left:20px !important;padding-right:20px !important}.big{font-size:46px !important}}
+.kb{animation:kb 14s ease-out both}@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
 </style>
 </helmet>
 <div style="font-family: Manrope, system-ui, sans-serif; color: #24251F; background: #F4F0E8; width: 100%">
 <dc-import name="SiteHeader" active="Offers" hint-size="100%,0px"></dc-import>
 
 <section style="position: relative; height: 680px; overflow: hidden; color: #FFFFFF">
-<img class="img" src="../images/hotel-royal-nest.jpg" alt="Royal Nest terrace at night">
-<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9,18,26,.84), rgba(9,18,26,.25) 65%)"></div>
-<div class="pad" style="position: absolute; inset: 0; max-width: 1440px; margin: 0 auto; padding: 0 48px 80px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end">
+<img class="img kb" src="../images/hotel-royal-nest.jpg" alt="Royal Nest terrace at night">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,18,26,.5) 0%, rgba(9,18,26,.2) 35%, rgba(9,18,26,.35) 65%, rgba(9,18,26,.85) 100%)"></div>
+<div class="pad" style="position: absolute; inset: 0; max-width: 1440px; margin: 0 auto; padding: 110px 48px 80px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center">
 <p style="margin: 0 0 18px; font-size: 11px; letter-spacing: .08em; color: rgba(255,255,255,.8)"><a href="Main.dc.html" style="color: inherit; text-decoration: none">Home</a> / Offers</p>
 <p style="margin: 0 0 14px; font-size: 10px; font-weight: 700; letter-spacing: .28em; color: #E6BE55">BOOK DIRECT WITH TERRAA</p>
-<h1 class="serif big" style="margin: 0; font-size: 88px; line-height: .98">Special stays,<br><em>greater value.</em></h1>
+<h1 class="serif big" style="margin: 0; font-size: 72px; line-height: .98">Special stays,<br><em>greater value.</em></h1>
 </div>
 </section>
 
@@ -44,7 +45,7 @@ a{color:#A8262C}
 <div style="flex: 1.2 1 0; min-width: 0; width: 100%; height: 520px; overflow: hidden; position: relative"><img class="img" src="{{ o.img }}" alt="{{ o.t }}"><span style="position: absolute; top: 18px; left: 18px; background: #E6BE55; color: #14232E; padding: 8px 12px; font-size: 10px; font-weight: 700; letter-spacing: .2em">{{ o.badge }}</span></div>
 <div style="flex: 1 1 0; min-width: 0">
 <p class="lbl">{{ o.n }} · {{ o.k }}</p>
-<h2 class="serif big" style="margin: 0 0 20px; font-size: 56px; line-height: 1">{{ o.t }}</h2>
+<h2 class="serif big" style="margin: 0 0 20px; font-size: 46px; line-height: 1">{{ o.t }}</h2>
 <p style="margin: 0 0 28px; font-size: 16px; line-height: 1.8; color: #4A4B44">[Offer description from Admin › Offers &amp; Packages.]</p>
 <dl style="margin: 0 0 32px; display: grid; grid-template-columns: auto 1fr; gap: 12px 28px; font-size: 14px; border-top: 1px solid #24251F; padding-top: 20px"><dt style="color: #6B6B63">Valid</dt><dd style="margin: 0">[Start] – [End]</dd><dt style="color: #6B6B63">Hotels</dt><dd style="margin: 0">{{ o.h }}</dd><dt style="color: #6B6B63">Code</dt><dd style="margin: 0; font-weight: 700; letter-spacing: .1em">[CODE]</dd></dl>
 <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: center"><a href="Hotels.dc.html" style="display: inline-flex; align-items: center; height: 52px; padding: 0 28px; background: #A8262C; color: #F4F0E8; font-size: 10px; font-weight: 700; letter-spacing: .22em; text-decoration: none">BOOK THIS OFFER</a><a class="ul" href="Legal.dc.html">TERMS &amp; CONDITIONS</a></div>
@@ -62,7 +63,7 @@ a{color:#A8262C}
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { f: 'All' }; }
   renderVals() {
-    const B = '../images/';
+    const B = '/_blob/';
     const O = [
       { t: 'Weekend in the Hills', k: 'SHORT BREAKS', badge: 'WEEKENDS', h: 'Tree Valley, Mountain Nest, Royal Nest', d: ['Manali'], img: '../images/hotel-tree-valley.jpg' },
       { t: 'Riverside Camping Escape', k: 'KASOL', badge: '[N] NIGHTS', h: 'Rudraksh Riverside Camping', d: ['Kasol'], img: '../images/hotel-rudraksh.jpg' },
